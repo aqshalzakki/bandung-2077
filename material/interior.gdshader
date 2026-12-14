@@ -136,7 +136,28 @@ void fragment() {
 		float cahaya = bidang * (0.5 + 0.5 * smoothstep(3.0, 0.0, length(vec2(h.x, y_l - 2.2))));
 		cahaya *= mix(1.0, 0.6, clamp(dalam / kedalaman, 0.0, 1.0));
 		// Orang lewat: siluet bergerak di kedalaman 1.3 m.
-		if (info.w > 0.5) {
+		if (info.w > 1.5) {
+			// Dua siluet di bidang berbeda dan muka meja bar terakota.
+			float tbar = (depan - 1.4 - p.z) / min(d.z, -1e-4);
+			vec3 bar = p + d * tbar;
+			float ybar = bar.y - lantai;
+			bool meja = tbar > 0.0 && tbar < t && abs(bar.x) < W * 0.73 && ybar > 0.0 && ybar < 1.02;
+			if (meja) {
+				float ubin = step(0.95, fract(bar.x * 6.0)) + step(0.94, fract(ybar * 8.0));
+				c = ybar > 0.94 ? vec3(0.55, 0.32, 0.18) : vec3(0.67, 0.25, 0.13) * (1.0 - 0.35 * min(ubin, 1.0));
+			}
+			for (int i = 0; i < 2; i++) {
+				float orang = float(i);
+				float to = (depan - mix(1.95, 0.82, orang) - p.z) / min(d.z, -1e-4);
+				if (to <= 0.0 || to >= t || (meja && to > tbar)) continue;
+				vec3 o = p + d * to;
+				float oy = o.y - lantai;
+				float ox = o.x - mix(-0.29, 0.46, orang) * W + 0.08 * sin(TIME * 0.8 + orang);
+				float atas = mix(1.48, 1.14, orang);
+				if (abs(ox) < 0.19 && oy > atas - 0.56 && oy < atas) c = mix(vec3(0.09, 0.25, 0.23), vec3(0.26, 0.11, 0.25), orang);
+				if (length(vec2(ox, oy - atas - 0.13)) < 0.12) c = vec3(0.59, 0.35, 0.24);
+			}
+		} else if (info.w > 0.5) {
 			float ts = (depan - 1.3 - p.z) / min(d.z, -1e-4);
 			if (ts < t) {
 				vec3 hs = p + d * ts;

@@ -36,6 +36,8 @@ func uji() -> void:
 		target = ["0,0"]
 	elif "--blok" in args:
 		target = ["gang", "0,0"]
+	elif "--atap" in args:
+		target = ["0,0"]
 	for k in target:
 		var titik := Vector3(-0.32, 0.0, 11.2)
 		var arah := Vector3.FORWARD
@@ -64,6 +66,9 @@ func uji() -> void:
 		kurir.rotation.y = atan2(-arah.x, -arah.z)
 		kamera.global_position = titik + Vector3.UP * (2.35 if k != "gang" else 1.65)
 		kamera.look_at(kamera.global_position + arah * 12.0 + Vector3.DOWN * 1.25)
+		if "--atap" in args:
+			kamera.global_position = titik + Vector3.UP * 34.0 - arah * 13.0 + Vector3(12, 0, 0)
+			kamera.look_at(titik + arah * 20.0 + Vector3.UP * 3.0)
 		if "--motor" in args:
 			var motor := current_scene.find_child("MotorBraga", true, false) as RigidBody3D
 			motor.freeze = true
@@ -102,6 +107,8 @@ func uji() -> void:
 		var prefix := "awal-" if "--baseline" in args else ("sampel-" if "--sampel" in args else "chunk-")
 		if "--motor" in args:
 			prefix = "motor-"
+		elif "--atap" in args:
+			prefix = "atap-"
 		if target.size() > 6:
 			gambar.resize(960, 540, Image.INTERPOLATE_LANCZOS)
 		var jalur := folder + prefix + str(k).replace(",", "_") + ".jpg"

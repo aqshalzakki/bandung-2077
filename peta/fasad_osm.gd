@@ -68,3 +68,52 @@ static func lebar_toko(muka: float, seed: int) -> Array[float]:
 		hasil.append(w)
 		sisa -= w + 0.32
 	return hasil
+
+static func alokasikan_gaya(chunks: Dictionary) -> Dictionary:
+	var gedung: Array[Dictionary] = []
+	for chunk in chunks.values():
+		for b in chunk.get("gedung", []):
+			var poly := PackedVector2Array()
+			var area := Rect2(Vector2(b.pts[0][0], b.pts[0][1]), Vector2.ZERO)
+			for p in b.pts:
+				var v := Vector2(p[0], p[1])
+				poly.append(v)
+				area = area.expand(v)
+			gedung.append({"id": Vector2(b.pusat[0], b.pusat[1]), "poly": poly, "area": area, "tetangga": []})
+	gedung.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.area.position.x < b.area.position.x)
+	for i in gedung.size():
+		var a := gedung[i]
+		var batas: Rect2 = a.area.grow(0.85)
+		for j in range(i + 1, gedung.size()):
+			var b := gedung[j]
+			if b.area.position.x > batas.end.x:
+				break
+			if batas.intersects(b.area) and (dekat(a.poly, b.poly) or dekat(b.poly, a.poly)):
+				a.tetangga.append(b.id)
+				b.tetangga.append(a.id)
+	gedung.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.tetangga.size() != b.tetangga.size():
+			return a.tetangga.size() > b.tetangga.size()
+		return a.id < b.id)
+	var hasil := {}
+	for b in gedung:
+		var jumlah := [0, 0, 0, 0, 0, 0]
+		for id in b.tetangga:
+			if hasil.has(id):
+				jumlah[hasil[id]] += 1
+		var awal := posmod(hash(b.id), 6)
+		var terbaik := awal
+		for i in 6:
+			var opsi := (awal + i) % 6
+			if jumlah[opsi] < jumlah[terbaik]:
+				terbaik = opsi
+		hasil[b.id] = terbaik
+	return hasil
+
+static func dekat(a: PackedVector2Array, b: PackedVector2Array) -> bool:
+	for p in a:
+		for i in b.size():
+			var titik := Geometry2D.get_closest_point_to_segment(p, b[i], b[(i + 1) % b.size()])
+			if p.distance_squared_to(titik) < 0.85 * 0.85:
+				return true
+	return false

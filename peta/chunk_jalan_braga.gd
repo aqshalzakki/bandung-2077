@@ -62,7 +62,7 @@ func _ready():
 	for lz in [-5.0, 5.0, 15.0, 25.0]:
 		pasang(LAMPU, Vector3(22.35, 0.08, lz), PI / 2)
 	# Papan neon menjorok dari muka gedung, di atas kanopi etalase.
-	for p in [[12.81, -7.5, -1, "PGN", GOLD], [12.81, 7.0, -1, "BRAGA", PINK], [23.19, -1.0, 1, "DANSA", PINK], [23.19, 15.5, 1, "MAJESTIC", MINT]]:
+	for p in [[12.81, -7.5, -1, "PGN", GOLD], [12.81, 7.0, -1, "BRAGA", PINK], [23.19, -1.0, 1, "DANSA", PINK], [23.19, 15.5, 1, "SURYA", MINT]]:
 		pasang(PAPAN_NEON, Vector3(p[0], 5.6, p[1]), 0.0, {"sisi": p[2], "teks": p[3], "neon": p[4]})
 	pasang(PAPAN_REKLAME, Vector3(26.2, 16.2, 4.0), -PI / 2, {"judul": "BRAGA 2077", "lebar": 5.0, "neon": MINT})
 	# Motor parkir di sisi timur dan bangku di trotoar barat.
