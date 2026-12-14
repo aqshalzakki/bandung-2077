@@ -36,3 +36,25 @@ Pada salinan proyek baru tanpa cache impor, jalankan Godot dengan `--headless --
 | material/poster.gdshader | Poster dan stiker prosedural pada QuadMesh MultiMesh. `INSTANCE_CUSTOM.x` memilih layout (0 acara, 1 garis, 2 "dicari" dengan sobekan nomor, 3 stiker bulat), `.y` seed variasi, `.z` warna kertas. Instance color menjadi warna aksen. Judul poster memakai Label3D. | Dibuat di proyek. Semua judul fiktif, bukan merek nyata. |
 
 Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") dibangun dengan Kit di depan toko 3.
+
+## Karakter heroine (Meshy, CC BY 4.0)
+
+| Resource | Pemakaian | Sumber |
+|---|---|---|
+| assets/characters/heroine.glb | Model asli hasil image-to-3D, tidak diubah: 72.614 segitiga, 3 tekstur 2048² (warna dasar, roughness/metallic, normal), tanpa rig. | Dibuat dengan **Meshy 6 Lite** (paket gratis) dari gambar turnaround milik user (dibuat dengan Gemini). Lisensi **CC BY 4.0**. |
+| assets/characters/heroine_mixamo.fbx | Salinan olahan untuk di-upload ke Mixamo: tinggi 1,6 m, pivot di antara kaki, 28.002 segitiga, tekstur 1K (warna dasar dan normal tertanam), satu sisi (tidak double-sided). | Turunan dari heroine.glb, lisensi tetap CC BY 4.0. |
+| assets/characters/heroine_orm_1k.png | Tekstur roughness (G) dan metallic (B) 1K. Tidak ikut tertanam di FBX, jadi dipasang terpisah nanti di Godot. | Turunan dari heroine.glb, CC BY 4.0. |
+
+**Atribusi (wajib, CC BY 4.0).** Tampilkan di kredit game dan di halaman rilis:
+
+> Model karakter "Heroine" dibuat dengan Meshy (https://www.meshy.ai), dilisensikan di bawah CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Telah diubah: skala, pivot, jumlah poligon, dan resolusi tekstur.
+
+**Perubahan dari aslinya.** Disebut di sini karena CC BY mewajibkan perubahan diberi tanda. Semuanya dibuat oleh `assets/characters/tahap2_heroine.py` (Blender 5.3, headless):
+- verteks di sambungan UV digabung (mesh jadi satu dan tertutup);
+- decimate collapse ke sekitar 28 ribu segitiga, dengan wajah, poni, dan kedua tangan dilindungi lewat vertex group;
+- skala 0,8429 (1,90 m → 1,60 m), pivot dipindah ke tengah di antara kaki pada lantai;
+- tekstur diturunkan dari 2048² ke 1024²;
+- backface culling dinyalakan.
+
+Renda, kelim, jari, dan rambut tidak diubah. Cara menjalankan ulang:
+`blender -b --factory-startup --python assets/characters/tahap2_heroine.py -- assets/characters/heroine.glb assets/characters/heroine_mixamo.fbx <folder_tekstur> <folder_render>`.
