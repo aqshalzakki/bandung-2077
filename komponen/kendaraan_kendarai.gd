@@ -55,6 +55,11 @@ var jeda_klakson := 0.0
 var getar_kamera := 0.0
 var vel_lalu := Vector3.ZERO
 var gas_uji := 0.0
+var gas_halus := 0.0
+var interaksi_ditahan := false
+var minta_turun := false
+var waktu_lihat := 0.0
+var waktu_pesan_turun := 0.0
 var pintu_bunyi_tutup := false
 
 static var prompt_layer: CanvasLayer
@@ -468,6 +473,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if not dikendarai:
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		waktu_lihat = 1.35
 		cam_yaw -= e.screen_relative.x * 0.0028
 		cam_pitch = clampf(cam_pitch - e.screen_relative.y * 0.0022, -0.65, 0.25)
 
@@ -485,13 +491,11 @@ func _physics_process(dt: float) -> void:
 	if kurir == null:
 		return
 
-	var tekan_interaksi := false
-	if jeda_interaksi <= 0.0:
-		if Input.is_physical_key_pressed(KEY_E):
-			tekan_interaksi = true
-		var joy_id: int = int(kurir.get("joy_id"))
-		if joy_id >= 0 and Input.is_joy_button_pressed(joy_id, JOY_BUTTON_Y):
-			tekan_interaksi = true
+	var joy_id: int = int(kurir.get("joy_id"))
+	var ditahan := Input.is_physical_key_pressed(KEY_E)
+	ditahan = ditahan or (joy_id >= 0 and Input.is_joy_button_pressed(joy_id, JOY_BUTTON_Y))
+	var tekan_interaksi := ditahan and not interaksi_ditahan and jeda_interaksi <= 0.0
+	interaksi_ditahan = ditahan
 
 	if transisi != Transisi.DIAM:
 		proses_transisi(dt)
@@ -503,9 +507,17 @@ func _physics_process(dt: float) -> void:
 		var dv := (vel_lalu - linear_velocity).length()
 		if dv > 2.2 and jeda_tabrak <= 0.0:
 			picu_tabrakan(dv)
-		proses_mengemudi(dt)
 		if tekan_interaksi:
+			minta_turun = not minta_turun
+		proses_mengemudi(dt)
+		if minta_turun and linear_velocity.length_squared() < 0.36:
 			turun()
+		elif minta_turun:
+			atur_prompt(self, "Kendaraan mengerem untuk turun", true)
+		elif waktu_pesan_turun > 0.0:
+			waktu_pesan_turun = maxf(0.0, waktu_pesan_turun - dt)
+		else:
+			atur_prompt(self, "", false)
 		vel_lalu = linear_velocity
 		return
 
@@ -555,6 +567,9 @@ func naik() -> void:
 	t_transisi = 0.0
 	transisi = Transisi.NAIK
 	cam_yaw = 0.0
+	waktu_lihat = 0.0
+	gas_halus = 0.0
+	minta_turun = false
 	cam_pitch = -0.18
 	cam.current = true
 	if lampu_sorot != null:
@@ -568,7 +583,17 @@ func naik() -> void:
 func turun() -> void:
 	if not dikendarai or transisi != Transisi.DIAM:
 		return
+	if linear_velocity.length_squared() >= 0.36:
+		minta_turun = true
+		return
+	var keluar := cari_tempat_turun()
+	minta_turun = false
+	if not keluar.is_finite():
+		waktu_pesan_turun = 1.7
+		atur_prompt(self, "Cari tempat yang lebih lapang untuk turun", true)
+		return
 	dikendarai = false
+	atur_prompt(self, "", false)
 	jeda_interaksi = 0.55
 	pintu_bunyi_tutup = false
 	engine_force = 0.0
@@ -584,7 +609,6 @@ func turun() -> void:
 		lampu_sorot.visible = false
 	if jenis != 1:
 		bunyikan_sfx(SUARA_PINTU, -21.0, 1.12)
-	var keluar := global_position + global_transform.basis.x * (1.45 if jenis == 0 else (1.05 if jenis == 1 else 1.55)) + Vector3.UP * 0.05
 	asal_tf = kursi.global_transform
 	tujuan_tf = Transform3D(Basis(Vector3.UP, rotation.y + PI), keluar)
 	kurir.visible = true
@@ -595,6 +619,29 @@ func turun() -> void:
 	dur_transisi = 0.58 if jenis == 0 else (0.45 if jenis == 1 else 0.55)
 	t_transisi = 0.0
 	transisi = Transisi.TURUN
+
+func cari_tempat_turun() -> Vector3:
+	var ruang := get_world_3d().direct_space_state
+	var samping := global_basis.x.normalized()
+	var belakang := -global_basis.z.normalized()
+	var jarak := 1.05 if jenis == 1 else (1.55 if jenis == 2 else 1.45)
+	var kecuali: Array[RID] = [get_rid(), kurir.get_rid()]
+	var ruang_kurir := PhysicsShapeQueryParameters3D.new()
+	ruang_kurir.shape = kurir_col.shape
+	ruang_kurir.exclude = kecuali
+	ruang_kurir.collision_mask = kurir.collision_mask
+	for geser in [samping * jarak, -samping * jarak, belakang * (jarak + 1.0)]:
+		var p: Vector3 = global_position + geser
+		var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.8,
+			p - Vector3.UP * 0.85, kurir.collision_mask, kecuali)
+		var lantai := ruang.intersect_ray(ray)
+		if lantai.is_empty() or lantai.normal.y < 0.65:
+			continue
+		var kaki: Vector3 = lantai.position + Vector3.UP * 0.045
+		ruang_kurir.transform = Transform3D(Basis.IDENTITY, kaki + kurir_col.position)
+		if ruang.intersect_shape(ruang_kurir, 1).is_empty():
+			return kaki
+	return Vector3.INF
 
 func proses_transisi(dt: float) -> void:
 	engine_force = 0.0
@@ -766,7 +813,7 @@ func terapkan_pose_duduk(bobot := 1.0, belok := 0.0, miring := 0.0) -> void:
 func proses_mengemudi(dt: float) -> void:
 	var gas := gas_uji
 	var belok := belok_uji
-	var rem_tangan := false
+	var rem_tangan := minta_turun
 	var tekan_klakson := false
 	var joy_id: int = int(kurir.get("joy_id"))
 
@@ -794,6 +841,7 @@ func proses_mengemudi(dt: float) -> void:
 		var rx := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_X)
 		var ry := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_Y)
 		if absf(rx) > 0.15:
+			waktu_lihat = 1.35
 			cam_yaw -= rx * 2.2 * dt
 		if absf(ry) > 0.15:
 			cam_pitch = clampf(cam_pitch - ry * 1.5 * dt, -0.65, 0.25)
@@ -806,24 +854,23 @@ func proses_mengemudi(dt: float) -> void:
 		jeda_klakson = 0.40
 		bunyikan_sfx(SUARA_KLAKSON, -16.5, 1.0 if jenis == 0 else (1.24 if jenis == 1 else 0.82))
 
+	gas = clampf(gas, -1.0, 1.0)
+	belok = clampf(belok, -1.0, 1.0)
 	var laju_maju := linear_velocity.dot(global_transform.basis.z)
 	var laju := linear_velocity.length()
 	var batas_laju := 14.5 if jenis == 0 else (13.0 if jenis == 1 else 12.8)
 	var daya := 1850.0 if jenis == 0 else (720.0 if jenis == 1 else 2250.0)
 
-	if rem_tangan:
+	if rem_tangan or gas * laju_maju < -0.6:
+		gas_halus = 0.0
 		engine_force = 0.0
-		brake = 32.0
-	elif absf(gas) > 0.05:
-		if gas * laju_maju < -0.6:
-			engine_force = 0.0
-			brake = 24.0
-		else:
-			brake = 0.0
-			engine_force = gas * daya if laju < batas_laju else 0.0
+		brake = 32.0 if rem_tangan else 24.0
 	else:
-		engine_force = 0.0
-		brake = 1.2 # meluncur lebih alami saat lepas gas
+		gas_halus = move_toward(gas_halus, gas, dt * (3.6 if absf(gas) > 0.05 else 5.0))
+		var batas_arah := 4.2 if gas_halus < 0.0 else batas_laju
+		var bobot := 1.0 - smoothstep(batas_arah * 0.80, batas_arah, absf(laju_maju))
+		engine_force = gas_halus * daya * bobot
+		brake = 1.2 if absf(gas) <= 0.05 else 0.0
 
 	var sudut_maks := (0.48 if jenis == 0 else (0.54 if jenis == 1 else 0.46)) / (1.0 + laju * 0.065)
 	steering = move_toward(steering, belok * sudut_maks, dt * 4.2)
@@ -858,8 +905,9 @@ func proses_mengemudi(dt: float) -> void:
 
 	# Kamera dinamis: FOV melebar halus saat ngebut + micro-shake saat benturan
 	cam.fov = lerpf(cam.fov, 68.0 + clampf(laju / batas_laju, 0.0, 1.0) * 7.0, minf(dt * 5.0, 1.0))
-	if absf(laju) > 0.5:
-		cam_yaw = lerp_angle(cam_yaw, 0.0, minf(dt * 1.8, 1.0))
+	waktu_lihat = maxf(0.0, waktu_lihat - dt)
+	if laju > 0.5 and waktu_lihat <= 0.0:
+		cam_yaw = lerp_angle(cam_yaw, 0.0, minf(dt * 1.4, 1.0))
 	getar_kamera = move_toward(getar_kamera, 0.0, dt * 0.72)
 	var g_off := Vector3(
 		sin(Time.get_ticks_msec() * 0.07) * getar_kamera,

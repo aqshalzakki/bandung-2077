@@ -13,7 +13,7 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - [x] P1b. Terapkan generator, isi sisi/belakang/jendela dan interior, periksa tetangga, clipping, pijakan dan performa.
 - [x] P2. Buat jalan/plaza hidup dengan paving, kerb, pohon, tiang jam, bangku, huruf BRAGA, gerobak, sepeda/motor, orang dan suara.
 - [x] P3. Selesaikan cakupan Braga, Asia Afrika dan Alun-alun dari OSM, streaming, minimap, dan kredit.
-- [ ] P4a. Uji dan rapikan pengendaraan mobil dan motor.
+- [x] P4a. Uji dan rapikan pengendaraan mobil dan motor.
 - [ ] P4b. Periksa objek hancur, tingkat kerusakan kendaraan, dan pengaturan efek darah.
 - [ ] Tulis LAPORAN_MALAM.md dan tautkan tangkapan tiap prioritas.
 
@@ -74,4 +74,15 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - FPS patokan plaza 98,0 / 107,1. Berikutnya ukur mode peta setempat dan kota.
 - Hasil: minimap menggambar seluruh ruas dari chunk yang sama dengan dunia, mode M setempat → kota → sembunyi, kredit OSM di panel dan tautan ODbL. Uji koridor ray: Braga 275,3 m, sambungan Asia Afrika 467,9 m, Alun-alun 893,9 m tanpa celah/hambatan pusat dan 15/87 chunk aktif di akhir. Rute pintas Alun-alun memotong dua tapak bangunan sumber; uji memakai rute jalan yang mengitarinya. Foto preview/malam-p3. FPS 81,3–126,1 pada tiga sudut peta kota.
 - Berikutnya P4a, kemudi mobil/motor dan turun aman.
+
+
+## P4a selesai
+
+- Perhalus gas/kemudi, beri waktu melihat sekitar sebelum kamera kembali,
+  tangani tombol interaksi sekali tekan, dan cari pijakan aman saat turun.
+- File sasaran: komponen/kendaraan_kendarai.gd dan skrip uji kendaraan.
+- Patokan sudut tetap OSM 81,3 FPS. FPS sambil berkendara belum diukur.
+- Berikutnya uji kendaraan berangkat, berhenti, turun, dan tangkap FPS bergerak.
+- Hasil: tombol interaksi memakai tepi tekan, kamera menahan arah pandang, gas naik bertahap, mundur dibatasi, dan kendaraan mengerem sebelum memilih sisi turun yang punya lantai dan ruang kapsul. Uji headless dan render: keduanya naik, jalan, rem, turun. Motor 85,2 FPS/23,6 m, mobil 86,5 FPS/30,5 m, Sedang 1080p. Awalnya uji salah membaca tinggi root bodi sebagai tinggi roda, sekarang memeriksa kontak roda. Foto preview/malam-p4a.
+- Berikutnya P4b, hubungkan kerusakan ke game utama dan tambahkan pengaturan efek darah.
 
