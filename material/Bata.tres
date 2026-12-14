@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/brick_wall_001_Diffuse.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://textures/brick_wall_001_nor_gl.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://textures/brick_wall_001_Rough.jpg" id="3"]
+
+[resource]
+albedo_color = Color(0.98, 0.94, 0.95, 1)
+albedo_texture = ExtResource("1")
+normal_enabled = true
+normal_texture = ExtResource("2")
+normal_scale = 0.73
+roughness_texture = ExtResource("3")
+metallic = 0
+roughness = 1
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.9524, 0.9524, 0.9524)
+texture_filter = 5

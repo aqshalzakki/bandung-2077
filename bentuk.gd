@@ -1,0 +1,143 @@
+@tool
+extends Node3D
+
+const INK = "182237"
+const STEEL = "435469"
+const IVORY = "ffebc5"
+const GOLD = "ff9636"
+const MINT = "42fff0"
+const PINK = "ff365c"
+
+var meshes := {}
+var materials := {}
+var font := SystemFont.new()
+
+func _init():
+	font.font_names = PackedStringArray(["Bahnschrift", "Arial", "DejaVu Sans"])
+	font.font_weight = 800
+
+func group(p: Vector3, yaw := 0.0):
+	var g = get_script().new()
+	g.meshes = meshes
+	g.materials = materials
+	g.font = font
+	add_child(g)
+	g.position = p
+	g.rotation.y = yaw
+	return g
+
+func paint(hex_color: String, glow := 0.0) -> StandardMaterial3D:
+	var key = hex_color + str(glow)
+	if not materials.has(key):
+		var m = preload("res://material/Neon.tres").duplicate() if glow > 0 else StandardMaterial3D.new()
+		m.albedo_color = Color(hex_color)
+		if glow == 0:
+			m.metallic = 0.25
+			m.roughness = 0.39
+		if glow > 0:
+			m.set_meta("hue",hex_color)
+			m.set_meta("energy",glow)
+			m.emission_enabled = true
+			m.emission = m.albedo_color
+			m.emission_energy_multiplier = glow
+		materials[key] = m
+	return materials[key]
+
+func place(mesh: Mesh, p: Vector3, hue: String, glow := 0.0) -> MeshInstance3D:
+	var obj = MeshInstance3D.new()
+	obj.mesh = mesh
+	obj.material_override = paint(hue, glow)
+	add_child(obj)
+	obj.position = p
+	return obj
+
+# Project six grids onto a smaller box expanded by a sphere.
+# Analytic normals agree across the seams and keep the flat areas flat.
+func rounded(size: Vector3, radius: float) -> Mesh:
+	var h = size * 0.5
+	var r = minf(radius, h[h.min_axis_index()] * 0.94)
+	var key = Vector4(size.x, size.y, size.z, r)
+	if meshes.has(key):
+		return meshes[key]
+	var inner = h - Vector3.ONE * r
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var base = 0
+	for a in 3:
+		var b = (a + 1) % 3
+		var c = (a + 2) % 3
+		for side in [-1,1]:
+			for i in 6:
+				for j in 6:
+					var v = Vector3.ZERO
+					v[a] = side * h[a]
+					v[b] = side * grid(i, h[b], r)
+					v[c] = grid(j, h[c], r)
+					var core = v.clamp(-inner, inner)
+					var n = (v-core).normalized()
+					st.set_normal(n)
+					st.add_vertex(core+n*r)
+			for i in 5:
+				for j in 5:
+					for offset in [0,1,7,0,7,6]:
+						st.add_index(base + i*6 + j + offset)
+			base += 36
+	meshes[key] = st.commit()
+	return meshes[key]
+
+func grid(i: int, h: float, r: float) -> float:
+	return [-h,-h+r*0.58,-h+r,h-r,h-r*0.58,h][i]
+
+func box(x,y,z,w,h,d,hue,glow:=0.0,r:=0.04) -> MeshInstance3D:
+	return place(rounded(Vector3(w,h,d),r),Vector3(x,y,z),hue,glow)
+
+func solid(x,y,z,w,h,d):
+	var body = StaticBody3D.new()
+	var collider = CollisionShape3D.new()
+	var shape = BoxShape3D.new()
+	shape.size = Vector3(w,h,d)
+	collider.shape = shape
+	body.add_child(collider)
+	add_child(body)
+	body.position = Vector3(x,y,z)
+
+func pill(x,y,z,r,h,hue,glow:=0.0) -> MeshInstance3D:
+	var key = Vector2(r,h)
+	if not meshes.has(key):
+		var m = CapsuleMesh.new()
+		m.radius = r
+		m.height = maxf(2*r,h)
+		m.radial_segments = 24
+		m.rings = 6
+		meshes[key] = m
+	return place(meshes[key],Vector3(x,y,z),hue,glow)
+
+func tube(a:Vector3,b:Vector3,r,hue,glow:=0.0):
+	var mid = (a+b)*0.5
+	var obj = pill(mid.x,mid.y,mid.z,r,a.distance_to(b)+2*r,hue,glow)
+	obj.quaternion = Quaternion(Vector3.UP,(b-a).normalized())
+	return obj
+
+func words(x,y,z,caption,em,hue:=IVORY) -> Label3D:
+	var l = Label3D.new()
+	l.font = font
+	l.font_size = 96
+	l.pixel_size = em/96.0
+	l.outline_size = 0
+	l.text = caption
+	l.set_meta("hue",hue)
+	l.modulate = Color(hue)
+	l.double_sided = false
+	add_child(l)
+	l.position = Vector3(x,y,z)
+	return l
+
+func shadow(w,d):
+	var mesh = PlaneMesh.new()
+	mesh.size = Vector2(w,d)
+	var mat = ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = "shader_type spatial; render_mode unshaded; void fragment(){ ALBEDO=vec3(0.005,0.002,0.012); ALPHA=0.84*(1.0-smoothstep(0.17,0.5,length(UV-vec2(0.5)))); }"
+	var obj = place(mesh,Vector3(0,0.012,0),INK)
+	obj.material_override = mat
+	obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,0 +1,19 @@
+.godot/
+/build/
+/builds/
+/exports/
+*.pck
+
+# Local credentials and signing keys
+.env
+.env.*
+!.env.example
+export_credentials.cfg
+*.keystore
+*.jks
+*.p12
+*.pfx
+
+# OS metadata
+Thumbs.db
+.DS_Store
