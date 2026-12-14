@@ -2,7 +2,8 @@ shader_type spatial;
 // Interior mapping: ruang palsu di balik jendela/etalase, dihitung per piksel
 // (tanpa tekstur, tanpa lampu). Cahaya ruang = EMISSION. Muka depan kotak
 // (normal lokal +z) menjadi kaca; sisi lain jadi kusen gelap.
-// Data ruang: x jenis (0 warung, 1 buku, 2 apotek, 3 roti, 4 kamar, 5 butik),
+// Data ruang: x jenis (0 warung, 1 buku, 2 apotek, 3 roti, 4 kamar, 5 butik,
+// 6 penukaran, 7 loket, 8 implan, 9 chip, 10 galeri),
 // y seed 0..1, z nyala 0..1 (0 = gelap), w orang lewat (> 0.5).
 // MultiMesh: INSTANCE_CUSTOM dan instance color. MeshInstance: instance uniform.
 // Mesh harus BoxMesh satuan (1 m) yang diskalakan; ukuran kaca dibaca dari skala.
@@ -79,7 +80,10 @@ void fragment() {
 		else if (jenis < 2.5) dinding = vec3(0.85, 0.9, 0.86);   // apotek
 		else if (jenis < 3.5) dinding = vec3(0.85, 0.7, 0.5);    // roti
 		else if (jenis < 4.5) dinding = mix(vec3(0.7, 0.55, 0.6), vec3(0.5, 0.65, 0.7), seed); // kamar
-		else dinding = vec3(0.7, 0.66, 0.62);                    // butik
+		else if (jenis < 5.5) dinding = vec3(0.7, 0.66, 0.62);   // butik
+		else if (jenis < 7.5) dinding = mix(vec3(0.38, 0.60, 0.57), vec3(0.55, 0.38, 0.31), jenis - 6.0); // loket
+		else if (jenis < 9.5) dinding = vec3(0.30, 0.34, 0.47);  // elektronik
+		else dinding = vec3(0.68, 0.59, 0.48);                   // galeri
 		vec3 c = dinding;
 		float y_l = h.y - lantai;
 		if (t == ty && d.y < 0.0) {
@@ -109,10 +113,17 @@ void fragment() {
 			} else if (jenis < 4.5) {
 				if (belakang_kena && abs(h.x + 0.6 - seed) < 0.35 && abs(y_l - 1.6) < 0.25) c = vec3(0.2, 0.4, 0.6) * (1.0 + seed); // bingkai foto
 				if (!belakang_kena && dalam > 0.6 && dalam < 1.5 && y_l < 2.0) c = kayu * 0.9; // lemari
-			} else {
+			} else if (jenis < 5.5) {
 				// Butik: gantungan baju.
 				if (y_l > 0.6 && y_l < 1.9 && abs(fract(uv.x * 4.0) - 0.5) < 0.35)
 					c = vec3(acak(vec2(floor(uv.x * 4.0), 1.0)), acak(vec2(floor(uv.x * 4.0), 2.0)), acak(vec2(floor(uv.x * 4.0), 3.0)));
+			} else if (jenis < 7.5) {
+				float bilah = step(0.88, fract(uv.x * 3.5));
+				c *= mix(1.0, 0.63, max(bilah, step(y_l, 1.05)));
+			} else if (jenis < 9.5) {
+				if (y_l > 0.8 && y_l < 2.05) c = rak(uv, 0.4, 0.28, vec3(0.14, 0.16, 0.22), seed, 0.48, false);
+			} else if (belakang_kena && y_l > 1.2 && y_l < 2.25 && abs(fract(uv.x * 0.95) - 0.5) < 0.31) {
+				c = mix(vec3(0.20, 0.32, 0.48), vec3(0.60, 0.35, 0.30), acak(vec2(floor(uv.x * 0.95), seed)));
 			}
 		}
 		// Cahaya ruang: lampu plafon, makin redup ke dalam dan ke sudut. Tiap bidang

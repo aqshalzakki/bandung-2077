@@ -12,6 +12,8 @@ extends "res://bentuk.gd"
 
 const ETALASE = preload("res://komponen/Etalase.tscn")
 const DETAIL = preload("res://komponen/DetailGang.tscn")
+const BETON = preload("res://material/Beton.tres")
+const LOGAM = preload("res://material/Logam.tres")
 const JAUH_FASAD := 40.0
 const JAUH_PROPS := 30.0
 
@@ -31,13 +33,23 @@ const JAUH_PROPS := 30.0
 ## Mode hidup: jendela dan etalase interior mapping, balkon, AC berkipas, uap,
 ## neon berkedip. Tanpa lampu tambahan.
 @export var hidup := false
-## Jenis ruang tiap etalase: 0 warung, 1 buku, 2 apotek, 3 roti, 4 kamar, 5 butik.
+## 0 warung, 1 buku, 2 apotek, 3 roti, 4 kamar, 5 butik, 6 penukaran,
+## 7 loket, 8 implan, 9 chip, 10 galeri.
 @export var ruang_toko: PackedInt32Array = [3, 5]
 ## Warna cahaya kamar di jendela atas (dipilih acak per jendela).
 @export var warna_jendela: PackedStringArray = ["ffd9a8", "ffe9c9", "bfe3ff", "ffb3c8", "c8ffd9", "ffc27a"]
 @export_range(0.0, 1.0) var peluang_nyala := 0.62
 @export var jumlah_balkon := 2
 @export var jumlah_ac := 3
+
+@export_group("Fasad Toko")
+@export var detail_toko := false
+@export var cahaya_toko: PackedStringArray
+@export var neon_toko: PackedStringArray
+@export var poster_toko: PackedStringArray
+@export var papan_loket: PackedStringArray
+@export_enum("Pot", "Peti", "Tempat sampah") var props_toko := 0
+@export var posisi_pipa_kanan := false
 
 static var mat_jendela: ShaderMaterial
 var jendela_hidup := []
@@ -52,15 +64,25 @@ func _ready():
 	var badan = box(0, tinggi / 2, -dalam / 2, lebar, tinggi, dalam, warna, 0, 0.02)
 	badan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Lantai dasar: plin, etalase di antara pilaster, lis atas.
-	d.piece(f, "dinding", Vector3(0, 0.25, 0.05), Vector3(lebar, 0.5, 0.1), "4a463f")
+	if detail_toko:
+		var plester := BETON.duplicate() as StandardMaterial3D
+		plester.albedo_color = Color(warna).lightened(0.12)
+		badan.material_override = plester
+		var plin := box(0, 0.28, 0.06, lebar, 0.56, 0.12, aksen, 0.0, 0.015)
+		plin.material_override = LOGAM
+		plin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		d.piece(f, "dinding", Vector3(0, 0.25, 0.05), Vector3(lebar, 0.5, 0.1), "4a463f")
 	var n: int = maxi(1, floori(lebar / 3.6))
+	if detail_toko:
+		n = maxi(1, toko.size())
 	var slot := lebar / n
 	for i in n + 1:
 		d.piece(f, "dinding", Vector3(-lebar / 2 + i * slot, 2.1, 0.09), Vector3(0.42, 4.2, 0.18), tua)
 	for i in n:
 		var e = ETALASE.instantiate()
 		e.lebar = slot - 0.55
-		e.nama = toko[i % toko.size()]
+		e.nama = toko[i % toko.size()] if not toko.is_empty() else "TOKO"
 		e.jenis = (nomor_acak + i) % 4
 		e.cahaya = ["d99a55", "cfa877", "e08f4a", "c9a36a"][(nomor_acak + i) % 4]
 		e.kanopi = ["7a2f2f", "2f5a4a", "34406e", "6e5a2a"][(nomor_acak * 3 + i) % 4]
@@ -70,6 +92,11 @@ func _ready():
 			e.ruang = ruang_toko[i % ruang_toko.size()] if ruang_toko.size() > 0 else 0
 			e.acak = fposmod(nomor_acak * 0.37 + i * 0.29, 1.0)
 			e.orang_lewat = i % 2 == 0
+		if detail_toko:
+			e.neon = neon_toko[i] if i < neon_toko.size() else neon
+			e.papan_loket = papan_loket[i] if i < papan_loket.size() else ""
+			if i < cahaya_toko.size():
+				e.cahaya = cahaya_toko[i]
 		add_child(e)
 	d.piece(f, "dinding", Vector3(0, 4.35, 0.14), Vector3(lebar + 0.1, 0.3, 0.28), aksen)
 	# Lantai atas.
@@ -129,10 +156,13 @@ func _ready():
 		strip.material_override = kedip
 		hidupkan(d, f, lantai, teluk, tb)
 	# Props trotoar menempel di muka gedung, di depan pilaster (bukan di depan etalase).
-	for i in range(1, n):
-		if d.rng.randf() < 0.6:
-			[d.bin, d.pots][d.rng.randi() % 2].call(f, -lebar / 2 + i * slot)
-			solid(-lebar / 2 + i * slot, 0.45, 0.3, 0.9, 0.9, 0.5)
+	if detail_toko:
+		bangun_detail_toko(d, f, n, slot)
+	else:
+		for i in range(1, n):
+			if d.rng.randf() < 0.6:
+				[d.bin, d.pots][d.rng.randi() % 2].call(f, -lebar / 2 + i * slot)
+				solid(-lebar / 2 + i * slot, 0.45, 0.3, 0.9, 0.9, 0.5)
 	d.build()
 	for m in d.get_children():
 		if m is MultiMeshInstance3D:
@@ -144,6 +174,41 @@ func _ready():
 				_:
 					m.visibility_range_end = JAUH_PROPS
 			m.visibility_range_end_margin = 2.0
+
+func bangun_detail_toko(d, f: Transform3D, jumlah: int, slot: float) -> void:
+	var sisi := 1.0 if posisi_pipa_kanan else -1.0
+	var x := sisi * (lebar * 0.5 - 0.26)
+	d.meter(f.translated(Vector3(x + 2.2, 0.0, 0.17)))
+	d.link(f, "tabung", Vector3(x, 0.21, 0.27), Vector3(x, 5.72, 0.27), 0.09, "765947")
+	for y in [0.54, 2.7, 4.12, 5.38]:
+		d.link(f, "tabung", Vector3(x, y - 0.035, 0.27), Vector3(x, y + 0.035, 0.27), 0.13, "3c3d47")
+
+	var ujung := lebar * 0.5 - 0.22
+	for baris in 2:
+		var y := 4.7 + baris * 0.25
+		var asal := Vector3(-ujung, y, 0.39)
+		var tujuan := Vector3(ujung, y, 0.39)
+		for seg in 8:
+			var t := (seg + 1) / 8.0
+			var titik := Vector3(-ujung + 2.0 * ujung * t, y - sin(t * PI) * (0.22 + baris * 0.08), 0.39)
+			d.link(f, "tabung", asal, titik, 0.026, "24222b")
+			asal = titik
+		d.piece(f, "dinding", tujuan, Vector3(0.16, 0.13, 0.18), "413c3e")
+		d.piece(f, "dinding", Vector3(-ujung, y, 0.39), Vector3(0.16, 0.13, 0.18), "413c3e")
+
+	for i in mini(jumlah, poster_toko.size()):
+		var px := -lebar * 0.5 + (i + 0.16) * slot
+		var hue := neon_toko[i] if i < neon_toko.size() else neon
+		d.piece(f, "poster", Vector3(px, 0.92, 0.44), Vector3(0.38, 0.55, 1.0),
+			hue, Vector3.ZERO, Color(0.0, i * 0.31, 0.38, 0.0))
+		var label := words(px, 1.12, 0.443, poster_toko[i], 0.054, INK)
+		label.shaded = true
+		label.visibility_range_end = 18.0
+
+	# Props di ujung fasad, menyisakan ruang lewat di sisi luar trotoar.
+	var px := -sisi * (lebar * 0.5 - 0.68)
+	[d.pots, d.crates, d.bin][props_toko].call(f.translated(Vector3(0, 0.08, 0.04)), px)
+	solid(px, 0.5, 0.38, 1.16, 0.84, 0.62)
 
 const AC_KIPAS = preload("res://komponen/AcKipas.tscn")
 const UAP = preload("res://komponen/Uap.tscn")

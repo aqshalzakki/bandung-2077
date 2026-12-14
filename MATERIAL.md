@@ -51,6 +51,10 @@ Tidak ada tekstur atau aset baru. Jalan memakai `material/Aspal.tres` (genangan 
 | material/kaca.gdshader | Kaca etalase transparan, fresnel, pantulan jalan palsu. | Dibuat di proyek. |
 | material/neon_kedip.gdshader | Neon berdenyut halus dan sesekali padam sekejap (`warna`, `energi`, `fase`). | Dibuat di proyek. |
 
+## Fasad toko Jalan Braga
+
+De Zon, Rialto, Bank Dagang dan Apotek Santosa memakai tekstur beton dan logam Poly Haven CC0 yang sudah ada. `Beton.tres` diberi tint sesuai `warna` gedung, dan `Logam.tres` dipakai untuk plin fasad. Poster, kabel, pipa, rak obat, loket, dan barang pajangan dibuat dari geometri dan shader proyek. Teks kurs adalah data fiktif di `papan_loket`. Warna lampu, neon, dan judul poster bisa diedit pada instans gedung di `peta/ChunkJalanBraga.tscn`.
+
 ## Karakter wanita (tahap 4)
 
 > **Tidak dipakai lagi.** Diganti heroine (lihat bagian "Karakter heroine"). File `karakter/` masih ada di disk dan belum dihapus.

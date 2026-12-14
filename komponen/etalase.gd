@@ -6,6 +6,7 @@ extends "res://bentuk.gd"
 ## lewat visibility range; panel cahaya dan papan tetap terlihat dari jauh.
 
 const JAUH := 32.0
+const DETAIL = preload("res://komponen/DetailGang.tscn")
 
 @export var lebar := 2.8
 @export var nama := "TOKO"
@@ -16,10 +17,11 @@ const JAUH := 32.0
 @export_group("Hidup")
 ## Mode hidup: ruang toko lewat interior mapping, kaca memantul, barang 3D.
 @export var hidup := false
-## 0 warung, 1 toko buku, 2 apotek, 3 roti, 4 kamar, 5 butik (manekin).
-@export_enum("Warung", "Toko buku", "Apotek", "Roti", "Kamar", "Butik") var ruang := 0
+@export_enum("Warung", "Toko buku", "Apotek", "Roti", "Kamar", "Butik", "Penukaran", "Loket", "Implan", "Chip", "Galeri") var ruang := 0
 @export var orang_lewat := false
 @export_range(0.0, 1.0) var acak := 0.5
+@export var neon := ""
+@export_multiline var papan_loket := ""
 
 static var mat_ruang: ShaderMaterial
 static var mat_kaca: ShaderMaterial
@@ -85,6 +87,10 @@ func bangun_hidup():
 	kaca.position = Vector3(0, 1.65, 0.42)
 	kaca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(kaca)
+	if not neon.is_empty():
+		kaca.set_instance_shader_parameter("warna_neon", Color(neon))
+		var strip := box(0, 2.85, 0.458, lebar - 0.16, 0.033, 0.018, neon, 2.8, 0.005)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	box(0, 3.1, 0.25, lebar, 0.45, 0.42, "141821")
 	box(0, 3.45, 0.75, lebar + 0.1, 0.06, 0.9, kanopi).rotation.x = 0.18
 	jauh(words(0, 3.1, 0.465, nama, 0.2, IVORY))
@@ -108,13 +114,8 @@ func bangun_hidup():
 			jauh(box(lebar * 0.2, 0.85, z, 0.06, 0.5, 0.06, "3b2a1f"))
 			for sx in [-1, 1]:
 				jauh(box(lebar * 0.2 + sx * 0.14, 1.08, z, 0.26, 0.02, 0.2, "efe6d2")).rotation.z = sx * 0.25
-		2:  # apotek: botol, kotak obat, papan salib hijau
-			for i in 5:
-				jauh(pill(-lebar * 0.32 + i * 0.2, 0.74, z, 0.045, 0.24 + (i % 2) * 0.06, ["2f8a5a", "efefe8", "8a5a2f", "efefe8", "3a6ea8"][i]))
-			for i in 3:
-				jauh(box(lebar * 0.15 + i * 0.22, 0.72, z, 0.18, 0.24, 0.12, ["e8f0ec", "d9ecf2", "f2e8d9"][i]))
-			box(lebar * 0.3, 2.2, z, 0.08, 0.3, 0.02, "39ff8a", 2.5)
-			box(lebar * 0.3, 2.2, z, 0.3, 0.08, 0.02, "39ff8a", 2.5)
+		2:
+			rak_obat()
 		3:  # roti: rak bertingkat berisi roti dan satu kue
 			for tingkat in 2:
 				var y := 0.62 + tingkat * 0.42
@@ -131,6 +132,88 @@ func bangun_hidup():
 		5:  # butik: dua manekin
 			manekin(-lebar * 0.22, z, ["7a2f3f", "2f4a6e", "e0c060"][int(acak * 3) % 3], true)
 			manekin(lebar * 0.22, z, ["2a2a2a", "6e8a5a", "c9c2b8"][int(acak * 7) % 3], false)
+		6, 7:
+			loket()
+		8, 9:
+			pajangan_elektronik()
+		10:
+			galeri()
+
+func rak_obat() -> void:
+	var d = DETAIL.instantiate()
+	add_child(d)
+	var f := Transform3D.IDENTITY
+	var palet := ["e8f0ec", "b7d9ed", "f2dfb4", "5caa89"]
+	var lebar_rak := lebar * 0.76
+	for tingkat in 3:
+		var y := 0.78 + tingkat * 0.37
+		d.piece(f, "dinding", Vector3(0, y, 0.21), Vector3(lebar_rak, 0.035, 0.33), "8aaba3")
+		var jarak := lebar_rak / 10.0
+		for i in 10:
+			var x := (i - 4.5) * jarak
+			var warna: String = palet[(i + tingkat * 3) % palet.size()]
+			if i % 3 == 0:
+				d.piece(f, "tabung", Vector3(x, y + 0.10, 0.24), Vector3(0.085, 0.17, 0.085), warna)
+				d.piece(f, "tabung", Vector3(x, y + 0.19, 0.24), Vector3(0.065, 0.034, 0.065), "355d51")
+			else:
+				var h := 0.13 + 0.04 * ((i + tingkat) % 3)
+				d.piece(f, "dinding", Vector3(x, y + 0.02 + h * 0.5, 0.24), Vector3(jarak * 0.76, h, 0.11), warna)
+				d.piece(f, "dinding", Vector3(x, y + 0.06, 0.298), Vector3(jarak * 0.7, 0.024, 0.004), "468878")
+	for s in [-1, 1]:
+		d.piece(f, "dinding", Vector3(s * lebar_rak / 2, 1.29, 0.23), Vector3(0.05, 1.09, 0.31), "52766d")
+	d.build()
+	for batch in d.get_children():
+		jauh(batch)
+	jauh(box(0, 2.26, 0.22, 0.08, 0.32, 0.02, "54ff9a", 2.1))
+	jauh(box(0, 2.26, 0.22, 0.32, 0.08, 0.02, "54ff9a", 2.1))
+
+func loket() -> void:
+	var tukar := ruang == 6
+	var bingkai := "47655f" if tukar else "63504e"
+	var aksen := neon if not neon.is_empty() else GOLD
+	jauh(box(0, 0.91, 0.23, lebar * 0.79, 0.54, 0.29, bingkai))
+	jauh(box(0, 1.2, 0.24, lebar * 0.85, 0.08, 0.31, "a9aaa0"))
+	for x in [-lebar * 0.4, lebar * 0.4]:
+		jauh(box(x, 1.83, 0.29, 0.045, 1.24, 0.06, bingkai))
+	jauh(box(0, 2.43, 0.28, lebar * 0.83, 0.05, 0.06, bingkai))
+	jauh(box(-lebar * 0.21, 1.22, 0.38, 0.27, 0.025, 0.11, "282d32"))
+	var w := minf(lebar * 0.45, 1.24)
+	jauh(box(lebar * 0.12, 1.94, 0.29, w, 0.69, 0.07, "17252a"))
+	jauh(box(lebar * 0.12, 2.26, 0.335, w - 0.08, 0.018, 0.01, aksen, 2.0))
+	var isi := papan_loket
+	if isi.is_empty():
+		isi = "KURS     BELI    JUAL\nUSD     15.820  16.050\nEUR     17.210  17.490" if tukar else "LOKET 01\nLAYANAN"
+	var label := words(lebar * 0.12, 1.96, 0.343, isi, minf(0.076, w * 0.068), "e6f3d9")
+	jauh(label)
+
+func pajangan_elektronik() -> void:
+	var implan := ruang == 8
+	var aksen := neon if not neon.is_empty() else MINT
+	jauh(box(0, 0.98, 0.24, lebar * 0.82, 0.53, 0.32, "292d3c"))
+	for i in 3:
+		var x := (i - 1) * lebar * 0.26
+		jauh(box(x, 1.27, 0.25, lebar * 0.2, 0.045, 0.28, "46505d"))
+		if implan:
+			jauh(tube(Vector3(x - 0.10, 1.36, 0.23), Vector3(x + 0.06, 1.60, 0.23), 0.035, "c2bcc6"))
+			jauh(pill(x + 0.075, 1.62, 0.23, 0.06, 0.15, aksen, 0.6))
+		else:
+			var papan := box(x, 1.42, 0.25, 0.23, 0.22, 0.035, "496e5a")
+			papan.rotation.x = -0.27
+			jauh(papan)
+			jauh(box(x, 1.45, 0.28, 0.11, 0.09, 0.016, "151b27"))
+			jauh(box(x, 1.37, 0.28, 0.16, 0.016, 0.011, aksen, 1.6))
+	jauh(words(0, 2.16, 0.27, "SERVIS SARAF" if implan else "MODUL REKONDISI", 0.12, aksen))
+
+func galeri() -> void:
+	for i in 2:
+		var x := (i * 2 - 1) * lebar * 0.23
+		var y := 1.65 + i * 0.27
+		var w := lebar * 0.35
+		jauh(box(x, y, 0.21, w, 0.89, 0.10, "8a643e"))
+		jauh(box(x, y, 0.27, w - 0.09, 0.8, 0.02, ["354b68", "672a44"][i], 0.2))
+		jauh(pill(x + 0.09, y + 0.13, 0.29, 0.13, 0.26, ["d59e66", "b884a5"][i], 0.3)).scale.z = 0.06
+		for garis in 3:
+			jauh(box(x, y - 0.29 + garis * 0.09, 0.293, w - 0.15, 0.056, 0.009, ["728e9a", "ab6064", "d29c74"][garis], 0.19))
 
 ## Manekin berbentuk manusia sederhana: alas, tiang, kaki, panggul, badan, bahu,
 ## lengan, leher, kepala. rok = gaun; tanpa rok = kemeja dan celana.

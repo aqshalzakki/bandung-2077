@@ -266,6 +266,17 @@ kurir (r 0.42) hanya naik undakan sampai sekitar 0.12 m.
     67 °C): awal gang 65.6–66.7 (630 draw, tidak berubah), depan Merapi
     97.7–104.4, etalase Merapi 96.0–102.9, Merapi miring 96.6–101.0, Braga
     utara ke selatan 98.3.
+  - Tahap 2, dua blok pertama (MENUNGGU DICEK USER). Blok dekat akses gerbang
+    berisi Toko De Zon dan Bioskop Rialto. Blok utara berisi Bank Dagang dan
+    Apotek Santosa. Sembilan etalase memakai interior sesuai toko, termasuk
+    rak obat dan loket penukaran dengan papan kurs. Keempat gedung dapat
+    disetel dari Inspector di `peta/ChunkJalanBraga.tscn`. Hasil:
+    `preview/braga-hidup-tahap-2-dua-blok.png`. Uji putaran 25.68 s
+    (y terendah -0.003), ketiga ruas trotoar yang diperiksa tersambung.
+    FPS sebelum/sesudah pada Sedang 1920×1080 (RTX 3050 Laptop), rerata
+    sekitar 4 s per titik: awal gang 65.9/60.7, blok dekat gerbang
+    100.5/78.2, blok utara 102.1/77.6. Sudut dekat etalase sesudah perubahan
+    78.8–85.1 FPS.
 - Dekorasi chunk Jalan Braga selesai, MENUNGGU DICEK USER. Hasil:
   `preview/jalan-braga-dekor.png` (utara ke selatan, tengah, selatan ke utara,
   gang kedua ke timur). Chunk lain tidak berubah: sidik jari scene tanpa
@@ -317,7 +328,8 @@ folder `komponen/` (termasuk `detail_gang.gd` yang dipindah dari root),
   simpang dan patok di mulut gang masih tanpa collision kecuali LampuJalan.
 - **Hujan hanya turun di gang.** Emitter hujan di `Cuaca.tscn` hanya menutup
   gang (extents X 1.23, Z 14.92); simpang, Jalan Braga, dan gang kedua kering.
-  ReflectionProbe juga hanya ada di gang dan simpang.
+  ReflectionProbe ada di gang, simpang, serta dua blok yang sudah didetailkan
+  pada tahap 2 Jalan Braga.
 - Belum ada streaming chunk: semua chunk selalu dimuat.
 - **LOD dan occlusion (sejak dekorasi Jalan Braga).** `project.godot` menyalakan
   `rendering/occlusion_culling/use_occlusion_culling`. Penghalangnya baru

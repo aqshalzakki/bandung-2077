@@ -5,7 +5,7 @@ shader_type spatial;
 render_mode blend_mix, cull_back, depth_draw_opaque;
 
 uniform vec4 warna_pantul : source_color = vec4(1.0, 0.78, 0.55, 1.0);
-uniform vec4 warna_neon : source_color = vec4(0.25, 0.9, 1.0, 1.0);
+instance uniform vec4 warna_neon : source_color = vec4(0.25, 0.9, 1.0, 1.0);
 uniform float kuat = 0.55;
 
 void fragment() {

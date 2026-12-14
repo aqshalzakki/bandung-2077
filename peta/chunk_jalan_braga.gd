@@ -24,12 +24,8 @@ const BARAT := [
 	[8.0, 14.0, 0, "WISMA KENCANA", "1928", "d8ccb0", "8a6a3c", MINT, ["ROTI ANEKA", "KAIN DJAWA"]],
 	[7.0, 12.5, 1, "GEDUNG SINAR", "1934", "c9d3c8", "3f6b5e", PINK, ["JAM & OPTIK", "RADIO SINAR"]],
 	[8.0, 16.0, 2, "HOTEL PARAHYANGAN 77", "1931", "e2d6bf", "7a4a3a", GOLD, ["KOPI DJAWA", "LOBI HOTEL"]],
-	[7.0, 13.0, 0, "TOKO DE ZON", "1925", "d3c2a4", "5a4a7a", MINT, ["BUKU LAWAS", "GALERI LUKIS"]],
 ]
-const BARAT_SELATAN := [11.0, 12.0, 1, "BIOSKOP RIALTO", "1936", "d9c7c0", "7a2f3f", PINK, ["LOKET", "SERVIS IMPLAN", "CHIP BEKAS"]]
 const TIMUR := [
-	[8.0, 15.0, 2, "BANK DAGANG", "1929", "d6d0c2", "4a5a6e", MINT, ["BANK DAGANG", "PENUKARAN"]],
-	[7.0, 13.0, 1, "APOTEK SANTOSA", "1933", "cfdccf", "2f6b5a", MINT, ["APOTEK", "JAMU MODERN"]],
 	[8.0, 18.0, 0, "GEDUNG MERAPI", "1927", "e0d2b2", "8a6a3c", GOLD, ["ROTI SARI", "BUTIK NONA"]],
 	[7.5, 12.0, 1, "RUMAH DANSA", "1938", "d8c4cc", "6e2f5a", PINK, ["DANSA", "PIRINGAN HITAM"]],
 	[7.0, 14.0, 0, "KANTOR POS 77", "1930", "d2cbb6", "5a5a3a", MINT, ["POS", "PAKET KILAT"]],
@@ -72,17 +68,17 @@ func _ready():
 	penghalang(2.55, 12, -15, 15, 12)
 	penghalang(5.6, 12, 19.5, 30.5, 10)
 	penghalang(24, 32, -15, 30.5, 12)
-	# Deretan gedung art deco.
+	# Gedung yang telah didetailkan diatur langsung di ChunkJalanBraga.tscn.
+	# Isi bagian deretan yang masih menggunakan konfigurasi awal.
 	var z := -15.0
 	for i in BARAT.size():
 		z += BARAT[i][0] / 2
 		gedung(BARAT[i], Vector3(12, 0, z), PI / 2, i + 1)
 		z += BARAT[i][0] / 2
-	gedung(BARAT_SELATAN, Vector3(12, 0, 25), PI / 2, 5)
-	z = -15.0
+	z = 0.0
 	for i in TIMUR.size():
 		z += TIMUR[i][0] / 2
-		gedung(TIMUR[i], Vector3(24, 0, z), -PI / 2, i + 11)
+		gedung(TIMUR[i], Vector3(24, 0, z), -PI / 2, i + 13)
 		z += TIMUR[i][0] / 2
 	# Lampu klasik di tepi trotoar, lengan sejajar jalan.
 	for lz in [-10.0, 0.0, 10.0, 23.0]:
@@ -100,11 +96,12 @@ func _ready():
 	var bangku = DETAIL.instantiate()
 	add_child(bangku)
 	for bz in [-5.0, 5.0, 26.0]:
-		bangku.piece(f, "benda", Vector3(13.45, 0.5, bz), Vector3(0.42, 0.07, 1.6), "6b4a32")
-		bangku.piece(f, "benda", Vector3(13.25, 0.78, bz), Vector3(0.06, 0.5, 1.6), "6b4a32")
+		var geser := 0.28 if bz == 26.0 else 0.0 # Ruang lewat di depan etalase Rialto.
+		bangku.piece(f, "benda", Vector3(13.45 + geser, 0.5, bz), Vector3(0.42, 0.07, 1.6), "6b4a32")
+		bangku.piece(f, "benda", Vector3(13.25 + geser, 0.78, bz), Vector3(0.06, 0.5, 1.6), "6b4a32")
 		for s in [-1, 1]:
-			bangku.piece(f, "benda", Vector3(13.45, 0.27, bz + s * 0.7), Vector3(0.4, 0.46, 0.06), "1e332b")
-		solid(13.4, 0.45, bz, 0.5, 0.9, 1.6)
+			bangku.piece(f, "benda", Vector3(13.45 + geser, 0.27, bz + s * 0.7), Vector3(0.4, 0.46, 0.06), "1e332b")
+		solid(13.4 + geser, 0.45, bz, 0.5, 0.9, 1.6)
 	bangku.build()
 	for m in bangku.get_children():
 		m.visibility_range_end = 35.0

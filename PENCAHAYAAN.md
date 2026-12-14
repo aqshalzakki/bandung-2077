@@ -35,7 +35,11 @@ Chunk gang kedua memakai `LampuJalan.tscn` yang sama: 2 lampu di gang kedua/pela
 
 Mode hidup gedung (`GedungArtDeco` grup Hidup) tidak menambah lampu: ruang di balik jendela dan etalase dihitung `material/interior.gdshader` sebagai emisi (lampu plafon palsu, cahaya meredup ke dalam ruang, bidang belakang/samping/lantai diberi terang berbeda). Warna cahaya kamar diatur `warna_jendela`, persentase jendela menyala `peluang_nyala`. Uniform `terang` (0.95) di shader mengatur terang semua ruang sekaligus. Kaca etalase (`kaca.gdshader`) memantulkan lampu nyata lewat specular dan memalsukan pantulan jalan karena SSR tidak bekerja pada benda transparan.
 
-Jalan Braga memakai `LampuKlasik.tscn`: 8 lampu dua lentera di tepi trotoar. OmniLight "Lampu": #FFD9A0, energi 2.6, jangkauan 7 m, Specular 0.3, tanpa bayangan, Volumetric Fog Energy 0, distance fade mulai 38 m sepanjang 8 m (lampu jauh dimatikan halus). Etalase toko dan jendela gedung hanya memakai emisi, tanpa node lampu. Tidak ada lampu berbayang baru di Jalan Braga.
+Jalan Braga memakai delapan `LampuKlasik.tscn` dengan dua lentera per tiang. OmniLight `Lampu` berwarna #FFD9A0, energi 2.6, jangkauan 7 m, specular 0.3, dan meredup pada 38–46 m.
+
+Di `peta/ChunkJalanBraga.tscn`, De Zon, Rialto, Bank Dagang dan Apotek Santosa masing-masing punya satu OmniLight berwarna di depan fasad dengan radius 4,1 m dan fade pada 18–24 m. Keempat lampu memakai Volumetric Fog Energy 0 dan tanpa bayangan. Ubah warna sorot pada node lampu. `neon_toko` pada gedung mengubah strip tiap etalase serta warna kilau pada kacanya. `cahaya_toko` mengubah warna interior.
+
+`PantulanBlokSelatan` dan `PantulanBlokUtara` menangkap lingkungan masing-masing sekali, dengan box projection dan layer tangkapan 1. Probe mengisi pantulan aspal dan logam saat sumber cahaya keluar layar. Kaca transparan tetap memakai kilau Fresnel di `kaca.gdshader`.
 
 Uap panci gerobak (`UapPanci`) juga pindah dari `Cuaca.tscn` ke `Gerobak.tscn`.
 
