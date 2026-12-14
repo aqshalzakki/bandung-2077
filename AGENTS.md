@@ -168,6 +168,7 @@ peta/                    Chunk peta putaran (blockout, bentuk polos). Tiap
                          selatan, 3 penghalang occlusion.
   ChunkGangKedua.tscn    Gang kedua + pelataran luar gerbang, Barikade barat,
                          2 LampuJalan.
+README.md                Ringkasan game untuk pengunjung repo (status: belum jadi)
 MATERIAL.md              Sumber tekstur dan cara setel genangan
 PENCAHAYAAN.md           Panduan setel lampu dan environment
 ```
