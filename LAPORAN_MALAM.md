@@ -36,3 +36,20 @@ Branch lokal `malam/braga-hidup`, mulai dari `3329542`. Uji render memakai Godot
 | Braga dari selatan | 80,4 | 12,43 |
 | Simpang | 110,7 | 9,04 |
 | Trotoar barat | 89,8 | 11,14 |
+
+## 3. Angkot listrik dan motor
+
+- Satu angkot trayek 03 dan satu motor dengan pengendara berputar di dua lajur kiri. Kendaraan mengerem untuk kurir dan menjaga jarak antrean. Keduanya melanjutkan setelah jalur bebas. Bodi, pengendara dan lampu emisi dibuat dari geometri proyek.
+- Screenshot [angkot listrik dan motor](preview/malam-03-kendaraan.png).
+- Uji manual dengan F5. Berdiri di lajur di depan angkot atau motor yang mendekat dan tunggu sampai berhenti. Kembali ke trotoar untuk melihat kendaraan meneruskan perjalanan.
+- Uji headless pada 60 Hz mencatat laju nol saat kurir berada di depan angkot dan motor, masing-masing pada jarak pusat 2,73 m dan 1,92 m. Saat jalur bebas keduanya kembali mencapai 2,75 m/s. Antrean mempertahankan jarak pusat 3,97 m. Dari 830 sampel sapuan angkot, sisi terluar berada di x 14,74–21,26 m dan bebas dari motor parkir.
+- Pada scene terintegrasi, keduanya diam selama satu detik saat diuji dan mulai jalan lagi dalam 0,6 detik setelah kurir pindah. Uji 110 detik tidak menemukan kendaraan keluar lajur atau menembus rintangan. Putaran dan 10 pembatas lolos. Pesan cache shader sandbox masih terjadi saat startup.
+
+| Titik | FPS | ms/frame |
+|---|---:|---:|
+| Spawn | 64,4 | 15,54 |
+| Braga dari utara | 81,1 | 12,34 |
+| Braga dari selatan | 81,1 | 12,33 |
+| Simpang | 113,7 | 8,79 |
+| Dekat angkot | 83,2 | 12,03 |
+| Dekat motor | 84,0 | 11,91 |

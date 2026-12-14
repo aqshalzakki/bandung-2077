@@ -419,6 +419,10 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
    trotoar. Pasangan berhenti mengobrol dengan gestur sebelum berpisah.
    Visual memakai lima MultiMesh tanpa bayangan. `posisi_obrolan()`
    menyediakan titik obrolan aktif bagi audio.
+3. `komponen/LaluLintasBraga.tscn` menempatkan satu angkot listrik dan satu
+   motor pada dua lajur kiri jalan. Keduanya mengurangi laju saat kurir
+   menutup lintasan, lalu melanjutkan setelah jalur bebas. Grup
+   `kendaraan_braga` menyediakan posisi dan `laju` tiap kendaraan.
 
 ## Cara menjalankan dan mengecek
 
