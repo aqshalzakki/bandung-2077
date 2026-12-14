@@ -11,6 +11,7 @@ const BESI := "384657"
 var detail
 var calon_jalan := PackedVector3Array()
 var calon_toko := PackedVector3Array()
+var warna_toko := {}
 var ruas: Array[Vector4] = []
 var lebar_ruas := PackedFloat32Array()
 var tapak_gedung: Array[PackedVector2Array] = []
@@ -135,7 +136,9 @@ func toko(f: Transform3D, lebar: float, seed: int, nama: String) -> void:
 	label.transform = f.translated_local(Vector3(0, tinggi_papan, 0.247))
 	label.visibility_range_end = 32.0
 	label.visibility_range_end_margin = 4.0
-	calon_toko.append(f * Vector3(0, 2.2, 1.05))
+	var sorot := f * Vector3(0, 1.85, 1.35)
+	calon_toko.append(sorot)
+	warna_toko[sorot] = Color(PRESET.LAMPU_TOKO[0]).lerp(Color(neon), 0.48)
 	jumlah_toko += 1
 
 func selesai() -> void:

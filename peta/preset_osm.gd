@@ -4,7 +4,7 @@ extends RefCounted
 const ASPAL := preload("res://material/Aspal.tres")
 const BETON := preload("res://material/Beton.tres")
 const LAMPU_JALAN := ["ffcf99", 5.6, 16.0]
-const LAMPU_TOKO := ["ffbd85", 2.1, 5.5]
+const LAMPU_TOKO := ["ffd29e", 2.45, 5.5]
 const LAMPU_ISI := ["c2d2ff", 0.95, 5.4]
 const NEON := ["42fff0", "ff365c"]
 const JARAK_TIANG := 18.0

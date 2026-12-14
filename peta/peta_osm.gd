@@ -101,6 +101,7 @@ func _process(dt: float) -> void:
 func isi_pool(pool: Array[OmniLight3D], fokus: Vector3, toko: bool) -> void:
 	var pilihan: Array[Vector3] = []
 	var jarak: Array[float] = []
+	var warna: Array[Color] = []
 	var batas := PRESET.JANGKAUAN_AKTIF if not toko else 22.0
 	if not DETAIL.INTI.has_point(Vector2(fokus.x, fokus.z)):
 		for chunk in chunk_aktif.values():
@@ -115,14 +116,20 @@ func isi_pool(pool: Array[OmniLight3D], fokus: Vector3, toko: bool) -> void:
 					continue
 				pilihan.insert(i, titik)
 				jarak.insert(i, d)
+				if toko:
+					warna.insert(i, ornamen.warna_toko[titik])
 				if pilihan.size() > pool.size():
 					pilihan.pop_back()
 					jarak.pop_back()
+					if toko:
+						warna.pop_back()
 	for i in pool.size():
 		var lampu := pool[i]
 		lampu.visible = i < pilihan.size()
 		if lampu.visible:
 			lampu.global_position = pilihan[i]
+			if toko:
+				lampu.light_color = warna[i]
 			var energi: float = PRESET.LAMPU_TOKO[1] if toko else PRESET.LAMPU_JALAN[1]
 			lampu.light_energy = energi * (1.0 - smoothstep(batas * 0.65, batas, sqrt(jarak[i])))
 

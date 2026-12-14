@@ -113,3 +113,5 @@ Gedung latar di persimpangan dibuat `komponen/gedung_latar.gd` (scene `GedungLat
 ## Cek keseimbangan
 
 Mulai di gerobak, jalan ke tengah, lalu lihat kembali dari gerbang. Cek keterbacaan BATAGOR, detail nomor pintu, dan siluet kurir. Jika hanya pantulan yang silau, turunkan Specular lampu terdekat. Jika hanya halo terlalu besar, kurangi Glow Intensity. Jika bayangan terlalu gelap, coba Ambient Energy 0.16. Gunakan Exposure jika seluruh gambar perlu dikoreksi.
+
+Penyesuaian P0: lampu etalase OSM memakai warna hangat bercampur neon etalase dan titik rendah di depan kaca untuk menerangi trotoar. Pool tetap memakai anggaran yang sama.

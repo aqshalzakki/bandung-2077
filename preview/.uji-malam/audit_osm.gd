@@ -22,6 +22,9 @@ func uji() -> void:
 	kamera.make_current()
 	var args := OS.get_cmdline_user_args()
 	var folder := "res://preview/osm-semua/"
+	for arg in args:
+		if arg.begins_with("--out="):
+			folder = "res://preview/" + arg.trim_prefix("--out=") + "/"
 	DirAccess.make_dir_recursive_absolute(folder)
 	var target: Array = osm.chunks_data.keys()
 	target.sort()
@@ -31,6 +34,8 @@ func uji() -> void:
 		target = ["gang", "0,0", "1,0", "0,2", "-1,-1", "1,2"]
 	elif "--motor" in args:
 		target = ["0,0"]
+	elif "--blok" in args:
+		target = ["gang", "0,0"]
 	for k in target:
 		var titik := Vector3(-0.32, 0.0, 11.2)
 		var arah := Vector3.FORWARD
