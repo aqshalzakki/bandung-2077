@@ -29,7 +29,12 @@ var udara := 0.0
 var mendarat := 0.0
 var spasi_lalu := false
 var bangkit := false # dibaca advance_expression: keluar dari lompat_mendarat
+var pakai_gamepad := false
+var joy_id := -1
+var sedang_mengemudi := false
 const MENDARAT = 0.5333 # durasi klip lompat_mendarat
+const DEADZONE_GERAK = 0.18
+const DEADZONE_KAMERA = 0.15
 
 func _ready():
 	add_child(model)
@@ -74,7 +79,34 @@ func _ready():
 	arm.add_child(cam)
 	cam.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var pads := Input.get_connected_joypads()
+	if not pads.is_empty():
+		joy_id = pads[0]
+		pakai_gamepad = true
+	Input.joy_connection_changed.connect(_on_joy_changed)
 	hud()
+
+func _on_joy_changed(device: int, connected: bool) -> void:
+	if connected:
+		joy_id = device
+		pakai_gamepad = true
+	else:
+		var pads := Input.get_connected_joypads()
+		joy_id = pads[0] if not pads.is_empty() else -1
+		if joy_id < 0:
+			pakai_gamepad = false
+
+func ganti_layar_penuh() -> void:
+	var mode := DisplayServer.window_get_mode()
+	var penuh := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if penuh else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+func reset_posisi() -> void:
+	position = START
+	velocity = Vector3.ZERO
+	rig.rotation.y = 0
+	arm.rotation.x = -0.07
+	model.rotation.y = 0
 
 func costume():
 	model.shadow(1.25,0.95)
@@ -135,19 +167,34 @@ func mesin_animasi() -> AnimationNodeStateMachine:
 func _unhandled_input(e):
 	if Engine.is_editor_hint():
 		return
+	if e is InputEventJoypadButton and e.pressed:
+		joy_id = e.device
+		pakai_gamepad = true
+		if e.button_index == JOY_BUTTON_BACK and not sedang_mengemudi:
+			reset_posisi()
+		return
+	if e is InputEventJoypadMotion and absf(e.axis_value) > 0.22:
+		joy_id = e.device
+		pakai_gamepad = true
+		return
+	if e is InputEventKey and e.pressed:
+		pakai_gamepad = false
+		if e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed):
+			ganti_layar_penuh()
+			get_viewport().set_input_as_handled()
+			return
 	if e.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		pakai_gamepad = false
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rig.rotation.y -= e.screen_relative.x * 0.0025
-		arm.rotation.x = clampf(arm.rotation.x-e.screen_relative.y*0.0025,-0.95,0.39)
-	elif e is InputEventKey and e.pressed and e.keycode == KEY_R:
-		position = START
-		velocity = Vector3.ZERO
-		rig.rotation.y = 0
-		arm.rotation.x = -0.07
-		model.rotation.y = 0
+		pakai_gamepad = false
+		if not sedang_mengemudi:
+			rig.rotation.y -= e.screen_relative.x * 0.0025
+			arm.rotation.x = clampf(arm.rotation.x-e.screen_relative.y*0.0025,-0.95,0.39)
+	elif e is InputEventKey and e.pressed and e.keycode == KEY_R and not sedang_mengemudi:
+		reset_posisi()
 
 func held(key,arrow) -> int:
 	return int(Input.is_physical_key_pressed(key) or Input.is_key_pressed(arrow))
@@ -157,8 +204,15 @@ func _physics_process(dt):
 		return
 	var captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var kualitas = get_parent().get_node("Kualitas")
-	var controls := "WASD Jalan  /  Shift Lari  /  Spasi Lompat  /  Mouse Kamera  /  R Ulang  /  Esc Kursor" if captured else "Klik kiri untuk melanjutkan"
-	hint.text = "%s  /  F3 %s" % [controls, kualitas.indikator]
+	if sedang_mengemudi:
+		return
+	var controls: String
+	if pakai_gamepad:
+		controls = "LS Jalan  /  RB Lari  /  A Lompat  /  RS Kamera  /  Select Ulang  /  D-Pad↑ Hujan"
+		hint.text = "%s  /  D-Pad↓ %s" % [controls, kualitas.indikator]
+	else:
+		controls = "WASD Jalan  /  Shift Lari  /  Spasi Lompat  /  Mouse Kamera  /  R Ulang  /  F11 Layar  /  Esc Kursor" if captured else "Klik kiri untuk melanjutkan"
+		hint.text = "%s  /  F3 %s" % [controls, kualitas.indikator]
 	var dir = Vector3.ZERO
 	var lari = false
 	var spasi = false
@@ -166,6 +220,24 @@ func _physics_process(dt):
 		dir = rig.basis * Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP)).normalized()
 		lari = Input.is_physical_key_pressed(KEY_SHIFT)
 		spasi = Input.is_physical_key_pressed(KEY_SPACE)
+	if joy_id >= 0:
+		var lx := Input.get_joy_axis(joy_id, JOY_AXIS_LEFT_X)
+		var ly := Input.get_joy_axis(joy_id, JOY_AXIS_LEFT_Y)
+		var stick := Vector2(lx, ly)
+		if stick.length() > DEADZONE_GERAK:
+			var mag := clampf((stick.length() - DEADZONE_GERAK) / (1.0 - DEADZONE_GERAK), 0.0, 1.0)
+			var arah_joy := rig.basis * Vector3(stick.x, 0.0, stick.y).normalized()
+			dir = arah_joy * mag
+		var rx := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_X)
+		var ry := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_Y)
+		if absf(rx) > DEADZONE_KAMERA:
+			rig.rotation.y -= rx * 2.4 * dt
+		if absf(ry) > DEADZONE_KAMERA:
+			arm.rotation.x = clampf(arm.rotation.x - ry * 1.8 * dt, -0.95, 0.39)
+		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_RIGHT_SHOULDER) or Input.is_joy_button_pressed(joy_id, JOY_BUTTON_LEFT_STICK) or Input.get_joy_axis(joy_id, JOY_AXIS_TRIGGER_RIGHT) > 0.4:
+			lari = true
+		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_A):
+			spasi = true
 	var laju = LARI if lari else JALAN
 	velocity.x = move_toward(velocity.x,dir.x*laju,dt*16)
 	velocity.z = move_toward(velocity.z,dir.z*laju,dt*16)

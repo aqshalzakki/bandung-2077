@@ -8,6 +8,7 @@ const SENYAP := -60.0
 @export var suara_kendaraan: AudioStream
 @export var suara_obrolan: AudioStream
 @export var suara_radio: AudioStream
+@export var suara_masak: AudioStream
 @export var suara_langkah: Array[AudioStream] = []
 
 var kurir: CharacterBody3D
@@ -17,6 +18,10 @@ var pemutar_hujan: AudioStreamPlayer
 var radio: AudioStreamPlayer3D
 var obrolan: AudioStreamPlayer3D
 var langkah: AudioStreamPlayer3D
+var masak_gerobak: AudioStreamPlayer3D
+var ramai_gerobak: AudioStreamPlayer3D
+var ramai_gang: AudioStreamPlayer3D
+var radio_gang: AudioStreamPlayer3D
 var mesin: Array[AudioStreamPlayer3D] = []
 var hitung_langkah := 0
 var jarak_langkah := 0.0
@@ -44,12 +49,25 @@ func _ready() -> void:
 	add_child(pemutar_hujan)
 
 	radio = buat_pemutar("RadioKopi", suara_radio, 9.0, self)
-	radio.position = Vector3(12.61, 1.44, 6.3)
-	obrolan = buat_pemutar("ObrolanTrotoar", suara_obrolan, 7.0, self)
+	radio.position = Vector3(12.28, 1.30, 4.90)
+	obrolan = buat_pemutar("ObrolanTrotoar", suara_obrolan, 7.5, self)
 	langkah = buat_pemutar("LangkahKurir", null, 9.0, self)
 	langkah.volume_db = -28.0
+
+	# Suasana ramai Gang Pertama: goreng batagor, pelanggan gerobak, obrolan gang, radio toko.
+	masak_gerobak = buat_pemutar("MasakBatagor", suara_masak, 12.0, self)
+	masak_gerobak.position = Vector3(1.15, 1.35, 8.85)
+	ramai_gerobak = buat_pemutar("RamaiGerobak", suara_obrolan, 11.0, self)
+	ramai_gerobak.position = Vector3(0.30, 1.45, 7.60)
+	ramai_gang = buat_pemutar("RamaiGang", suara_obrolan, 11.0, self)
+	ramai_gang.position = Vector3(-0.40, 1.45, -1.80)
+	ramai_gang.pitch_scale = 0.94
+	radio_gang = buat_pemutar("RadioGang", suara_radio, 9.5, self)
+	radio_gang.position = Vector3(-1.80, 1.50, 1.50)
+	radio_gang.pitch_scale = 0.93
+
 	for kendaraan in get_tree().get_nodes_in_group("kendaraan_braga"):
-		var audio := buat_pemutar("BunyiMesin", suara_kendaraan, 15.0, kendaraan)
+		var audio := buat_pemutar("BunyiMesin", suara_kendaraan, 18.0, kendaraan)
 		audio.position.y = 0.62
 		mesin.append(audio)
 
@@ -73,21 +91,33 @@ func buat_pemutar(label: String, sumber: AudioStream, jarak: float, induk: Node)
 func _physics_process(dt: float) -> void:
 	if kurir == null:
 		return
-	var posisi := kurir.global_position
-	var di_braga := posisi.x >= 11.8 and posisi.z >= -15.1 and posisi.z <= 30.5
-	redam(pemutar_hujan, di_braga and hujan != null and hujan.emitting, -26.0, dt)
-	redam(radio, di_braga and radio.global_position.distance_squared_to(posisi) < 81.0, -14.0, dt)
+	var kamera := get_viewport().get_camera_3d()
+	var posisi := kamera.global_position if kamera != null else kurir.global_position
+	var di_gang := absf(posisi.x) < 3.4 and posisi.z >= -16.0 and posisi.z <= 16.5
+	var di_braga := posisi.x >= 11.2 and posisi.z >= -16.5 and posisi.z <= 31.0
+
+	# Hujan terdengar di seluruh peta (sedikit lebih teduh di dalam gang).
+	var hujan_nyala := hujan != null and hujan.emitting
+	redam(pemutar_hujan, hujan_nyala, -26.5 if di_gang else -24.0, dt)
+
+	# Radio Kopi Djawa & suasana ramai Gang Pertama.
+	redam(radio, radio.global_position.distance_squared_to(posisi) < 81.0, -14.0, dt)
+	redam(masak_gerobak, masak_gerobak.global_position.distance_squared_to(posisi) < 144.0, -16.5, dt)
+	redam(ramai_gerobak, ramai_gerobak.global_position.distance_squared_to(posisi) < 121.0, -21.0, dt)
+	redam(ramai_gang, ramai_gang.global_position.distance_squared_to(posisi) < 121.0, -22.5, dt)
+	redam(radio_gang, radio_gang.global_position.distance_squared_to(posisi) < 90.0, -20.0, dt)
+
 	for audio in mesin:
 		var kendaraan := audio.get_parent()
 		var laju := float(kendaraan.get("laju"))
 		var motor := kendaraan.name == &"MotorLintas"
 		audio.pitch_scale = (1.30 if motor else 0.88) + laju * 0.075
-		var dekat := audio.global_position.distance_squared_to(posisi) < 225.0
-		redam(audio, di_braga and dekat, -26.0 + laju * 1.3, dt)
+		var dekat := audio.global_position.distance_squared_to(posisi) < 324.0
+		redam(audio, dekat, -26.0 + laju * 1.3, dt)
 
 	var titik_obrolan := Vector3.ZERO
 	if di_braga and pejalan != null:
-		var jarak_terbaik := 49.0
+		var jarak_terbaik := 56.25
 		for titik: Vector3 in pejalan.call("posisi_obrolan"):
 			var jarak := titik.distance_squared_to(posisi)
 			if jarak < jarak_terbaik:
@@ -96,8 +126,9 @@ func _physics_process(dt: float) -> void:
 	var ngobrol := titik_obrolan != Vector3.ZERO
 	if ngobrol:
 		obrolan.global_position = titik_obrolan
-	redam(obrolan, ngobrol, -25.0, dt)
-	perbarui_langkah(di_braga, dt)
+	redam(obrolan, ngobrol, -24.5, dt)
+	var mengemudi := bool(kurir.get("sedang_mengemudi"))
+	perbarui_langkah(not mengemudi, dt)
 
 func redam(audio: Node, aktif: bool, tingkat: float, dt: float) -> void:
 	if audio.stream == null:

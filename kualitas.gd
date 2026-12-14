@@ -37,8 +37,11 @@ func _ready() -> void:
 				push_warning("Pilih --preset=rendah, sedang, atau tinggi.")
 	terapkan(pilihan)
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		terapkan(((aktif + 1) % NAMA.size()) as Preset)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_DPAD_DOWN:
 		terapkan(((aktif + 1) % NAMA.size()) as Preset)
 		get_viewport().set_input_as_handled()
 

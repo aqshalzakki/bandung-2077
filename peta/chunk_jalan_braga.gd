@@ -61,7 +61,7 @@ func _ready():
 	for lz in [-5.0, 5.0, 15.0, 25.0]:
 		pasang(LAMPU, Vector3(22.35, 0.08, lz), PI / 2)
 	# Papan neon menjorok dari muka gedung, di atas kanopi etalase.
-	for p in [[12.81, -7.5, -1, "HOTEL", GOLD], [12.81, 7.0, -1, "BAR", PINK], [23.19, -1.0, 1, "DANSA", PINK], [23.19, 15.5, 1, "RIALTO", MINT]]:
+	for p in [[12.81, -7.5, -1, "PGN", GOLD], [12.81, 7.0, -1, "BRAGA", PINK], [23.19, -1.0, 1, "DANSA", PINK], [23.19, 15.5, 1, "MAJESTIC", MINT]]:
 		pasang(PAPAN_NEON, Vector3(p[0], 5.6, p[1]), 0.0, {"sisi": p[2], "teks": p[3], "neon": p[4]})
 	pasang(PAPAN_REKLAME, Vector3(26.2, 16.2, 4.0), -PI / 2, {"judul": "BRAGA 2077", "lebar": 5.0, "neon": MINT})
 	# Motor parkir di sisi timur dan bangku di trotoar barat.
@@ -80,7 +80,7 @@ func _ready():
 	bangku.build()
 	for m in bangku.get_children():
 		m.visibility_range_end = 35.0
-	pasang(PAGAR, Vector3(24, 0, 30), PI, {"panjang": 12, "tulisan": "PROYEK BRAGA 2077"})
+	pasang(PAGAR, Vector3(24, 0, 30), PI, {"panjang": 12, "tulisan": "JL. ASIA-AFRIKA  •  GEDUNG MERDEKA 2077"})
 	var uap_kopi := pasang(UAP_BRAGA, Vector3(12.46, 1.38, 6.0)) as GPUParticles3D
 	uap_kopi.name = "UapKopi"
 	uap_kopi.amount = 4

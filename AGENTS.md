@@ -449,8 +449,9 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
 - Buka folder project di Godot 4.8, tekan F5.
 - Pada salinan baru tanpa `.godot/`, impor dulu:
   `godot --headless --path "<folder>" --import`.
-- Kontrol: WASD jalan, Shift lari, Spasi lompat, mouse kamera, R ulang posisi, Esc lepas kursor,
-  H hujan, F3 ganti preset grafis.
+- Kontrol Keyboard/Mouse: WASD jalan, Shift lari, Spasi lompat, mouse kamera, E naik/turun kendaraan (W/S gas-rem, A/D setir, Spasi rem tangan), R ulang posisi, F11/Alt+Enter layar penuh (default otomatis fullscreen), Esc lepas kursor, H hujan, F3 ganti preset grafis.
+- Kontrol Gamepad (deteksi otomatis): LS jalan/setir, RB/L3/RT lari, A lompat/rem tangan, RS kamera, X naik/turun kendaraan, RT/LT gas-rem kendaraan, Select ulang posisi, D-Pad↑ hujan, D-Pad↓ preset grafis.
+- Pembaruan paket menyeluruh (gang + Braga): NPC organik low-poly Blender 5.3 (`assets/characters/npc_warga.glb`) untuk 10 warga Braga + 7 warga Gang Pertama (pedagang batagor, pelanggan, warga mengobrol, pejalan berpayung); audio hujan, langkah kaki, masak batagor (`masak_batagor.ogg`), obrolan, dan hujan visual aktif menyeluruh; denah landmark Braga asli (*Sumber Hidangan 1929*, *Gedung Gas Negara 1930*, *Braga Permai 1918*, *Toko De Zon 1925*, *Bioskop Majestic 1925*, *Bank DENIS/BJB 1936*, *Kimia Farma Braga 1920*, *Jl. Asia-Afrika • Gedung Merdeka 2077*); serta kendaraan `VehicleBody3D` yang dapat dikendarai (`komponen/KendaraanKendarai.tscn`: `MobilBraga` & `MotorBraga`). Screenshot: `preview/braga-gang-lengkap.png`.
 - Cek tiap tahap: tidak ada error/warning baru di Output, FPS ≥ 60 di
   preset Sedang, screenshot disimpan di `preview/`.
 - Jalur jalan harus bebas: tidak ada collision setinggi badan (y 0.05–1.6) di

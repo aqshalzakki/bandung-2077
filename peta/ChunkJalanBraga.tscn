@@ -12,6 +12,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/braga/radio.ogg" id="10"]
 [ext_resource type="AudioStream" path="res://assets/audio/braga/langkah_1.ogg" id="11"]
 [ext_resource type="AudioStream" path="res://assets/audio/braga/langkah_2.ogg" id="12"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/masak_batagor.ogg" id="13"]
+[ext_resource type="PackedScene" path="res://komponen/KendaraanKendarai.tscn" id="14"]
 
 [node name="ChunkJalanBraga" type="Node3D"]
 script = ExtResource("1")
@@ -30,20 +32,35 @@ suara_hujan = ExtResource("7")
 suara_kendaraan = ExtResource("8")
 suara_obrolan = ExtResource("9")
 suara_radio = ExtResource("10")
+suara_masak = ExtResource("13")
 suara_langkah = Array[AudioStream]([ExtResource("11"), ExtResource("12")])
+
+[node name="MotorBraga" parent="." instance=ExtResource("14")]
+position = Vector3(3.2, 0.08, -16.8)
+rotation = Vector3(0, 1.5707964, 0)
+jenis = 1
+warna_bodi = "b83962"
+warna_aksen = "ff9636"
+
+[node name="MobilBraga" parent="." instance=ExtResource("14")]
+position = Vector3(8.5, 0.08, -16.8)
+rotation = Vector3(0, 1.5707964, 0)
+jenis = 0
+warna_bodi = "2b6a84"
+warna_aksen = "42fff0"
 
 [node name="WismaKencana" parent="." instance=ExtResource("2")]
 position = Vector3(12, 0, -11)
 rotation = Vector3(0, 1.5707964, 0)
 lebar = 8.0
 tinggi = 14.0
-warna = "d8ccb0"
-aksen = "8a6a3c"
+warna = "e3d6bc"
+aksen = "7d5634"
 neon = "42fff0"
-nama = "WISMA KENCANA"
-tahun = "1928"
+nama = "SUMBER HIDANGAN"
+tahun = "1929"
 gaya = 0
-toko = PackedStringArray("ROTI ANEKA", "KAIN DJAWA")
+toko = PackedStringArray("SUMBER HIDANGAN", "KAIN DJAWA")
 nomor_acak = 1
 hidup = true
 ruang_toko = PackedInt32Array(3, 5)
@@ -54,7 +71,7 @@ jumlah_ac = 1
 detail_toko = true
 cahaya_toko = PackedStringArray("ffd394", "f5cf93")
 neon_toko = PackedStringArray("ffba62", "5cf5df")
-poster_toko = PackedStringArray("ROTI\nHANGAT", "BATIK\nPARAHYANGAN")
+poster_toko = PackedStringArray("ROTI\nKUNO 1929", "BATIK\nPARAHYANGAN")
 props_toko = 0
 
 [node name="GedungSinar" parent="." instance=ExtResource("2")]
@@ -65,8 +82,8 @@ tinggi = 12.5
 warna = "c5cdd8"
 aksen = "3a516b"
 neon = "ff365c"
-nama = "GEDUNG SINAR"
-tahun = "1934"
+nama = "GEDUNG GAS NEGARA"
+tahun = "1930"
 gaya = 1
 toko = PackedStringArray("JAM & OPTIK", "RADIO SINAR")
 nomor_acak = 2
@@ -88,13 +105,13 @@ position = Vector3(12, 0, 4)
 rotation = Vector3(0, 1.5707964, 0)
 lebar = 8.0
 tinggi = 16.0
-warna = "e2d6bf"
-aksen = "7a4a3a"
+warna = "e6d9c2"
+aksen = "864736"
 neon = "ff9636"
-nama = "HOTEL PARAHYANGAN 77"
-tahun = "1931"
+nama = "BRAGA PERMAI"
+tahun = "1918"
 gaya = 2
-toko = PackedStringArray("KOPI DJAWA", "LOBI HOTEL")
+toko = PackedStringArray("KOPI DJAWA", "MAISON BOGERIJEN")
 nomor_acak = 3
 hidup = true
 ruang_toko = PackedInt32Array(11, 7)
@@ -105,7 +122,7 @@ jumlah_ac = 1
 detail_toko = true
 cahaya_toko = PackedStringArray("ffc688", "e9d8c8")
 neon_toko = PackedStringArray("ff9636", "8cd6fc")
-poster_toko = PackedStringArray("KOPI\nTUBRUK", "KAMAR\nTERSEDIA")
+poster_toko = PackedStringArray("KOPI\nTUBRUK", "ES KRIM\n1918")
 papan_loket = PackedStringArray("", "RESEPSIONIS\n24 JAM")
 props_toko = 2
 posisi_pipa_kanan = true
@@ -148,8 +165,8 @@ tinggi = 12.0
 warna = "d9c7c0"
 aksen = "7a2f3f"
 neon = "ff39bb"
-nama = "BIOSKOP RIALTO"
-tahun = "1936"
+nama = "BIOSKOP MAJESTIC"
+tahun = "1925"
 gaya = 1
 toko = PackedStringArray("LOKET", "SERVIS IMPLAN", "CHIP BEKAS")
 nomor_acak = 5
@@ -162,8 +179,8 @@ jumlah_ac = 1
 detail_toko = true
 cahaya_toko = PackedStringArray("ffba90", "b9efff", "c0f6df")
 neon_toko = PackedStringArray("ff71b9", "58dfff", "74ffb2")
-poster_toko = PackedStringArray("FILM\nMALAM", "CEK\nSARAF", "JUAL\nBELI")
-papan_loket = PackedStringArray("LOKET 01\nPEMUTARAN\n19.30   22.00", "", "")
+poster_toko = PackedStringArray("CONCORDIA\nMALAM", "CEK\nSARAF", "JUAL\nBELI")
+papan_loket = PackedStringArray("LOKET 01\nMAJESTIC 2077\n19.30   22.00", "", "")
 props_toko = 1
 
 [node name="LampuLoket" type="OmniLight3D" parent="BioskopRialto"]
@@ -182,10 +199,10 @@ rotation = Vector3(0, -1.5707964, 0)
 tinggi = 15.0
 warna = "d6d0c2"
 aksen = "4a5a6e"
-nama = "BANK DAGANG"
-tahun = "1929"
+nama = "BANK DENIS / BJB"
+tahun = "1936"
 gaya = 2
-toko = PackedStringArray("BANK DAGANG", "PENUKARAN")
+toko = PackedStringArray("BANK DENIS 77", "PENUKARAN")
 nomor_acak = 11
 hidup = true
 ruang_toko = PackedInt32Array(12, 6)
@@ -216,10 +233,10 @@ rotation = Vector3(0, -1.5707964, 0)
 lebar = 7.0
 warna = "cfdccf"
 aksen = "2f6b5a"
-nama = "APOTEK SANTOSA"
-tahun = "1933"
+nama = "KIMIA FARMA BRAGA"
+tahun = "1920"
 gaya = 1
-toko = PackedStringArray("APOTEK", "JAMU MODERN")
+toko = PackedStringArray("KIMIA FARMA", "JAMU MODERN")
 nomor_acak = 12
 hidup = true
 ruang_toko = PackedInt32Array(2, 0)
