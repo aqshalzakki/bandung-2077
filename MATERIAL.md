@@ -73,6 +73,17 @@ Enam file OGG Vorbis (32 kHz, mono) disimpan di `assets/audio/braga/` dan diatur
 | `assets/audio/braga/kendaraan.ogg` | Dengung motor listrik angkot dan skuter (audio 3D, pitch mengikuti laju). | Sintesis dengung harmonik motor listrik dibuat di proyek (CC0/milik proyek), dipadukan tekstur ban basah dari [OpenGameArt — Rain in the Gutter Loop](https://opengameart.org/content/rain-gutter-loop) oleh Ogrebane (`rain-gutter-loop_0.mp3`, **CC0 1.0**). | Loop mulus 4,0 dtk (frekuensi kelipatan bulat 88–704 Hz + tekstur lowpass 65–480 Hz dengan crossfade 0,5 dtk), mono 32 kHz. File mentah `fan_interval.wav` dari sesi sebelumnya tidak dipakai karena asal URL-nya tidak terverifikasi. |
 | `assets/audio/braga/langkah_1.ogg`, `langkah_2.ogg` | Langkah kaki kurir saat berjalan/berlari di Jalan Braga. | [Kenney — RPG Audio](https://kenney.nl/assets/rpg-audio) oleh Kenney (`footstep00.ogg`, `footstep02.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz. |
 
+## Tipografi (Google Fonts, SIL OFL 1.1)
+
+Empat file `.ttf` statis disimpan lokal di `assets/fonts/` dan di-preload di `bentuk.gd` (menggantikan `SystemFont` Bahnschrift agar konsisten di semua OS dan berjalan luring). Seluruhnya berlisensi **SIL Open Font License 1.1**.
+
+| File | Konstanta | Pemakaian | Sumber (Google Fonts) |
+|---|---|---|---|
+| `assets/fonts/JosefinSans-Bold.ttf` | `FONT_DECO` | Nama & tahun gedung art deco Jalan Braga, papan nama etalase toko. | [Josefin Sans](https://fonts.google.com/specimen/Josefin+Sans) (SIL OFL 1.1) |
+| `assets/fonts/ChakraPetch-Bold.ttf` | `FONT_CYBER` | Papan neon vertikal, reklame `BRAGA 2077`, gerbang `BANDUNG`, halte, pagar proyek, hologram angkot, label elektronik, judul HUD & tombol hujan. | [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) (SIL OFL 1.1) |
+| `assets/fonts/ShareTechMono-Regular.ttf` | `FONT_MONO` | Papan kurs & loket, jadwal bioskop/pos, nomor pintu gang, plat motor, LED trayek angkot, rute halte, dan baris petunjuk/FPS di HUD. | [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono) (SIL OFL 1.1) |
+| `assets/fonts/Oswald-Bold.ttf` | `FONT_POSTER` | Papan toko gang pertama, gerobak batagor, stensil rolling door, poster jalanan, dan papan menu Kopi Djawa. | [Oswald](https://fonts.google.com/specimen/Oswald) (SIL OFL 1.1) |
+
 ## Karakter wanita (tahap 4)
 
 > **Tidak dipakai lagi.** Diganti heroine (lihat bagian "Karakter heroine"). File `karakter/` masih ada di disk dan belum dihapus.

@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+P4 OK drone, kucing, hologram
+P4 OK dekorasi tidak menghalangi jalur
+P4 OK mesh hologram
+P4 OK aspal Braga tetap menggunakan material Aspal bersama
+P4 nilai riak lokal dari renderer 1.55
+P4 OK default riak di luar Braga 1.0
+P4 OK hujan awal nyala
+P4 OK H mematikan riak dan hujan
+P4 OK H menyalakan kembali riak dan hujan
+P4 OK 5 etalase mengaktifkan neon berkedip
+P4 OK material kedip neon aktif pada mesh Braga
+P4 drone bergerak 37.47 m; batas (16.33, 5.850002, -4.371897) s.d. (19.67, 6.349999, 19.2)
+P4 kucing bergerak 5.43 m; batas (13.66, 0.08, 20.2) s.d. (13.66, 0.08, 22.2)
+P4 OK patroli drone di atas Braga
+P4 OK kucing pada trotoar Rialto

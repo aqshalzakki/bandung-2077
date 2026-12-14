@@ -29,7 +29,7 @@ func _ready():
 	box(-0.72, 0.66, 0, 0.12, 0.18, 0.24, warna)
 	box(-0.79, 0.7, 0, 0.02, 0.05, 0.2, "ff2a2a", 2.5)
 	box(-0.78, 0.44, 0, 0.02, 0.12, 0.26, INK)
-	words(-0.792, 0.44, 0, plat, 0.05, IVORY).rotation.y = -PI / 2
+	words(-0.792, 0.44, 0, plat, 0.05, IVORY, FONT_MONO).rotation.y = -PI / 2
 	tube(Vector3(-0.2, 0.28, 0.17), Vector3(-0.72, 0.36, 0.17), 0.035, STEEL)
 	# Boks paket di rak belakang.
 	box(-0.62, 0.95, 0, 0.36, 0.03, 0.3, STEEL)

@@ -22,9 +22,9 @@ func _ready():
 	box(0, 1.82, 0, 1.13, 0.32, 1.8, "9c241e", 0.4)
 	box(0, 2, 0, 1.18, 0.07, 1.85, GOLD, 2)
 	box(0, 1.65, 0, 1.1, 0.038, 1.76, IVORY, 3)
-	words(0, 1.82, 0.91, "BATAGOR", 0.19)
-	words(-0.574, 1.82, 0, "BATAGOR  •  EMA", 0.185).rotation.y = -PI / 2
-	words(0, 0.62, 0.792, "ASLI BANDUNG", 0.109)
+	words(0, 1.82, 0.91, "BATAGOR", 0.19, IVORY, FONT_POSTER)
+	words(-0.574, 1.82, 0, "BATAGOR  •  EMA", 0.185, IVORY, FONT_POSTER).rotation.y = -PI / 2
+	words(0, 0.62, 0.792, "ASLI BANDUNG", 0.109, IVORY, FONT_POSTER)
 	box(0, 0.47, 0.79, 0.78, 0.025, 0.022, GOLD, 1)
 	box(0, 1.06, 0.42, 0.72, 0.08, 0.48, INK)
 	for i in 5:

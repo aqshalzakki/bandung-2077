@@ -95,8 +95,8 @@ func posters(g, f: Transform3D, j: int):
 		var at: Transform3D = f * pg.transform * Transform3D(Basis.from_scale(Vector3(size.x, size.y, 1)), Vector3.ZERO)
 		put("poster", at, AKSEN[rng.randi() % AKSEN.size()], Color(layout, rng.randf(), rng.randf() * 0.6, 0))
 		if layout == 2:
-			pg.words(0, size.y * 0.415, 0.003, "DICARI", size.y * 0.06, "efe2c4").shaded = true
-			pg.words(0, -size.y * 0.04, 0.003, "DRONE ABU", size.y * 0.055, "efe2c4").shaded = true
+			pg.words(0, size.y * 0.415, 0.003, "DICARI", size.y * 0.06, "efe2c4", pg.FONT_POSTER).shaded = true
+			pg.words(0, -size.y * 0.04, 0.003, "DRONE ABU", size.y * 0.055, "efe2c4", pg.FONT_POSTER).shaded = true
 		else:
 			var title: String = JUDUL[(j * 3 + n) % JUDUL.size()]
 			var longest := 0
@@ -106,7 +106,7 @@ func posters(g, f: Transform3D, j: int):
 			var room := size.y * (0.22 if layout == 0 else 0.13)
 			var em := minf(size.x * 0.84 / (longest * 0.62), room / (title.count("\n") + 1) / 1.15)
 			var y := size.y * (0.38 if layout == 0 else -0.01)
-			pg.words(0, y, 0.003, title, em, TINTA if layout == 0 else "efe2c4").shaded = true
+			pg.words(0, y, 0.003, title, em, TINTA if layout == 0 else "efe2c4", pg.FONT_POSTER).shaded = true
 	var front_z := 0.173 if j % 3 == 0 else 0.158
 	for n in 3:
 		var d := rng.randf_range(0.07, 0.12)

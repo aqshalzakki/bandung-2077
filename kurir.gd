@@ -157,8 +157,8 @@ func _physics_process(dt):
 		return
 	var captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var kualitas = get_parent().get_node("Kualitas")
-	var controls := "WASD   Jalan     /     Shift   Lari     /     Spasi   Lompat     /     Mouse   Kamera     /     R   Ulang     /     Esc   Kursor" if captured else "Klik kiri untuk melanjutkan"
-	hint.text = "%s     /     F3   %s" % [controls, kualitas.indikator]
+	var controls := "WASD Jalan  /  Shift Lari  /  Spasi Lompat  /  Mouse Kamera  /  R Ulang  /  Esc Kursor" if captured else "Klik kiri untuk melanjutkan"
+	hint.text = "%s  /  F3 %s" % [controls, kualitas.indikator]
 	var dir = Vector3.ZERO
 	var lari = false
 	var spasi = false
@@ -220,12 +220,13 @@ func hud():
 		for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:
 			bg.set_content_margin(side,14 if side<2 else 10)
 		l.add_theme_stylebox_override("normal",bg)
-		l.add_theme_font_size_override("font_size",16 if i==0 else 14)
+		l.add_theme_font_size_override("font_size",16 if i==0 else 13)
 		if i==0:
-			l.add_theme_font_override("font",model.font)
+			l.add_theme_font_override("font",Kit.FONT_CYBER)
 			l.text = "BDG   /   BRAGA      •      2077"
 			l.position = Vector2(24,22)
 		else:
+			l.add_theme_font_override("font",Kit.FONT_MONO)
 			hint = l
 			l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 			l.grow_horizontal = Control.GROW_DIRECTION_BEGIN

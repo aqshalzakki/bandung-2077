@@ -35,7 +35,7 @@ func _ready():
 	box(0, 1.65, 0.02, lebar - 0.2, 2.0, 0.04, cahaya, 0.32)
 	box(0, 3.1, 0.1, lebar, 0.45, 0.12, "141821")
 	box(0, 3.45, 0.45, lebar + 0.1, 0.06, 0.9, kanopi).rotation.x = 0.18
-	jauh(words(0, 3.1, 0.17, nama, 0.2, IVORY))
+	jauh(words(0, 3.1, 0.17, nama, 0.2, IVORY, FONT_DECO))
 	jauh(box(0, 2.72, 0.07, lebar, 0.08, 0.08, "1c1f26"))
 	for s in [-1, 1]:
 		jauh(box(s * (lebar / 2 - 0.05), 1.65, 0.07, 0.1, 2.1, 0.08, "1c1f26"))
@@ -101,7 +101,7 @@ func bangun_hidup():
 			strip.material_override = kedip
 	box(0, 3.1, 0.25, lebar, 0.45, 0.42, "141821")
 	box(0, 3.45, 0.75, lebar + 0.1, 0.06, 0.9, kanopi).rotation.x = 0.18
-	jauh(words(0, 3.1, 0.465, nama, 0.2, IVORY))
+	jauh(words(0, 3.1, 0.465, nama, 0.2, IVORY, FONT_DECO))
 	for s in [-1, 1]:
 		box(s * (lebar / 2 - 0.05), 1.65, 0.38, 0.1, 2.1, 0.1, "1c1f26")
 	jauh(box(0, 2.66, 0.4, lebar, 0.07, 0.07, "1c1f26"))
@@ -199,17 +199,17 @@ func loket() -> void:
 	var isi := papan_loket
 	if isi.is_empty():
 		isi = "KURS     BELI    JUAL\nUSD     15.820  16.050\nEUR     17.210  17.490" if tukar else "LOKET 01\nLAYANAN"
-	var label := words(bx, 1.96, 0.343, isi, minf(0.097, w * 0.076), "e6f3d9")
+	var label := words(bx, 1.96, 0.343, isi, minf(0.097, w * 0.076), "e6f3d9", FONT_MONO)
 	jauh(label)
 	if bank:
-		jauh(words(0, 0.99, 0.385, "SETOR  /  TARIK", 0.13, "c2d4ff"))
+		jauh(words(0, 0.99, 0.385, "SETOR  /  TARIK", 0.13, "c2d4ff", FONT_MONO))
 	elif tukar:
-		jauh(words(0, 0.99, 0.385, "VALUTA ASING", 0.13, "bff5de"))
+		jauh(words(0, 0.99, 0.385, "VALUTA ASING", 0.13, "bff5de", FONT_MONO))
 	else:
 		var layanan := isi.get_slice("\n", 0)
 		if layanan.begins_with("LOKET"):
 			layanan = "TIKET MASUK"
-		jauh(words(0, 0.99, 0.385, layanan, 0.13, "ffcf9c"))
+		jauh(words(0, 0.99, 0.385, layanan, 0.13, "ffcf9c", FONT_MONO))
 
 func kedai_kopi() -> void:
 	var d = DETAIL.instantiate()
@@ -239,7 +239,7 @@ func kedai_kopi() -> void:
 	for batch in d.get_children():
 		jauh(batch)
 	jauh(box(lebar * 0.18, 2.04, 0.25, lebar * 0.47, 0.53, 0.05, "27372f"))
-	jauh(words(lebar * 0.18, 2.04, 0.284, "KOPI TUBRUK\nSUSU AREN  /  JAHE", 0.087, "ffe5b7"))
+	jauh(words(lebar * 0.18, 2.04, 0.284, "KOPI TUBRUK\nSUSU AREN  /  JAHE", 0.087, "ffe5b7", FONT_POSTER))
 
 func pajangan_elektronik() -> void:
 	var implan := ruang == 8

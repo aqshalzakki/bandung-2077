@@ -140,8 +140,8 @@ func _ready():
 		box(0, tinggi + 1.85, -0.6, lebar * 0.16, 0.5, 0.8, warna, 0, 0.02)
 		if gaya == 0:
 			pill(0, tinggi + 2.8, -0.6, 0.04, 1.6, STEEL)
-	words(0, tinggi + 0.5, 0.11, nama, 0.36, INK)
-	var plakat = words(0, tinggi - 0.6, 0.13, tahun, 0.3, aksen)
+	words(0, tinggi + 0.5, 0.11, nama, 0.36, INK, FONT_DECO)
+	var plakat = words(0, tinggi - 0.6, 0.13, tahun, 0.3, aksen, FONT_DECO)
 	plakat.visibility_range_end = JAUH_FASAD
 	# Strip neon di poros tengah (cyberpunk di atas art deco).
 	var strip
@@ -202,7 +202,7 @@ func bangun_detail_toko(d, f: Transform3D, jumlah: int, slot: float) -> void:
 		var hue := neon_toko[i] if i < neon_toko.size() else neon
 		d.piece(f, "poster", Vector3(px, 0.92, 0.44), Vector3(0.38, 0.55, 1.0),
 			hue, Vector3.ZERO, Color(0.0, i * 0.31, 0.38, 0.0))
-		var label := words(px, 1.12, 0.443, poster_toko[i], 0.054, INK)
+		var label := words(px, 1.12, 0.443, poster_toko[i], 0.054, INK, FONT_POSTER)
 		label.shaded = true
 		label.visibility_range_end = 18.0
 

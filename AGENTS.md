@@ -39,6 +39,9 @@ Cikapundung di ujung gang (baru visual, belum bisa dimasuki).
    material, perbarui `PENCAHAYAAN.md` / `MATERIAL.md` di tahap yang sama.
 8. **Screenshot hasil** tiap tahap disimpan di `preview/` (folder ini punya
    `.gdignore`, jadi tidak diimpor Godot).
+9. **Saran pesan commit one-liner.** Setiap kali selesai membuat perubahan file,
+   selalu sertakan satu baris saran pesan commit (one-liner) di akhir balasan
+   chat agar user bisa langsung menyalin atau menggunakannya.
 
 ## Struktur file
 

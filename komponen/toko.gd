@@ -51,7 +51,7 @@ func _ready():
 	else:
 		etalase()
 	box(0.72, 2.39, 0.08, 2.35, 0.39, 0.16, INK)
-	words(0.72, 2.39, 0.17, judul, 0.23)
+	words(0.72, 2.39, 0.17, judul, 0.23, IVORY, FONT_POSTER)
 	# Kanopi bergaris yang menjorok ke gang.
 	solid(0, 2.83, kanopi / 2, 3.97, 0.28, kanopi)
 	box(0, 2.86, kanopi / 2, 3.98, 0.14, kanopi, INK).rotation.x = 0.16
@@ -74,8 +74,8 @@ func etalase():
 			box(-0.09 + n * 0.54, 1.36, 0.13, 0.5, 1.38, 0.05, neon, 0.58)
 	if papan_etalase != "":
 		box(0.72, 1.36, 0.175, 1.46, 0.41, 0.028, "372739")
-		words(0.72, 1.38, 0.196, papan_etalase, 0.19, "f9dbb4")
-		words(0.72, 0.79, 0.17, keterangan_etalase, 0.095, "e8c7bf")
+		words(0.72, 1.38, 0.196, papan_etalase, 0.19, "f9dbb4", FONT_POSTER)
+		words(0.72, 0.79, 0.17, keterangan_etalase, 0.095, "e8c7bf", FONT_POSTER)
 	for n in 7:
 		box(0.72, 2.01 - n * 0.077, 0.165, 2.2, 0.037, 0.04, warna_tembok)
 	box(0.72, 1, 0.16, 2.19, 0.048, 0.04, INK)

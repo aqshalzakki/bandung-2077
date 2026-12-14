@@ -1,10 +1,12 @@
 extends Node3D
 
 const ASPAL := preload("res://material/Aspal.tres")
+const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 @onready var hujan: GPUParticles3D = $Hujan
 @onready var tombol: Button = $HUD/TombolHujan
 
 func _ready() -> void:
+	tombol.add_theme_font_override("font", FONT_CYBER)
 	tombol.pressed.connect(ganti_hujan)
 	atur_hujan(true)
 

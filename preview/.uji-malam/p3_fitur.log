@@ -1,0 +1,12 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+P3 AngkotListrik berhenti pada 1.5 s, jarak pusat ke kurir 2.74 m
+P3 AngkotListrik bergeser 0.000 m selama 1 s tertahan
+P3 AngkotListrik jalan lagi pada 0.6 s
+P3 MotorLintas berhenti pada 1.1 s, jarak pusat ke kurir 1.91 m
+P3 MotorLintas bergeser 0.000 m selama 1 s tertahan
+P3 MotorLintas jalan lagi pada 0.6 s
+P3 AngkotListrik batas (16.1, 0.0, -13.1) s.d. (19.9, 0.0, 25.9), sampel lewat motor parkir 393
+P3 MotorLintas batas (16.1, 0.0, -13.1) s.d. (19.9, 0.0, 25.9), sampel lewat motor parkir 391
+P3 simpang keluar jalur=0 overlap margin statis=0 gagal=0

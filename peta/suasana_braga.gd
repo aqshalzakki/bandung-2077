@@ -133,6 +133,7 @@ func bangun_hologram() -> void:
 	visual(hologram, layar, proyeksi, "Proyeksi")
 	var tulisan := Label3D.new()
 	tulisan.name = "Tulisan"
+	tulisan.font = preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 	tulisan.text = teks_hologram
 	tulisan.modulate = Color("a6f7ff")
 	tulisan.font_size = 64

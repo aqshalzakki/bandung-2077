@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+Preset grafis sedang
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+BASE_SCENE_LOADED viewport=(1920, 1080) gpu=NVIDIA GeForce RTX 3050 Laptop GPU
+UKUR awal      63.2 FPS 15.82 ms p95 16.48 ms max 17.18 draw 635 objek 2402
+VARIASI GPU NPC warna=10 tinggi=10 payung=5
+UKUR utara     78.6 FPS 12.72 ms p95 13.44 ms max 13.95 draw 408 objek 879
+UKUR selatan   80.4 FPS 12.43 ms p95 13.02 ms max 13.37 draw 428 objek 948
+UKUR simpang  110.7 FPS  9.04 ms p95  9.68 ms max 10.73 draw 93 objek 241
+UKUR warga     89.8 FPS 11.14 ms p95 11.67 ms max 12.16 draw 140 objek 276

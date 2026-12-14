@@ -148,7 +148,7 @@ func bentuk_angkot(angkot: Kendaraan) -> void:
 	d.piece(f, "dinding", Vector3(0, 0.55, -1.66), Vector3(0.62, 0.14, 0.05), "d2b34f")
 	var papan := KIT.new()
 	angkot.add_child(papan)
-	papan.words(0, 1.55, 1.521, trayek, 0.11, "aeffdb")
+	papan.words(0, 1.55, 1.521, trayek, 0.11, "aeffdb", papan.FONT_MONO)
 	for sisi in [-1, 1]:
 		papan.words(sisi * 0.812, 0.71, -0.51, "ANGKOT  LISTRIK", 0.104, "e5efdd").rotation.y = sisi * PI / 2
 	d.build()

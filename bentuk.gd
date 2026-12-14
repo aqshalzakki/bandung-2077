@@ -8,17 +8,16 @@ const GOLD = "ff9636"
 const MINT = "42fff0"
 const PINK = "ff365c"
 
+const FONT_DECO := preload("res://assets/fonts/JosefinSans-Bold.ttf")
+const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
+const FONT_MONO := preload("res://assets/fonts/ShareTechMono-Regular.ttf")
+const FONT_POSTER := preload("res://assets/fonts/Oswald-Bold.ttf")
+
 # Dibagi semua Kit dan semua komponen (komponen/*.gd mewarisi skrip ini),
 # jadi mesh, material, dan font tidak terduplikasi antar scene.
 static var meshes := {}
 static var materials := {}
-static var font: SystemFont
-
-func _init():
-	if font == null:
-		font = SystemFont.new()
-		font.font_names = PackedStringArray(["Bahnschrift", "Arial", "DejaVu Sans"])
-		font.font_weight = 800
+static var font: Font = FONT_CYBER
 
 func group(p: Vector3, yaw := 0.0):
 	var g = load("res://bentuk.gd").new()  # bukan get_script(): komponen turunan akan membangun ulang dirinya
@@ -119,9 +118,9 @@ func tube(a:Vector3,b:Vector3,r,hue,glow:=0.0):
 	obj.quaternion = Quaternion(Vector3.UP,(b-a).normalized())
 	return obj
 
-func words(x,y,z,caption,em,hue:=IVORY) -> Label3D:
+func words(x,y,z,caption,em,hue:=IVORY,gaya_font:Font=null) -> Label3D:
 	var l = Label3D.new()
-	l.font = font
+	l.font = gaya_font if gaya_font != null else font
 	l.font_size = 96
 	l.pixel_size = em/96.0
 	l.outline_size = 0
