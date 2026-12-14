@@ -182,17 +182,20 @@ def build_motor_stang(mats):
     pieces = [
         # Clamp komstir tengah
         (box_fn((0.12, 0.14, 0.16), (0.0, 0.0, 0.0), bevel=0.025, segs=2), 1),
-        # Batang stang & grip kiri/kanan + ujung bar-end neon
-        (cyl_fn(0.022, 0.68, (0.0, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=12, bevel=0.005), 1),
-        (cyl_fn(0.030, 0.13, (-0.31, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=12, bevel=0.005), 1),
-        (cyl_fn(0.030, 0.13, (0.31, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=12, bevel=0.005), 1),
-        (cyl_fn(0.024, 0.025, (-0.385, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.004), 3),
-        (cyl_fn(0.024, 0.025, (0.385, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.004), 3),
+        # Leher stang miring mundur ke pengendara (+Y Blender = -Z Godot)
+        (box_fn((0.10, 0.14, 0.08), (0.0, 0.05, 0.05), rot=(0.45, 0, 0), bevel=0.02), 1),
+        # Batang stang tersapu mundur & grip kiri/kanan + ujung bar-end neon
+        (cyl_fn(0.022, 0.24, (-0.11, 0.10, 0.09), rot=(0, math.pi * 0.5, 0.22), segs=12, bevel=0.005), 1),
+        (cyl_fn(0.022, 0.24, (0.11, 0.10, 0.09), rot=(0, math.pi * 0.5, -0.22), segs=12, bevel=0.005), 1),
+        (cyl_fn(0.030, 0.13, (-0.26, 0.10, 0.09), rot=(0, math.pi * 0.5, 0), segs=12, bevel=0.005), 1),
+        (cyl_fn(0.030, 0.13, (0.26, 0.10, 0.09), rot=(0, math.pi * 0.5, 0), segs=12, bevel=0.005), 1),
+        (cyl_fn(0.024, 0.025, (-0.335, 0.10, 0.09), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.004), 3),
+        (cyl_fn(0.024, 0.025, (0.335, 0.10, 0.09), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.004), 3),
         # Spion kiri & kanan
-        (box_fn((0.02, 0.02, 0.15), (-0.24, 0.0, 0.16), rot=(0.0, 0.35, 0.0), bevel=0.005), 1),
-        (box_fn((0.02, 0.02, 0.15), (0.24, 0.0, 0.16), rot=(0.0, -0.35, 0.0), bevel=0.005), 1),
-        (box_fn((0.11, 0.04, 0.06), (-0.29, -0.02, 0.23), bevel=0.012), 1),
-        (box_fn((0.11, 0.04, 0.06), (0.29, -0.02, 0.23), bevel=0.012), 1),
+        (box_fn((0.02, 0.02, 0.15), (-0.21, 0.06, 0.16), rot=(0.0, 0.35, 0.0), bevel=0.005), 1),
+        (box_fn((0.02, 0.02, 0.15), (0.21, 0.06, 0.16), rot=(0.0, -0.35, 0.0), bevel=0.005), 1),
+        (box_fn((0.11, 0.04, 0.06), (-0.26, 0.04, 0.23), bevel=0.012), 1),
+        (box_fn((0.11, 0.04, 0.06), (0.26, 0.04, 0.23), bevel=0.012), 1),
         # Speedometer digital menyala
         (box_fn((0.16, 0.06, 0.035), (0.0, -0.05, 0.12), rot=(-0.45, 0, 0), bevel=0.008), 3),
         # Windshield kecil gelap

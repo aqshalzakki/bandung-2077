@@ -7,6 +7,8 @@ const MODEL_KENDARAAN = preload("res://assets/vehicles/kendaraan_cyber.glb")
 const MODEL_NPC = preload("res://assets/characters/npc_warga.glb")
 const KIT = preload("res://bentuk.gd")
 const EFEK_GORE = preload("res://komponen/efek_gore.gd")
+const KENDARAAN_SCENE = preload("res://komponen/KendaraanKendarai.tscn")
+const KENDARAAN_SCRIPT = preload("res://komponen/kendaraan_kendarai.gd")
 
 const X_TENGAH := 18.0
 const Z_UTARA := -11.2
@@ -37,9 +39,15 @@ class Kendaraan extends AnimatableBody3D:
 	var mat_rem: StandardMaterial3D
 	var collider: CollisionShape3D
 	var adalah_motor := false
+	var warna_utama := Color.WHITE
+	var warna_aksen_v := Color("42fff0")
+	var trayek_v := "03  BRAGA"
 	var stang: Node3D
 	var bodi_motor: Node3D
 	var pengendara: Node3D
+	var sopir_bajak: Node3D
+	var dibajak := false
+	var waktu_dibajak := 0.0
 	var tertabrak := false
 	var waktu_tertabrak := 0.0
 	var vel_lempar := Vector3.ZERO
@@ -61,6 +69,7 @@ var kendaraan: Array[Kendaraan] = []
 var kurir: Node3D
 var bagian_mesh: Dictionary = {}
 var bagian_npc: Dictionary = {}
+var jeda_bajak := 0.0
 
 func _ready() -> void:
 	ekstrak_aset()
@@ -122,10 +131,20 @@ func buat_kendaraan(nama: String, awal: float, ukuran: Vector3) -> Kendaraan:
 	return badan
 
 func _physics_process(delta: float) -> void:
+	jeda_bajak = maxf(0.0, jeda_bajak - delta)
 	var daftar_kendarai := get_tree().get_nodes_in_group("kendaraan_kendarai")
 	var sedang_nyetir := is_instance_valid(kurir) and bool(kurir.get("sedang_mengemudi"))
 
 	for badan in kendaraan:
+		if badan.dibajak:
+			badan.waktu_dibajak += delta
+			var orang_bajak := badan.pengendara if badan.adalah_motor else badan.sopir_bajak
+			if badan.pengendara_terlempar and orang_bajak != null:
+				simulasikan_orang_jatuh(badan, orang_bajak, delta)
+			var jauh := not is_instance_valid(kurir) or to_global(transformasi_rute(badan.jarak).origin).distance_to(kurir.global_position) > 12.0
+			if (badan.waktu_dibajak > 16.0 and jauh) or badan.waktu_dibajak > 24.0:
+				pulihkan_kendaraan(badan)
+			continue
 		badan.jeda_kebal = maxf(0.0, badan.jeda_kebal - delta)
 		if badan.jeda_kebal <= 0.0:
 			cek_tabrak_pemain(badan, daftar_kendarai)
@@ -138,6 +157,8 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(kurir) and not sedang_nyetir:
 			var pemain := to_local(kurir.global_position)
 			jarak_aman = minf(jarak_aman, jarak_sebelum_kurir(badan, pemain))
+			if badan.global_position.distance_to(kurir.global_position) < 3.4:
+				jarak_aman = minf(jarak_aman, 0.25)
 		var laju_tujuan := minf(LAJU_MAKS, sqrt(2.0 * REM * jarak_aman))
 		var percepatan := REM if laju_tujuan < badan.laju else GAS
 		var mengerem := laju_tujuan < badan.laju - 0.15 or badan.laju < 0.25
@@ -161,6 +182,125 @@ func _physics_process(delta: float) -> void:
 				r.rotation.x += d_rot
 		if badan.mat_rem != null:
 			badan.mat_rem.emission_energy_multiplier = 3.8 if mengerem else 1.2
+
+	perbarui_bajak_kendaraan(sedang_nyetir, daftar_kendarai)
+
+func perbarui_bajak_kendaraan(sedang_nyetir: bool, daftar_kendarai: Array) -> void:
+	if not is_instance_valid(kurir) or sedang_nyetir:
+		KENDARAAN_SCRIPT.atur_prompt(self, "", false)
+		return
+	var terdekat: Kendaraan = null
+	var jarak_min := 3.6
+	for badan in kendaraan:
+		if badan.dibajak or badan.tertabrak:
+			continue
+		var d := badan.global_position.distance_to(kurir.global_position)
+		if d < jarak_min:
+			jarak_min = d
+			terdekat = badan
+	for v_item in daftar_kendarai:
+		var veh := v_item as Node3D
+		if veh != null and is_instance_valid(veh) and veh.global_position.distance_to(kurir.global_position) < minf(3.4, jarak_min):
+			KENDARAAN_SCRIPT.atur_prompt(self, "", false)
+			return
+	if terdekat == null:
+		KENDARAAN_SCRIPT.atur_prompt(self, "", false)
+		return
+	var nama_k := "Motor Listrik" if terdekat.adalah_motor else "Angkot Listrik"
+	var pakai_gp := bool(kurir.get("pakai_gamepad"))
+	KENDARAAN_SCRIPT.atur_prompt(self, ("Tekan Y/△ untuk bajak " if pakai_gp else "Tekan E untuk bajak ") + nama_k, true)
+	if jeda_bajak <= 0.0:
+		var tekan := Input.is_physical_key_pressed(KEY_E)
+		var joy_id: int = int(kurir.get("joy_id"))
+		if joy_id >= 0 and Input.is_joy_button_pressed(joy_id, JOY_BUTTON_Y):
+			tekan = true
+		if tekan:
+			bajak_kendaraan(terdekat)
+
+func bajak_kendaraan(badan: Kendaraan) -> Node:
+	jeda_bajak = 0.7
+	KENDARAAN_SCRIPT.atur_prompt(self, "", false)
+	var tf_asal := badan.global_transform
+	tf_asal.origin.y = maxf(tf_asal.origin.y, 0.08)
+
+	# Pengemudi / pengendara terdorong keluar ke jalan tanpa darah lalu bangun lagi
+	if badan.adalah_motor and badan.pengendara != null:
+		var tf_p := badan.pengendara.global_transform
+		badan.pengendara.reparent(self, true)
+		badan.pengendara.top_level = false
+		badan.pengendara.global_transform = tf_p
+		badan.pengendara_terlempar = true
+		badan.pengendara_parah = false
+		badan.durasi_pengendara = 2.0
+		badan.waktu_pengendara = 0.0
+		badan.pengendara_bangkit = 0.0
+		badan.sudah_darah_jatuh = false
+		badan.vel_pengendara = -tf_asal.basis.x * 2.8 + Vector3.UP * 1.5
+		badan.vrot_pengendara = Vector3(3.2, 2.5, 3.0)
+		badan.rot_pengendara = badan.pengendara.global_rotation
+		var gore := EFEK_GORE.dapatkan(self)
+		if gore != null:
+			gore.picu_tabrak_npc(tf_p.origin, -tf_asal.basis.x * 2.8, 0.25, false)
+	else:
+		if badan.sopir_bajak != null and is_instance_valid(badan.sopir_bajak):
+			badan.sopir_bajak.queue_free()
+		var sopir := Node3D.new()
+		sopir.name = "SopirBajak"
+		var mat_sopir := StandardMaterial3D.new()
+		mat_sopir.albedo_color = Color("3a5874")
+		mat_sopir.roughness = 0.78
+		var mat_kep := StandardMaterial3D.new()
+		mat_kep.albedo_color = Color("cfa082")
+		mat_kep.roughness = 0.72
+		for pair in [["Badan", mat_sopir], ["Kepala", mat_kep]]:
+			var m: Mesh = bagian_npc.get(pair[0])
+			if m != null:
+				var mi := MeshInstance3D.new()
+				mi.mesh = m
+				mi.material_override = pair[1]
+				mi.position = Vector3(0, -0.90, 0)
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				sopir.add_child(mi)
+		add_child(sopir)
+		sopir.global_position = tf_asal.origin - tf_asal.basis.x * 1.15 + Vector3.UP * 0.90
+		sopir.global_rotation = Vector3(0.0, badan.rotation.y - PI * 0.5, 0.0)
+		badan.sopir_bajak = sopir
+		badan.pengendara_terlempar = true
+		badan.pengendara_parah = false
+		badan.durasi_pengendara = 2.0
+		badan.waktu_pengendara = 0.0
+		badan.pengendara_bangkit = 0.0
+		badan.sudah_darah_jatuh = false
+		badan.vel_pengendara = -tf_asal.basis.x * 2.8 + Vector3.UP * 1.5
+		badan.vrot_pengendara = Vector3(3.2, 2.5, 3.0)
+		badan.rot_pengendara = sopir.global_rotation
+		var gore := EFEK_GORE.dapatkan(self)
+		if gore != null:
+			gore.picu_tabrak_npc(sopir.global_position, -tf_asal.basis.x * 2.8, 0.25, false)
+
+	badan.dibajak = true
+	badan.waktu_dibajak = 0.0
+	badan.visible = false
+	badan.sync_to_physics = false
+	if badan.collider != null:
+		badan.collider.disabled = true
+
+	var baru := KENDARAAN_SCENE.instantiate() as RigidBody3D
+	baru.name = badan.name + "_Bajak"
+	baru.set("jenis", 1 if badan.adalah_motor else 2)
+	baru.set("warna_bodi", badan.warna_utama.to_html(false))
+	baru.set("warna_aksen", badan.warna_aksen_v.to_html(false))
+	baru.set("label_trayek", badan.trayek_v)
+	baru.set("adalah_bajak", true)
+	var induk := get_parent() if get_parent() != null else self
+	induk.add_child(baru)
+	baru.global_transform = tf_asal
+	for k in kendaraan:
+		baru.add_collision_exception_with(k)
+		k.add_collision_exception_with(baru)
+	KENDARAAN_SCRIPT.daftarkan_bajak(baru)
+	baru.naik()
+	return baru
 
 func obb_tumpang_tindih(badan: Kendaraan, veh: RigidBody3D) -> Vector2:
 	var jenis_v := int(veh.get("jenis"))
@@ -287,6 +427,58 @@ func lontarkan_kendaraan(badan: Kendaraan, veh: RigidBody3D, loc_x: float, penet
 	if veh.has_method("picu_tabrakan"):
 		veh.picu_tabrakan(maxf(laju_rel, 3.6))
 
+func simulasikan_orang_jatuh(badan: Kendaraan, orang: Node3D, delta: float) -> void:
+	badan.waktu_pengendara += delta
+	var p_pos := orang.global_position
+	var y_trotoar := 0.08 if (p_pos.x <= 14.0 or p_pos.x >= 22.0) else 0.0
+	var y_dasar := y_trotoar + 0.22
+	if not badan.pengendara_parah and badan.waktu_pengendara >= badan.durasi_pengendara:
+		if badan.pengendara_bangkit < 1.0:
+			badan.pengendara_bangkit = minf(1.0, badan.pengendara_bangkit + delta / 0.85)
+			var t_b := smoothstep(0.0, 1.0, badan.pengendara_bangkit)
+			p_pos.y = lerpf(y_dasar, y_trotoar + 0.90, t_b)
+			badan.rot_pengendara.x = lerpf(badan.rot_pengendara.x, 0.0, minf(delta * 8.0, 1.0))
+			badan.rot_pengendara.z = lerpf(badan.rot_pengendara.z, 0.0, minf(delta * 8.0, 1.0))
+			orang.global_position = p_pos
+			orang.global_rotation = badan.rot_pengendara
+		return
+	badan.vel_pengendara.y -= 15.0 * delta
+	p_pos += badan.vel_pengendara * delta
+	if p_pos.x < 12.4:
+		p_pos.x = 12.4
+		badan.vel_pengendara.x = absf(badan.vel_pengendara.x) * 0.35
+	elif p_pos.x > 23.6:
+		p_pos.x = 23.6
+		badan.vel_pengendara.x = -absf(badan.vel_pengendara.x) * 0.35
+	if p_pos.z < -23.0:
+		p_pos.z = -23.0
+		badan.vel_pengendara.z = absf(badan.vel_pengendara.z) * 0.35
+	elif p_pos.z > 29.0:
+		p_pos.z = 29.0
+		badan.vel_pengendara.z = -absf(badan.vel_pengendara.z) * 0.35
+
+	y_dasar = (0.08 if (p_pos.x <= 14.0 or p_pos.x >= 22.0) else 0.0) + 0.22
+	if p_pos.y <= y_dasar:
+		p_pos.y = y_dasar
+		if badan.pengendara_parah and not badan.sudah_darah_jatuh:
+			badan.sudah_darah_jatuh = true
+			var gore := EFEK_GORE.dapatkan(self)
+			if gore != null:
+				gore.tambah_genangan(p_pos, 0.65)
+		if badan.vel_pengendara.y < -2.0:
+			badan.vel_pengendara.y = -badan.vel_pengendara.y * 0.22
+		else:
+			badan.vel_pengendara.y = 0.0
+		badan.vel_pengendara.x = move_toward(badan.vel_pengendara.x, 0.0, 7.5 * delta)
+		badan.vel_pengendara.z = move_toward(badan.vel_pengendara.z, 0.0, 7.5 * delta)
+		badan.rot_pengendara.x = lerpf(badan.rot_pengendara.x, PI * 0.5, minf(delta * 10.0, 1.0))
+		badan.rot_pengendara.z = lerpf(badan.rot_pengendara.z, 0.0, minf(delta * 10.0, 1.0))
+		badan.vrot_pengendara *= maxf(0.0, 1.0 - 8.0 * delta)
+	else:
+		badan.rot_pengendara += badan.vrot_pengendara * delta
+	orang.global_position = p_pos
+	orang.global_rotation = badan.rot_pengendara
+
 func proses_tertabrak(badan: Kendaraan, delta: float) -> void:
 	badan.waktu_tertabrak += delta
 	badan.vel_lempar.y -= 15.0 * delta
@@ -330,56 +522,7 @@ func proses_tertabrak(badan: Kendaraan, delta: float) -> void:
 		badan.mat_rem.emission_energy_multiplier = 4.2 if fmod(badan.waktu_tertabrak, 0.4) < 0.2 else 0.8
 
 	if badan.pengendara_terlempar and badan.pengendara != null:
-		badan.waktu_pengendara += delta
-		var p_pos := badan.pengendara.global_position
-		var y_trotoar := 0.08 if (p_pos.x <= 14.0 or p_pos.x >= 22.0) else 0.0
-		var y_dasar := y_trotoar + 0.22
-		if not badan.pengendara_parah and badan.waktu_pengendara >= badan.durasi_pengendara:
-			if badan.pengendara_bangkit < 1.0:
-				badan.pengendara_bangkit = minf(1.0, badan.pengendara_bangkit + delta / 0.85)
-				var t_b := smoothstep(0.0, 1.0, badan.pengendara_bangkit)
-				p_pos.y = lerpf(y_dasar, y_trotoar + 0.90, t_b)
-				badan.rot_pengendara.x = lerpf(badan.rot_pengendara.x, 0.0, minf(delta * 8.0, 1.0))
-				badan.rot_pengendara.z = lerpf(badan.rot_pengendara.z, 0.0, minf(delta * 8.0, 1.0))
-				badan.pengendara.global_position = p_pos
-				badan.pengendara.global_rotation = badan.rot_pengendara
-			return
-		badan.vel_pengendara.y -= 15.0 * delta
-		p_pos += badan.vel_pengendara * delta
-		if p_pos.x < 12.4:
-			p_pos.x = 12.4
-			badan.vel_pengendara.x = absf(badan.vel_pengendara.x) * 0.35
-		elif p_pos.x > 23.6:
-			p_pos.x = 23.6
-			badan.vel_pengendara.x = -absf(badan.vel_pengendara.x) * 0.35
-		if p_pos.z < -23.0:
-			p_pos.z = -23.0
-			badan.vel_pengendara.z = absf(badan.vel_pengendara.z) * 0.35
-		elif p_pos.z > 29.0:
-			p_pos.z = 29.0
-			badan.vel_pengendara.z = -absf(badan.vel_pengendara.z) * 0.35
-
-		y_dasar = (0.08 if (p_pos.x <= 14.0 or p_pos.x >= 22.0) else 0.0) + 0.22
-		if p_pos.y <= y_dasar:
-			p_pos.y = y_dasar
-			if badan.pengendara_parah and not badan.sudah_darah_jatuh:
-				badan.sudah_darah_jatuh = true
-				var gore := EFEK_GORE.dapatkan(self)
-				if gore != null:
-					gore.tambah_genangan(p_pos, 0.65)
-			if badan.vel_pengendara.y < -2.0:
-				badan.vel_pengendara.y = -badan.vel_pengendara.y * 0.22
-			else:
-				badan.vel_pengendara.y = 0.0
-			badan.vel_pengendara.x = move_toward(badan.vel_pengendara.x, 0.0, 7.5 * delta)
-			badan.vel_pengendara.z = move_toward(badan.vel_pengendara.z, 0.0, 7.5 * delta)
-			badan.rot_pengendara.x = lerpf(badan.rot_pengendara.x, PI * 0.5, minf(delta * 10.0, 1.0))
-			badan.rot_pengendara.z = lerpf(badan.rot_pengendara.z, 0.0, minf(delta * 10.0, 1.0))
-			badan.vrot_pengendara *= maxf(0.0, 1.0 - 8.0 * delta)
-		else:
-			badan.rot_pengendara += badan.vrot_pengendara * delta
-		badan.pengendara.global_position = p_pos
-		badan.pengendara.global_rotation = badan.rot_pengendara
+		simulasikan_orang_jatuh(badan, badan.pengendara, delta)
 
 	var jauh_dari_kurir := not is_instance_valid(kurir) or badan.global_position.distance_to(kurir.global_position) > 10.0
 	if (badan.waktu_tertabrak > 8.0 and jauh_dari_kurir) or badan.waktu_tertabrak > 12.0:
@@ -387,7 +530,10 @@ func proses_tertabrak(badan: Kendaraan, delta: float) -> void:
 
 func pulihkan_kendaraan(badan: Kendaraan) -> void:
 	badan.tertabrak = false
+	badan.dibajak = false
 	badan.waktu_tertabrak = 0.0
+	badan.waktu_dibajak = 0.0
+	badan.visible = true
 	badan.laju = 0.0
 	badan.vel_lempar = Vector3.ZERO
 	badan.vel_putar = Vector3.ZERO
@@ -400,8 +546,13 @@ func pulihkan_kendaraan(badan: Kendaraan) -> void:
 		badan.bodi_motor.rotation = Vector3.ZERO
 	if badan.stang != null:
 		badan.stang.rotation = Vector3.ZERO
+	if badan.sopir_bajak != null and is_instance_valid(badan.sopir_bajak):
+		badan.sopir_bajak.queue_free()
+		badan.sopir_bajak = null
 	if badan.pengendara != null:
 		badan.pengendara_terlempar = false
+		if badan.pengendara.get_parent() != badan:
+			badan.pengendara.reparent(badan, false)
 		badan.pengendara.top_level = false
 		badan.pengendara.position = Vector3(0, 0.90, -0.15)
 		badan.pengendara.rotation = Vector3.ZERO
@@ -409,7 +560,7 @@ func pulihkan_kendaraan(badan: Kendaraan) -> void:
 func jarak_kendaraan_di_depan(badan: Kendaraan) -> float:
 	var jarak_aman := PANJANG_RUTE
 	for lain in kendaraan:
-		if lain != badan and not lain.tertabrak:
+		if lain != badan and not lain.tertabrak and not lain.dibajak:
 			var jarak_pusat := fposmod(lain.jarak - badan.jarak, PANJANG_RUTE)
 			var batas := (badan.ukuran.z + lain.ukuran.z) * 0.5 + JARAK_ANTAR_KENDARAAN
 			jarak_aman = minf(jarak_aman, maxf(0.0, jarak_pusat - batas))
@@ -481,6 +632,9 @@ func pasang_bodi(induk: Node3D, mesh: Mesh, warna: Color, aksen: Color, k_rem: K
 	return mi
 
 func bentuk_angkot(angkot: Kendaraan, warna: Color = warna_angkot, label_trayek: String = trayek) -> void:
+	angkot.warna_utama = warna
+	angkot.warna_aksen_v = Color("42fff0")
+	angkot.trayek_v = label_trayek
 	angkot.radius_roda = 0.32
 	pasang_bodi(angkot, bagian_mesh.get("AngkotBodi"), warna, Color("42fff0"))
 	var rm: Mesh = bagian_mesh.get("RodaMobil")
@@ -498,6 +652,8 @@ func bentuk_angkot(angkot: Kendaraan, warna: Color = warna_angkot, label_trayek:
 
 func bentuk_motor(motor: Kendaraan, warna: Color = warna_motor, jaket: String = "638570") -> void:
 	motor.adalah_motor = true
+	motor.warna_utama = warna
+	motor.warna_aksen_v = Color("ff9636")
 	motor.radius_roda = 0.27
 	var bodi_vis := Node3D.new()
 	bodi_vis.name = "BodiMotorVisual"
