@@ -11,6 +11,7 @@ const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 @export var warna_aksen := "42fff0"
 
 var visual := Node3D.new()
+var kursi := Node3D.new()
 var rig_cam := Node3D.new()
 var arm_cam := SpringArm3D.new()
 var cam := Camera3D.new()
@@ -18,6 +19,8 @@ var audio_mesin := AudioStreamPlayer3D.new()
 var lampu_rem_mat := StandardMaterial3D.new()
 var lampu_depan: OmniLight3D
 var kurir: CharacterBody3D
+var kurir_col: CollisionShape3D
+var kurir_skel: Skeleton3D
 var dikendarai := false
 var cam_yaw := 0.0
 var cam_pitch := -0.18
@@ -32,10 +35,19 @@ func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 1
 	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
+	if kurir != null:
+		var cols := kurir.find_children("*", "CollisionShape3D", false, false)
+		if not cols.is_empty():
+			kurir_col = cols[0] as CollisionShape3D
+		var skels := kurir.find_children("*", "Skeleton3D", true, false)
+		if not skels.is_empty():
+			kurir_skel = skels[0] as Skeleton3D
 	add_to_group("kendaraan_kendarai")
 
 	visual.name = "Visual"
 	add_child(visual)
+	kursi.name = "KursiPengendara"
+	visual.add_child(kursi)
 
 	if jenis == 0:
 		bangun_mobil()
@@ -210,15 +222,19 @@ func bangun_mobil() -> void:
 
 func bangun_motor() -> void:
 	mass = 210.0
+	angular_damp = 4.5
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(0, -0.38, 0)
-	axis_lock_angular_z = true # Menjaga motor 2 roda tidak jatuh miring
+	center_of_mass = Vector3(0, -0.35, 0)
+	# Kunci sumbu X & Z dunia agar motor 2 roda selalu tegak di segala arah hadap
+	# (kemiringan belok diberikan halus pada node Visual saja).
+	axis_lock_angular_x = true
+	axis_lock_angular_z = true
 
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(0.56, 0.72, 1.72)
 	col.shape = shape
-	col.position = Vector3(0, 0.68, 0)
+	col.position = Vector3(0, 0.72, 0)
 	add_child(col)
 
 	var m_bodi := buat_mat(warna_bodi, 0.30, 0.45)
@@ -237,6 +253,10 @@ func bangun_motor() -> void:
 	for s in [-1.0, 1.0]:
 		kotak(visual, Vector3(s * 0.20, 0.52, 0.05), Vector3(0.02, 0.04, 0.92), m_aksen)
 
+	# Posisi duduk MC tepat di atas jok hitam dengan tangan menggapai setang
+	kursi.position = Vector3(0, 0.05, -0.12)
+	kursi.rotation = Vector3(0, PI, 0)
+
 	lampu_depan = OmniLight3D.new()
 	lampu_depan.position = Vector3(0, 0.85, 1.2)
 	lampu_depan.light_color = Color("fff0d1")
@@ -247,9 +267,9 @@ func bangun_motor() -> void:
 	lampu_depan.visible = false
 	add_child(lampu_depan)
 
-	# 2 roda depan & belakang dengan suspensi VehicleWheel3D
-	tambah_roda("RodaDepan", Vector3(0, 0.34, 0.62), 0.25, 0.14, true, true, 45.0)
-	tambah_roda("RodaBelakang", Vector3(0, 0.34, -0.58), 0.25, 0.16, false, true, 45.0)
+	# 2 roda depan & belakang dengan suspensi VehicleWheel3D tegak stabil
+	tambah_roda("RodaDepan", Vector3(0, 0.36, 0.62), 0.27, 0.14, true, true, 75.0)
+	tambah_roda("RodaBelakang", Vector3(0, 0.36, -0.58), 0.27, 0.16, false, true, 75.0)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not dikendarai:
@@ -305,8 +325,20 @@ func naik() -> void:
 	dikendarai = true
 	jeda_interaksi = 0.45
 	kurir.set("sedang_mengemudi", true)
-	kurir.visible = false
-	kurir.process_mode = Node.PROCESS_MODE_DISABLED
+	if kurir_col != null:
+		kurir_col.disabled = true
+	if jenis == 1:
+		# Di motor, MC tetap terlihat duduk di jok dengan pose mengendarai.
+		kurir.visible = true
+		kurir.model.visible = true
+		kurir.model.rotation = Vector3.ZERO
+		if kurir.tree != null:
+			kurir.tree.active = false
+		terapkan_pose_duduk()
+		kurir.global_transform = kursi.global_transform
+	else:
+		kurir.visible = false
+		kurir.process_mode = Node.PROCESS_MODE_DISABLED
 	cam_yaw = 0.0
 	cam_pitch = -0.18
 	cam.current = true
@@ -321,16 +353,52 @@ func turun() -> void:
 	jeda_interaksi = 0.45
 	engine_force = 0.0
 	brake = 24.0
+	visual.rotation.z = 0.0
 	lampu_depan.visible = false
 	var keluar := global_position + global_transform.basis.x * (1.45 if jenis == 0 else 1.05) + Vector3.UP * 0.15
-	kurir.global_position = keluar
+	kurir.global_transform = Transform3D(Basis.IDENTITY, keluar)
+	kurir.model.rotation = Vector3(0, rotation.y + PI, 0)
 	kurir.velocity = Vector3.ZERO
 	kurir.visible = true
+	kurir.model.visible = true
+	if kurir_skel != null:
+		kurir_skel.reset_bone_poses()
+	if kurir.tree != null:
+		kurir.tree.active = true
+	if kurir_col != null:
+		kurir_col.disabled = false
 	kurir.process_mode = Node.PROCESS_MODE_INHERIT
 	kurir.set("sedang_mengemudi", false)
 	var cam_kurir := kurir.arm.get_child(0) as Camera3D
 	if cam_kurir != null:
 		cam_kurir.current = true
+
+func putar_tulang(nama: String, euler: Vector3) -> void:
+	if kurir_skel == null:
+		return
+	var idx := kurir_skel.find_bone(nama)
+	if idx < 0:
+		return
+	var rest_q := kurir_skel.get_bone_rest(idx).basis.get_rotation_quaternion()
+	kurir_skel.set_bone_pose_rotation(idx, rest_q * Quaternion.from_euler(euler))
+
+func terapkan_pose_duduk() -> void:
+	if kurir_skel == null:
+		return
+	kurir_skel.reset_bone_poses()
+	# Condongkan badan sedikit ke depan ke arah setang
+	putar_tulang("mixamorig_Spine", Vector3(0.16, 0.0, 0.0))
+	putar_tulang("mixamorig_Spine1", Vector3(0.14, 0.0, 0.0))
+	# Paha maju & membuka mengapit bodi motor, lutut menekuk ke bawah
+	putar_tulang("mixamorig_LeftUpLeg", Vector3(1.18, 0.0, -0.40))
+	putar_tulang("mixamorig_RightUpLeg", Vector3(1.18, 0.0, 0.40))
+	putar_tulang("mixamorig_LeftLeg", Vector3(-1.26, 0.0, 0.0))
+	putar_tulang("mixamorig_RightLeg", Vector3(-1.26, 0.0, 0.0))
+	# Lengan menjulur tepat ke pegangan setang
+	putar_tulang("mixamorig_LeftArm", Vector3(-0.14, 0.0, 1.18))
+	putar_tulang("mixamorig_RightArm", Vector3(-0.14, 0.0, -1.18))
+	putar_tulang("mixamorig_LeftForeArm", Vector3(0.0, 0.0, 0.16))
+	putar_tulang("mixamorig_RightForeArm", Vector3(0.0, 0.0, -0.16))
 
 func proses_mengemudi(dt: float) -> void:
 	var gas := gas_uji
@@ -389,7 +457,7 @@ func proses_mengemudi(dt: float) -> void:
 	var sudut_maks := (0.46 if jenis == 0 else 0.52) / (1.0 + laju * 0.06)
 	steering = move_toward(steering, belok * sudut_maks, dt * 3.8)
 	if jenis == 1:
-		visual.rotation.z = lerpf(visual.rotation.z, -steering * clampf(laju / 5.5, 0.0, 1.0) * 0.55, minf(dt * 8.0, 1.0))
+		visual.rotation.z = lerpf(visual.rotation.z, -steering * clampf(laju / 6.5, 0.0, 1.0) * 0.36, minf(dt * 8.0, 1.0))
 
 	lampu_rem_mat.emission_energy_multiplier = 3.2 if (brake > 6.0 or gas < -0.1) else 1.1
 
@@ -399,8 +467,12 @@ func proses_mengemudi(dt: float) -> void:
 	rig_cam.rotation.y = PI + cam_yaw
 	arm_cam.rotation.x = cam_pitch
 
-	# Jaga posisi kurir tetap ikut kendaraan agar audio & hujan tetap mengikuti
-	kurir.global_position = global_position + Vector3.UP * 0.5
+	# Jaga posisi kurir tetap ikut kendaraan (di motor: duduk di kursi & ikut miring halus)
+	if jenis == 1:
+		kurir.global_transform = kursi.global_transform
+		kurir.velocity = Vector3.ZERO
+	else:
+		kurir.global_position = global_position + Vector3.UP * 0.5
 
 	# Audio mesin dinamis
 	var pitch_dasar := 0.92 if jenis == 0 else 1.28
