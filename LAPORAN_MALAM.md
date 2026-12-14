@@ -1,5 +1,53 @@
 # Jalan Braga 2077
 
+## Perbaikan lanjutan — 15 Desember 2026
+
+Permintaan aktif: bidang hitam pada jalan/gedung, footer minimap, dan lampu
+dekat bangku yang belum bereaksi terhadap tabrakan. Instruksi lama empat tahap
+dipakai sebagai konteks. Branch tetap `malam/braga-hidup`; tidak commit/push.
+
+- Bidang jalan OSM yang dahulu menembus area inti dan footer atribusi sudah
+  diperbaiki pada `7e6f834`. Render kondisi awal sekarang membuktikan keduanya
+  sudah tidak muncul. Bercak tersisa merupakan kontras aspal kering/genangan.
+  `lembut_genangan = 1` memperhalusnya hanya pada Braga dan simpang.
+- Gedung OSM yang masih hitam polos kini mendapat shader fasad dengan jendela
+  acak dua warna dan dinding terbaca. Tidak menambah mesh, collision, atau lampu.
+- TiangRusak sebelumnya hanya menghitung radius dari pusat kendaraan; bumper
+  panjang mobil dapat melewatinya tanpa memicu roboh. Kini memakai jarak ke
+  tapak kendaraan dalam koordinat lokal, sehingga arah kendaraan ikut dihitung.
+- Screenshot sebelum/sesudah: `preview/perbaikan-sebelum_awal.png`,
+  `preview/perbaikan-sebelum_utara.png`, `preview/perbaikan-sebelum_simpang.png`,
+  dan padanannya `preview/perbaikan-sesudah_*.png`.
+
+| Titik | Sebelum FPS / ms | Sesudah FPS / ms |
+|---|---:|---:|
+| Awal gang | 63,7 / 15,70 | 62,8 / 15,92 |
+| Braga dari utara | 75,2 / 13,31 | 73,1 / 13,68 |
+| Simpang | 103,1 / 9,70 | 99,9 / 10,01 |
+
+Sedang, 1920×1080, Forward+, RTX 3050 Laptop, rata-rata 3 detik setelah
+pemanasan; semua rerata di atas 60 FPS. Frame maksimum di spawn sesudah
+17,75 ms, jadi ini bukan jaminan seluruh frame selalu di atas 60 FPS.
+
+Uji `godot --headless --path . --script preview/.uji-malam/uji_perbaikan_visual.gd`
+lolos: 12 lampu roboh/padam saat bumper mobil menyentuh, bergerak jatuh,
+pulih/menyala kembali, motor pelan tidak merobohkan, depan motor cepat
+merobohkan, melintas jauh tidak memicu, footer hilang, material OSM terpasang,
+dan serpihan kembali ke pool setelah simulasi 10 detik. Uji memakai kendaraan
+asli yang dibekukan dan memanggil pemeriksaan tabrakan; tes mengemudi manual
+tetap dapat dilakukan dengan E, lalu menabrak lampu di atas 2,4 m/s (~9 km/jam).
+
+Uji rute lama `uji_jalur.gd`: putaran 25,30 s, y minimum -0,003 m; 9 dari 10
+pembatas lolos. Pemeriksaan pagar selatan gagal karena kode memang tidak
+memasang pagar tersebut saat PetaOSM ada; asumsi uji lama belum mengikuti
+akses selatan OSM. Collision tidak diubah oleh perbaikan ini.
+
+Tidak ada error parse/shader baru. Lingkungan sandbox masih mengeluarkan
+pesan gagal menulis log/cache shader `user://`; uji headless juga melaporkan
+ObjectDB/resource tersisa saat keluar (terjadi pada uji rute lama juga).
+Cara cek visual: F5, Sedang/F3, susuri simpang dan Jalan Braga, amati HUD FPS,
+gedung seberang barikade, transisi genangan, serta minimap tanpa footer.
+
 Branch lokal `malam/braga-hidup`, mulai dari `3329542`. Uji render memakai Godot 4.8 Forward+, preset Sedang, 1920×1080, RTX 3050 Laptop 4 GB. Tabel berisi FPS rata-rata dari kamera tetap setelah pemanasan. Patokan awal di spawn 63,3 FPS, Jalan Braga dari utara 83,2, dari selatan 81,5, dan simpang 112,5.
 
 ## 1. Warung, loket, pencahayaan, dan uap

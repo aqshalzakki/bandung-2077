@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Minimap cyberpunk pojok kanan atas berbasis data OpenStreetMap Bandung
-## + kredit wajib "© OpenStreetMap contributors".
+## Atribusi sumber data tersimpan di MATERIAL.md; HUD tanpa footer kredit.
 ## Peta jalan & taman dirender ke satu tekstur ImageTexture di awal (hemat ~780 draw call).
 
 const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")

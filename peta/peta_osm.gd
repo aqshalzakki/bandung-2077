@@ -14,7 +14,7 @@ var chunk_size := 120.0
 var chunk_aktif: Dictionary = {} # key String -> Node3D
 var chunk_terakhir := Vector2i(999999, 999999)
 var mat_jalan_osm: StandardMaterial3D
-var mat_gedung_osm: StandardMaterial3D
+var mat_gedung_osm: ShaderMaterial
 var kurir: Node3D
 
 func _ready() -> void:
@@ -25,14 +25,8 @@ func _ready() -> void:
 	mat_jalan_osm.metallic_specular = 0.65
 	mat_jalan_osm.cull_mode = BaseMaterial3D.CULL_DISABLED
 
-	mat_gedung_osm = StandardMaterial3D.new()
-	mat_gedung_osm.vertex_color_use_as_albedo = true
-	mat_gedung_osm.vertex_color_is_srgb = true
-	mat_gedung_osm.roughness = 0.80
-	mat_gedung_osm.emission_enabled = true
-	mat_gedung_osm.emission = Color("161d2b")
-	mat_gedung_osm.emission_energy_multiplier = 0.45
-	mat_gedung_osm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat_gedung_osm = ShaderMaterial.new()
+	mat_gedung_osm.shader = preload("res://material/fasad_osm.gdshader")
 
 	muat_json()
 	kurir = get_node_or_null("../../Kurir") as Node3D

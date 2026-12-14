@@ -446,6 +446,18 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
 
 ## Cara menjalankan dan mengecek
 
+- Perbaikan lanjutan 15 Desember 2026 (branch tetap `malam/braga-hidup`, tanpa
+  commit/push): fasad OSM memakai `material/fasad_osm.gdshader` dengan jendela
+  prosedural tanpa node/lampu tambahan; kontras genangan Braga/simpang
+  diperhalus melalui `lembut_genangan`, gang pertama tetap default.
+  Footer atribusi minimap telah dihapus pada `7e6f834`; deteksi TiangRusak
+  diperbaiki agar bumper mobil dan depan motor dapat merobohkan lampu.
+  Uji `preview/.uji-malam/uji_perbaikan_visual.gd` lolos 12 lampu, ambang
+  benturan, pemulihan, dan pool kaca 10 detik. FPS Sedang 1920×1080:
+  awal 62,8 (15,92 ms), Braga utara 73,1 (13,68 ms), simpang 99,9 (10,01 ms).
+  Screenshot `preview/perbaikan-sesudah_{awal,utara,simpang}.png`.
+  Detail dan batas pengujian ada di `LAPORAN_MALAM.md`.
+
 - Buka folder project di Godot 4.8, tekan F5.
 - Pada salinan baru tanpa `.godot/`, impor dulu:
   `godot --headless --path "<folder>" --import`.

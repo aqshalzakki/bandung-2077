@@ -76,10 +76,14 @@ func _physics_process(dt: float) -> void:
 			var laju := v_veh.length()
 			if laju < 0.8:
 				continue
-			var diff := veh.global_position - tiang.global_position
-			diff.y = 0.0
-			var rad := 1.05 if int(veh.get("jenis")) != 1 else 0.55
-			if diff.length() < rad + 0.25 and absf(veh.global_position.y - tiang.global_position.y) < 1.8:
+			# Uji terhadap seluruh tapak kendaraan, termasuk bumper depan/belakang.
+			# Jarak pusat saja melewatkan benturan ujung mobil/angkot pada tiang.
+			var lokal := veh.global_transform.affine_inverse() * tiang.global_position
+			var motor := int(veh.get("jenis")) == 1
+			var setengah := Vector2(0.55, 1.12) if motor else Vector2(1.05, 1.88)
+			var terdekat := Vector2(lokal.x, lokal.z).clamp(-setengah, setengah)
+			var jarak := Vector2(lokal.x, lokal.z).distance_to(terdekat)
+			if jarak <= 0.25 and absf(lokal.y) < 1.8:
 				if laju >= batas_laju:
 					robohkan(v_veh, veh)
 				else:

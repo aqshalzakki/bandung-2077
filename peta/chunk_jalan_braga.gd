@@ -24,6 +24,7 @@ func _ready():
 	var jalan := lantai(14, 22, -15, 30.5, 0.0, "262b34") as MeshInstance3D
 	jalan.material_override = ASPAL
 	jalan.set_instance_shader_parameter("pengali_riak_lokal", 1.55)
+	jalan.set_instance_shader_parameter("lembut_genangan", 1.0)
 	for x0 in [12.0, 22.0]:
 		lantai(x0, x0 + 2, -15, 30.5, 0.08, "6b6760").material_override = BETON
 	var marka = DETAIL.instantiate()

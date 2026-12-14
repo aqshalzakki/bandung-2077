@@ -12,7 +12,9 @@ const ASPAL = preload("res://material/Aspal.tres")
 const BETON = preload("res://material/Beton.tres")
 
 func _ready():
-	box(0, -0.12, -4.5, 78, 0.22, 9, "283344").material_override = ASPAL
+	var jalan := box(0, -0.12, -4.5, 78, 0.22, 9, "283344")
+	jalan.material_override = ASPAL
+	jalan.set_instance_shader_parameter("lembut_genangan", 1.0)
 	box(0, 0.01, -10.1, 78, 0.22, 2.2, "576477").material_override = BETON
 	for x in range(-32, 33, 5):
 		box(x, 0.002, -4.5, 2.3, 0.015, 0.09, "d7b76d")

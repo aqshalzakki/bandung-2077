@@ -156,6 +156,19 @@ Jalankan ulang: `blender -b --factory-startup --python assets/characters/bangun_
 
 ## Aset prosedural tambahan (NPC, kendaraan, shader, dan SFX)
 
+Perbaikan visual 15 Desember 2026: `material/fasad_osm.gdshader` adalah shader
+asli proyek untuk dinding OSM dengan jendela acak hangat/dingin, kaca gelap,
+dan emisi rendah pada dinding. Tetap satu mesh/material per chunk, tanpa
+tekstur unduhan atau lampu baru. Ini detail permukaan prosedural, bukan interior
+3D. Streaming, jejak bangunan, dan collision OSM tetap memakai data yang sama.
+Kredit data OSM ada pada tabel sumber di bawah; footer minimap sudah dihapus
+oleh perubahan sebelumnya (`7e6f834`).
+
+`basah.gdshader` menyediakan instance uniform `lembut_genangan` (0–1): nilai 1
+memperlebar transisi genangan, menaikkan albedo basah dari ×0,09 ke ×0,24,
+dan membatasi roughness air minimal 0,09. Jalan Braga dan simpang memakai 1;
+gang pertama tetap default 0. Riak, hujan, dan pantulan tetap aktif.
+
 Seluruh aset berikut dibuat langsung di dalam proyek (tanpa aset luar berhak cipta, bebas pakai/CC0):
 
 | Resource | Pemakaian | Sumber |

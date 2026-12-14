@@ -1,5 +1,15 @@
 # Pencahayaan Gang Braga
 
+Perbaikan 15 Desember 2026: tidak ada lampu baru. Gedung OSM kini memakai
+`material/fasad_osm.gdshader` agar dinding dan jendela terbaca tanpa penerangan
+tambahan. Aspal Braga/simpang memakai `lembut_genangan = 1.0`; gang pertama
+tetap default. Detail parameter ada di `MATERIAL.md`.
+
+`TiangRusak` pada LampuKlasik/LampuJalan mendeteksi seluruh tapak mobil/motor,
+termasuk bumper, dengan toleransi tiang 0,25 m. Benturan mulai 2,4 m/s
+merobohkan tiang, mematikan OmniLight dan kerucut sorot, serta melepas pecahan
+kaca ke pool 10 detik. Pemulihan lama 18 detik tetap berlaku saat kamera jauh.
+
 Buka Braga.tscn dengan Godot 4.8 Forward+. Ubah nilai di tab Local, simpan scene, lalu tekan F5. Perubahan di tab Remote hanya bertahan selama game berjalan.
 
 ## WorldEnvironment
