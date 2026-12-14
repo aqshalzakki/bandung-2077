@@ -3,7 +3,7 @@ shader_type spatial;
 // (tanpa tekstur, tanpa lampu). Cahaya ruang = EMISSION. Muka depan kotak
 // (normal lokal +z) menjadi kaca; sisi lain jadi kusen gelap.
 // Data ruang: x jenis (0 warung, 1 buku, 2 apotek, 3 roti, 4 kamar, 5 butik,
-// 6 penukaran, 7 loket, 8 implan, 9 chip, 10 galeri),
+// 6 penukaran, 7 loket, 8 implan, 9 chip, 10 galeri, 11 kopi, 12 bank),
 // y seed 0..1, z nyala 0..1 (0 = gelap), w orang lewat (> 0.5).
 // MultiMesh: INSTANCE_CUSTOM dan instance color. MeshInstance: instance uniform.
 // Mesh harus BoxMesh satuan (1 m) yang diskalakan; ukuran kaca dibaca dari skala.
@@ -83,7 +83,9 @@ void fragment() {
 		else if (jenis < 5.5) dinding = vec3(0.7, 0.66, 0.62);   // butik
 		else if (jenis < 7.5) dinding = mix(vec3(0.38, 0.60, 0.57), vec3(0.55, 0.38, 0.31), jenis - 6.0); // loket
 		else if (jenis < 9.5) dinding = vec3(0.30, 0.34, 0.47);  // elektronik
-		else dinding = vec3(0.68, 0.59, 0.48);                   // galeri
+		else if (jenis < 10.5) dinding = vec3(0.68, 0.59, 0.48);  // galeri
+		else if (jenis < 11.5) dinding = vec3(0.62, 0.43, 0.27);  // kopi
+		else dinding = vec3(0.46, 0.56, 0.69);                   // bank
 		vec3 c = dinding;
 		float y_l = h.y - lantai;
 		if (t == ty && d.y < 0.0) {
@@ -117,11 +119,13 @@ void fragment() {
 				// Butik: gantungan baju.
 				if (y_l > 0.6 && y_l < 1.9 && abs(fract(uv.x * 4.0) - 0.5) < 0.35)
 					c = vec3(acak(vec2(floor(uv.x * 4.0), 1.0)), acak(vec2(floor(uv.x * 4.0), 2.0)), acak(vec2(floor(uv.x * 4.0), 3.0)));
-			} else if (jenis < 7.5) {
+			} else if (jenis < 7.5 || jenis > 11.5) {
 				float bilah = step(0.88, fract(uv.x * 3.5));
 				c *= mix(1.0, 0.63, max(bilah, step(y_l, 1.05)));
 			} else if (jenis < 9.5) {
 				if (y_l > 0.8 && y_l < 2.05) c = rak(uv, 0.4, 0.28, vec3(0.14, 0.16, 0.22), seed, 0.48, false);
+			} else if (jenis > 10.5) {
+				if (y_l > 1.2 && y_l < 2.15) c = rak(uv, 0.41, 0.26, kayu, seed, 0.35, true);
 			} else if (belakang_kena && y_l > 1.2 && y_l < 2.25 && abs(fract(uv.x * 0.95) - 0.5) < 0.31) {
 				c = mix(vec3(0.20, 0.32, 0.48), vec3(0.60, 0.35, 0.30), acak(vec2(floor(uv.x * 0.95), seed)));
 			}

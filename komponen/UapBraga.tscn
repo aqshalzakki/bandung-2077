@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://uap.gdshader" id="1"]
+
+[sub_resource type="ParticleProcessMaterial" id="Naik"]
+emission_shape = 1
+emission_sphere_radius = 0.08
+direction = Vector3(0, 1, 0)
+spread = 9.0
+initial_velocity_min = 0.38
+initial_velocity_max = 0.50
+gravity = Vector3(0.08, 0.03, 0)
+angle_min = -150.0
+angle_max = 150.0
+scale_min = 0.65
+scale_max = 1.0
+
+[sub_resource type="ShaderMaterial" id="Kabut"]
+shader = ExtResource("1")
+
+[sub_resource type="QuadMesh" id="Kepulan"]
+material = SubResource("Kabut")
+size = Vector2(0.29, 0.34)
+
+[node name="UapBraga" type="GPUParticles3D"]
+layers = 2
+cast_shadow = 0
+amount = 6
+lifetime = 1.65
+preprocess = 1.65
+draw_order = 3
+fixed_fps = 20
+visibility_aabb = AABB(-0.5, -0.2, -0.5, 1, 1.6, 1)
+visibility_range_end = 18.0
+process_material = SubResource("Naik")
+draw_pass_1 = SubResource("Kepulan")

@@ -30,11 +30,11 @@ const JAUH_PROPS := 30.0
 @export var toko: PackedStringArray = ["TOKO"]
 @export var nomor_acak := 1
 @export_group("Hidup")
-## Mode hidup: jendela dan etalase interior mapping, balkon, AC berkipas, uap,
-## neon berkedip. Tanpa lampu tambahan.
+## Mode hidup: jendela dan etalase interior mapping, balkon, AC berkipas,
+## dan neon berkedip.
 @export var hidup := false
 ## 0 warung, 1 buku, 2 apotek, 3 roti, 4 kamar, 5 butik, 6 penukaran,
-## 7 loket, 8 implan, 9 chip, 10 galeri.
+## 7 loket, 8 implan, 9 chip, 10 galeri, 11 kedai kopi, 12 bank.
 @export var ruang_toko: PackedInt32Array = [3, 5]
 ## Warna cahaya kamar di jendela atas (dipilih acak per jendela).
 @export var warna_jendela: PackedStringArray = ["ffd9a8", "ffe9c9", "bfe3ff", "ffb3c8", "c8ffd9", "ffc27a"]
@@ -211,7 +211,6 @@ func bangun_detail_toko(d, f: Transform3D, jumlah: int, slot: float) -> void:
 	solid(px, 0.5, 0.38, 1.16, 0.84, 0.62)
 
 const AC_KIPAS = preload("res://komponen/AcKipas.tscn")
-const UAP = preload("res://komponen/Uap.tscn")
 
 func hidupkan(d, f: Transform3D, lantai: int, teluk: int, tb: float):
 	var r := RandomNumberGenerator.new()
@@ -275,13 +274,3 @@ func hidupkan(d, f: Transform3D, lantai: int, teluk: int, tb: float):
 		ac.position = Vector3(-lebar / 2 + (r.randi_range(0, teluk - 1) + 0.5) * tb + r.randf_range(-0.3, 0.3), 4.7 + l * 3.2 + 3.15, 0.0)
 		ac.putaran = r.randf_range(7.0, 12.0)
 		add_child(ac)
-	# Uap: dari pipa di atap dan dari lubang saluran di trotoar.
-	box(lebar / 2 - 1.0, tinggi + 0.5, -1.2, 0.22, 1.0, 0.22, STEEL)
-	var uap_atap = UAP.instantiate()
-	uap_atap.position = Vector3(lebar / 2 - 1.0, tinggi + 1.05, -1.2)
-	add_child(uap_atap)
-	d.piece(f, "dinding", Vector3(-lebar * 0.25, 0.085, 1.3), Vector3(0.6, 0.01, 0.6), "15181c")
-	var uap_jalan = UAP.instantiate()
-	uap_jalan.position = Vector3(-lebar * 0.25, 0.1, 1.3)
-	uap_jalan.amount = 14
-	add_child(uap_jalan)

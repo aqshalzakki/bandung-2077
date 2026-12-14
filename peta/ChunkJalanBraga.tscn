@@ -84,7 +84,7 @@ gaya = 2
 toko = PackedStringArray("BANK DAGANG", "PENUKARAN")
 nomor_acak = 11
 hidup = true
-ruang_toko = PackedInt32Array(7, 6)
+ruang_toko = PackedInt32Array(12, 6)
 warna_jendela = PackedStringArray("d1dbff", "a5d7e7", "fff0c2")
 peluang_nyala = 0.48
 jumlah_balkon = 0
@@ -156,3 +156,36 @@ box_projection = true
 cull_mask = 1
 intensity = 0.45
 blend_distance = 2.0
+
+[node name="IsiJalanUtara" type="OmniLight3D" parent="."]
+position = Vector3(17.8, 3.4, -8)
+light_color = Color(0.66, 0.77, 1, 1)
+light_energy = 0.54
+light_specular = 0.23
+light_volumetric_fog_energy = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 7.0
+omni_range = 8.0
+
+[node name="IsiJalanTengah" type="OmniLight3D" parent="."]
+position = Vector3(17.8, 3.4, 7)
+light_color = Color(1, 0.84, 0.72, 1)
+light_energy = 0.48
+light_specular = 0.23
+light_volumetric_fog_energy = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 7.0
+omni_range = 8.0
+
+[node name="IsiJalanSelatan" type="OmniLight3D" parent="."]
+position = Vector3(17.8, 3.4, 22)
+light_color = Color(0.80, 0.75, 1, 1)
+light_energy = 0.53
+light_specular = 0.23
+light_volumetric_fog_energy = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 7.0
+omni_range = 8.0

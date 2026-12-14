@@ -405,6 +405,17 @@ folder `komponen/` (termasuk `detail_gang.gd` yang dipindah dari root),
    Selesai, menunggu dicek user. Chunk B dan D belum didekorasi.
 7. NPC dan misi antar paket.
 
+## Jalan Braga hidup, branch `malam/braga-hidup`
+
+Enam prioritas pada branch ini dikerjakan berurutan sesuai instruksi malam
+14 Desember 2026, dengan satu commit setelah setiap prioritas lolos uji.
+Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
+
+1. Kopi Djawa, Bank, Penukaran dan Loket mendapat isi etalase tambahan.
+   Uap Jalan Braga dibatasi pada mesin kopi dan dua got. Tiga lampu isi
+   lokal membantu membaca lajur dan kurir. Gang pertama tetap memakai
+   pencahayaan dan uap miliknya sendiri.
+
 ## Cara menjalankan dan mengecek
 
 - Buka folder project di Godot 4.8, tekan F5.

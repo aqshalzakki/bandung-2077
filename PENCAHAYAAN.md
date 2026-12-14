@@ -41,6 +41,8 @@ Di `peta/ChunkJalanBraga.tscn`, De Zon, Rialto, Bank Dagang dan Apotek Santosa m
 
 `PantulanBlokSelatan` dan `PantulanBlokUtara` menangkap lingkungan masing-masing sekali, dengan box projection dan layer tangkapan 1. Probe mengisi pantulan aspal dan logam saat sumber cahaya keluar layar. Kaca transparan tetap memakai kilau Fresnel di `kaca.gdshader`.
 
+Tiga node `IsiJalan` di `peta/ChunkJalanBraga.tscn` menambah cahaya lembut pada lajur dan kurir di Jalan Braga. Jangkauannya 8 m, intensitas 0,48–0,54, dan bayangan serta kontribusi ke kabut volumetrik dimatikan. Uap Jalan Braga memakai `komponen/UapBraga.tscn` dan muncul dari mesin Kopi Djawa serta dua got. Partikelnya berisi 4–6 sprite per sumber dengan rentang tampil 18 m.
+
 Uap panci gerobak (`UapPanci`) juga pindah dari `Cuaca.tscn` ke `Gerobak.tscn`.
 
 - **Light → Color / Energy** mengatur warna dan kekuatan sorot.

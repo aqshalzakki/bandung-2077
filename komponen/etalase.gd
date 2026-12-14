@@ -17,7 +17,7 @@ const DETAIL = preload("res://komponen/DetailGang.tscn")
 @export_group("Hidup")
 ## Mode hidup: ruang toko lewat interior mapping, kaca memantul, barang 3D.
 @export var hidup := false
-@export_enum("Warung", "Toko buku", "Apotek", "Roti", "Kamar", "Butik", "Penukaran", "Loket", "Implan", "Chip", "Galeri") var ruang := 0
+@export_enum("Warung", "Toko buku", "Apotek", "Roti", "Kamar", "Butik", "Penukaran", "Loket", "Implan", "Chip", "Galeri", "Kedai kopi", "Bank") var ruang := 0
 @export var orang_lewat := false
 @export_range(0.0, 1.0) var acak := 0.5
 @export var neon := ""
@@ -132,12 +132,14 @@ func bangun_hidup():
 		5:  # butik: dua manekin
 			manekin(-lebar * 0.22, z, ["7a2f3f", "2f4a6e", "e0c060"][int(acak * 3) % 3], true)
 			manekin(lebar * 0.22, z, ["2a2a2a", "6e8a5a", "c9c2b8"][int(acak * 7) % 3], false)
-		6, 7:
+		6, 7, 12:
 			loket()
 		8, 9:
 			pajangan_elektronik()
 		10:
 			galeri()
+		11:
+			kedai_kopi()
 
 func rak_obat() -> void:
 	var d = DETAIL.instantiate()
@@ -169,22 +171,62 @@ func rak_obat() -> void:
 
 func loket() -> void:
 	var tukar := ruang == 6
-	var bingkai := "47655f" if tukar else "63504e"
+	var bank := ruang == 12
+	var bingkai := "47655f" if tukar else ("374f67" if bank else "63504e")
 	var aksen := neon if not neon.is_empty() else GOLD
 	jauh(box(0, 0.91, 0.23, lebar * 0.79, 0.54, 0.29, bingkai))
 	jauh(box(0, 1.2, 0.24, lebar * 0.85, 0.08, 0.31, "a9aaa0"))
+	jauh(box(0, 0.82, 0.382, lebar * 0.73, 0.025, 0.018, aksen, 0.6))
 	for x in [-lebar * 0.4, lebar * 0.4]:
 		jauh(box(x, 1.83, 0.29, 0.045, 1.24, 0.06, bingkai))
 	jauh(box(0, 2.43, 0.28, lebar * 0.83, 0.05, 0.06, bingkai))
 	jauh(box(-lebar * 0.21, 1.22, 0.38, 0.27, 0.025, 0.11, "282d32"))
-	var w := minf(lebar * 0.45, 1.24)
-	jauh(box(lebar * 0.12, 1.94, 0.29, w, 0.69, 0.07, "17252a"))
-	jauh(box(lebar * 0.12, 2.26, 0.335, w - 0.08, 0.018, 0.01, aksen, 2.0))
+	var w := minf(lebar * 0.53, 1.48)
+	var bx := lebar * 0.18
+	jauh(box(bx, 1.94, 0.29, w, 0.69, 0.07, "17252a"))
+	jauh(box(bx, 2.26, 0.335, w - 0.08, 0.018, 0.01, aksen, 2.0))
+	jauh(box(-lebar * 0.23, 1.45, 0.28, 0.36, 0.27, 0.08, "24282f"))
+	jauh(box(-lebar * 0.23, 1.45, 0.327, 0.28, 0.18, 0.012, aksen, 0.6))
+	jauh(box(-lebar * 0.23, 1.3, 0.24, 0.055, 0.22, 0.05, "171a25"))
 	var isi := papan_loket
 	if isi.is_empty():
 		isi = "KURS     BELI    JUAL\nUSD     15.820  16.050\nEUR     17.210  17.490" if tukar else "LOKET 01\nLAYANAN"
-	var label := words(lebar * 0.12, 1.96, 0.343, isi, minf(0.076, w * 0.068), "e6f3d9")
+	var label := words(bx, 1.96, 0.343, isi, minf(0.097, w * 0.076), "e6f3d9")
 	jauh(label)
+	if bank:
+		jauh(words(0, 0.99, 0.385, "SETOR  /  TARIK", 0.13, "c2d4ff"))
+	elif tukar:
+		jauh(words(0, 0.99, 0.385, "VALUTA ASING", 0.13, "bff5de"))
+	else:
+		var layanan := isi.get_slice("\n", 0)
+		if layanan.begins_with("LOKET"):
+			layanan = "TIKET MASUK"
+		jauh(words(0, 0.99, 0.385, layanan, 0.13, "ffcf9c"))
+
+func kedai_kopi() -> void:
+	var d = DETAIL.instantiate()
+	add_child(d)
+	var f := Transform3D.IDENTITY
+	d.piece(f, "dinding", Vector3(0, 0.87, 0.22), Vector3(lebar * 0.83, 0.47, 0.31), "532d20")
+	d.piece(f, "dinding", Vector3(0, 1.125, 0.24), Vector3(lebar * 0.87, 0.055, 0.32), "9a6340")
+	for i in 9:
+		var x := (i - 4) * lebar * 0.083
+		d.piece(f, "dinding", Vector3(x, 0.87, 0.38), Vector3(0.025, 0.44, 0.012), "8a4b2a")
+	var mesin := -lebar * 0.25
+	d.piece(f, "dinding", Vector3(mesin, 1.34, 0.22), Vector3(0.57, 0.39, 0.29), "bdafa0")
+	d.piece(f, "dinding", Vector3(mesin, 1.32, 0.374), Vector3(0.48, 0.19, 0.014), "252125")
+	d.piece(f, "led", Vector3(mesin, 1.44, 0.378), Vector3(0.40, 0.015, 0.014), "ffd495")
+	for i in 3:
+		var x := lebar * 0.04 + i * 0.25
+		d.piece(f, "tabung", Vector3(x, 1.25, 0.23), Vector3(0.12, 0.19, 0.12), "d4b18c")
+		d.piece(f, "tabung", Vector3(x, 1.35, 0.23), Vector3(0.14, 0.03, 0.14), "64432c")
+	for x in [mesin - 0.13, mesin + 0.11]:
+		d.piece(f, "tabung", Vector3(x, 1.20, 0.39), Vector3(0.075, 0.10, 0.075), "e1bca3")
+	d.build()
+	for batch in d.get_children():
+		jauh(batch)
+	jauh(box(lebar * 0.18, 2.04, 0.25, lebar * 0.47, 0.53, 0.05, "27372f"))
+	jauh(words(lebar * 0.18, 2.04, 0.284, "KOPI TUBRUK\nSUSU AREN  /  JAHE", 0.087, "ffe5b7"))
 
 func pajangan_elektronik() -> void:
 	var implan := ruang == 8

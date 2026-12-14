@@ -18,6 +18,7 @@ const MOTOR = preload("res://komponen/Motor.tscn")
 const DETAIL = preload("res://komponen/DetailGang.tscn")
 const ASPAL = preload("res://material/Aspal.tres")
 const BETON = preload("res://material/Beton.tres")
+const UAP_BRAGA = preload("res://komponen/UapBraga.tscn")
 
 # [lebar, tinggi, gaya, nama, tahun, warna, aksen, neon, toko...]
 const BARAT := [
@@ -106,11 +107,26 @@ func _ready():
 	for m in bangku.get_children():
 		m.visibility_range_end = 35.0
 	pasang(PAGAR, Vector3(24, 0, 30), PI, {"panjang": 12, "tulisan": "PROYEK BRAGA 2077"})
+	var uap_kopi := pasang(UAP_BRAGA, Vector3(12.46, 1.38, 6.0)) as GPUParticles3D
+	uap_kopi.name = "UapKopi"
+	uap_kopi.amount = 4
+	pasang(UAP_BRAGA, Vector3(21.81, 0.02, -7.5)).name = "UapGotUtara"
+	pasang(UAP_BRAGA, Vector3(14.19, 0.02, 22.9)).name = "UapGotSelatan"
 
 func gedung(data: Array, pos: Vector3, yaw: float, nomor: int):
-	pasang(GEDUNG, pos, yaw, {
+	var isi := {
 		"lebar": data[0], "tinggi": data[1], "gaya": data[2], "nama": data[3], "tahun": data[4],
 		"warna": data[5], "aksen": data[6], "neon": data[7], "toko": PackedStringArray(data[8]),
 		"nomor_acak": nomor, "dalam": 3.0,
 		"hidup": nomor == GEDUNG_HIDUP,
-	})
+	}
+	if nomor == 3:
+		isi.merge({
+			"hidup": true, "detail_toko": true, "ruang_toko": PackedInt32Array([11, 7]),
+			"cahaya_toko": PackedStringArray(["ffc688", "e9d8c8"]),
+			"neon_toko": PackedStringArray([GOLD, "8cd6fc"]),
+			"poster_toko": PackedStringArray(["KOPI\nTUBRUK", "KAMAR\nTERSEDIA"]),
+			"papan_loket": PackedStringArray(["", "RESEPSIONIS\n24 JAM"]),
+			"jumlah_balkon": 1, "jumlah_ac": 1,
+		}, true)
+	pasang(GEDUNG, pos, yaw, isi)
