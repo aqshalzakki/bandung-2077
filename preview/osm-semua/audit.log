@@ -1,0 +1,193 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+Preset grafis sedang
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] ekstrak_mesh (res://peta/pejalan_braga.gd:140)
+       [1] _ready (res://peta/pejalan_braga.gd:98)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] ekstrak_mesh (res://peta/pejalan_braga.gd:140)
+       [1] _ready (res://peta/pejalan_braga.gd:98)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+CAKUPAN -1,-1 gedung=11 toko=24 lampu=8 jalan=true
+OSM -1,-1 101.1 FPS gambar=0
+CAKUPAN -1,-2 gedung=17 toko=35 lampu=22 jalan=true
+OSM -1,-2 84.9 FPS gambar=0
+CAKUPAN -1,-3 gedung=0 toko=0 lampu=7 jalan=true
+OSM -1,-3 85.4 FPS gambar=0
+CAKUPAN -1,-4 gedung=0 toko=0 lampu=8 jalan=true
+OSM -1,-4 116.7 FPS gambar=0
+CAKUPAN -1,0 gedung=10 toko=21 lampu=15 jalan=true
+OSM -1,0 89.8 FPS gambar=0
+CAKUPAN -1,1 gedung=20 toko=36 lampu=23 jalan=true
+OSM -1,1 97.0 FPS gambar=0
+CAKUPAN -1,2 gedung=5 toko=12 lampu=39 jalan=true
+OSM -1,2 96.0 FPS gambar=0
+CAKUPAN -1,3 gedung=6 toko=19 lampu=34 jalan=true
+OSM -1,3 92.4 FPS gambar=0
+CAKUPAN -1,4 gedung=19 toko=32 lampu=3 jalan=true
+OSM -1,4 93.1 FPS gambar=0
+CAKUPAN -1,5 gedung=24 toko=39 lampu=8 jalan=true
+OSM -1,5 92.6 FPS gambar=0
+CAKUPAN -1,6 gedung=0 toko=0 lampu=7 jalan=true
+OSM -1,6 102.6 FPS gambar=0
+CAKUPAN -2,-1 gedung=4 toko=7 lampu=5 jalan=true
+OSM -2,-1 81.6 FPS gambar=0
+CAKUPAN -2,-2 gedung=8 toko=14 lampu=19 jalan=true
+OSM -2,-2 98.8 FPS gambar=0
+CAKUPAN -2,-3 gedung=0 toko=0 lampu=9 jalan=true
+OSM -2,-3 87.3 FPS gambar=0
+CAKUPAN -2,-4 gedung=0 toko=0 lampu=4 jalan=true
+OSM -2,-4 107.9 FPS gambar=0
+CAKUPAN -2,0 gedung=41 toko=75 lampu=14 jalan=true
+OSM -2,0 80.1 FPS gambar=0
+CAKUPAN -2,1 gedung=39 toko=86 lampu=21 jalan=true
+OSM -2,1 72.3 FPS gambar=0
+CAKUPAN -2,2 gedung=33 toko=63 lampu=35 jalan=true
+OSM -2,2 81.4 FPS gambar=0
+CAKUPAN -2,3 gedung=4 toko=11 lampu=51 jalan=true
+OSM -2,3 88.0 FPS gambar=0
+CAKUPAN -2,4 gedung=11 toko=23 lampu=43 jalan=true
+OSM -2,4 95.5 FPS gambar=0
+CAKUPAN -2,5 gedung=23 toko=45 lampu=23 jalan=true
+OSM -2,5 89.7 FPS gambar=0
+CAKUPAN -2,6 gedung=0 toko=0 lampu=6 jalan=true
+OSM -2,6 104.9 FPS gambar=0
+CAKUPAN -2,7 gedung=0 toko=0 lampu=6 jalan=true
+OSM -2,7 97.3 FPS gambar=0
+CAKUPAN -3,-1 gedung=54 toko=92 lampu=27 jalan=true
+OSM -3,-1 76.9 FPS gambar=0
+CAKUPAN -3,-2 gedung=26 toko=46 lampu=21 jalan=true
+OSM -3,-2 74.9 FPS gambar=0
+CAKUPAN -3,0 gedung=52 toko=95 lampu=17 jalan=true
+OSM -3,0 82.1 FPS gambar=0
+CAKUPAN -3,1 gedung=52 toko=79 lampu=22 jalan=true
+OSM -3,1 71.0 FPS gambar=0
+CAKUPAN -3,2 gedung=19 toko=47 lampu=24 jalan=true
+OSM -3,2 66.2 FPS gambar=0
+CAKUPAN -3,3 gedung=9 toko=21 lampu=35 jalan=true
+OSM -3,3 83.4 FPS gambar=0
+CAKUPAN -3,4 gedung=5 toko=11 lampu=28 jalan=true
+OSM -3,4 91.6 FPS gambar=0
+CAKUPAN -3,5 gedung=14 toko=28 lampu=25 jalan=true
+OSM -3,5 77.0 FPS gambar=0
+CAKUPAN -4,-1 gedung=44 toko=83 lampu=24 jalan=true
+OSM -4,-1 82.7 FPS gambar=0
+CAKUPAN -4,-2 gedung=27 toko=61 lampu=19 jalan=true
+OSM -4,-2 87.0 FPS gambar=0
+CAKUPAN -4,0 gedung=58 toko=103 lampu=12 jalan=true
+OSM -4,0 75.4 FPS gambar=0
+CAKUPAN -4,1 gedung=42 toko=86 lampu=11 jalan=true
+OSM -4,1 81.4 FPS gambar=0
+CAKUPAN -4,2 gedung=41 toko=72 lampu=10 jalan=true
+OSM -4,2 90.5 FPS gambar=0
+CAKUPAN -4,3 gedung=37 toko=78 lampu=16 jalan=true
+OSM -4,3 79.1 FPS gambar=0
+CAKUPAN -4,4 gedung=16 toko=44 lampu=17 jalan=true
+OSM -4,4 82.7 FPS gambar=0
+CAKUPAN -4,5 gedung=11 toko=23 lampu=16 jalan=true
+OSM -4,5 84.4 FPS gambar=0
+CAKUPAN -5,-1 gedung=4 toko=11 lampu=3 jalan=true
+OSM -5,-1 80.8 FPS gambar=0
+CAKUPAN -5,-2 gedung=2 toko=4 lampu=3 jalan=true
+OSM -5,-2 97.8 FPS gambar=0
+CAKUPAN -5,0 gedung=5 toko=14 lampu=4 jalan=true
+OSM -5,0 86.3 FPS gambar=0
+CAKUPAN -5,1 gedung=5 toko=11 lampu=4 jalan=true
+OSM -5,1 94.8 FPS gambar=0
+CAKUPAN -5,2 gedung=3 toko=7 lampu=4 jalan=true
+OSM -5,2 109.3 FPS gambar=0
+CAKUPAN -5,3 gedung=2 toko=5 lampu=17 jalan=true
+OSM -5,3 90.9 FPS gambar=0
+CAKUPAN -5,4 gedung=3 toko=6 lampu=10 jalan=true
+OSM -5,4 100.2 FPS gambar=0
+CAKUPAN -5,5 gedung=1 toko=4 lampu=16 jalan=true
+OSM -5,5 85.7 FPS gambar=0
+CAKUPAN 0,-1 gedung=27 toko=57 lampu=17 jalan=true
+OSM 0,-1 81.9 FPS gambar=0
+CAKUPAN 0,-2 gedung=8 toko=15 lampu=32 jalan=true
+OSM 0,-2 69.0 FPS gambar=0
+CAKUPAN 0,0 gedung=43 toko=74 lampu=17 jalan=true
+OSM 0,0 70.1 FPS gambar=0
+CAKUPAN 0,1 gedung=38 toko=83 lampu=9 jalan=true
+OSM 0,1 70.5 FPS gambar=0
+CAKUPAN 0,2 gedung=23 toko=48 lampu=31 jalan=true
+OSM 0,2 84.6 FPS gambar=0
+CAKUPAN 0,3 gedung=6 toko=21 lampu=30 jalan=true
+OSM 0,3 81.3 FPS gambar=0
+CAKUPAN 0,4 gedung=11 toko=35 lampu=41 jalan=true
+OSM 0,4 79.4 FPS gambar=0
+CAKUPAN 0,5 gedung=41 toko=62 lampu=11 jalan=true
+OSM 0,5 103.7 FPS gambar=0
+CAKUPAN 0,6 gedung=0 toko=0 lampu=3 jalan=true
+OSM 0,6 102.3 FPS gambar=0
+CAKUPAN 1,-1 gedung=22 toko=43 lampu=37 jalan=true
+OSM 1,-1 78.5 FPS gambar=0
+CAKUPAN 1,-2 gedung=5 toko=20 lampu=15 jalan=true
+OSM 1,-2 78.7 FPS gambar=0
+CAKUPAN 1,0 gedung=71 toko=103 lampu=17 jalan=true
+OSM 1,0 78.1 FPS gambar=0
+CAKUPAN 1,1 gedung=35 toko=94 lampu=11 jalan=true
+OSM 1,1 81.0 FPS gambar=0
+CAKUPAN 1,2 gedung=7 toko=27 lampu=36 jalan=true
+OSM 1,2 69.6 FPS gambar=0
+CAKUPAN 1,3 gedung=3 toko=11 lampu=35 jalan=true
+OSM 1,3 80.7 FPS gambar=0
+CAKUPAN 1,4 gedung=5 toko=16 lampu=7 jalan=true
+OSM 1,4 82.0 FPS gambar=0
+CAKUPAN 1,5 gedung=44 toko=86 lampu=16 jalan=true
+OSM 1,5 84.3 FPS gambar=0
+CAKUPAN 1,6 gedung=0 toko=0 lampu=9 jalan=true
+OSM 1,6 100.2 FPS gambar=0
+CAKUPAN 1,7 gedung=0 toko=0 lampu=8 jalan=true
+OSM 1,7 104.1 FPS gambar=0
+CAKUPAN 2,-1 gedung=5 toko=17 lampu=32 jalan=true
+OSM 2,-1 82.5 FPS gambar=0
+CAKUPAN 2,-2 gedung=7 toko=22 lampu=27 jalan=true
+OSM 2,-2 90.2 FPS gambar=0
+CAKUPAN 2,0 gedung=22 toko=50 lampu=29 jalan=true
+OSM 2,0 87.0 FPS gambar=0
+CAKUPAN 2,1 gedung=24 toko=56 lampu=17 jalan=true
+OSM 2,1 70.8 FPS gambar=0
+CAKUPAN 2,2 gedung=7 toko=16 lampu=39 jalan=true
+OSM 2,2 88.0 FPS gambar=0
+CAKUPAN 2,3 gedung=10 toko=23 lampu=41 jalan=true
+OSM 2,3 76.0 FPS gambar=0
+CAKUPAN 2,4 gedung=8 toko=17 lampu=51 jalan=true
+OSM 2,4 85.6 FPS gambar=0
+CAKUPAN 2,5 gedung=19 toko=37 lampu=16 jalan=true
+OSM 2,5 85.3 FPS gambar=0
+CAKUPAN 2,6 gedung=0 toko=0 lampu=11 jalan=true
+OSM 2,6 95.8 FPS gambar=0
+CAKUPAN 2,7 gedung=0 toko=0 lampu=10 jalan=true
+OSM 2,7 105.7 FPS gambar=0
+CAKUPAN 3,0 gedung=0 toko=0 lampu=3 jalan=true
+OSM 3,0 92.1 FPS gambar=0
+CAKUPAN 3,2 gedung=0 toko=0 lampu=2 jalan=true
+OSM 3,2 108.4 FPS gambar=0
+CAKUPAN 3,3 gedung=0 toko=0 lampu=7 jalan=true
+OSM 3,3 87.1 FPS gambar=0
+CAKUPAN 3,4 gedung=0 toko=0 lampu=17 jalan=true
+OSM 3,4 82.6 FPS gambar=0
+CAKUPAN 3,5 gedung=0 toko=0 lampu=7 jalan=true
+OSM 3,5 91.4 FPS gambar=0
+CAKUPAN 3,8 gedung=0 toko=0 lampu=2 jalan=true
+OSM 3,8 103.0 FPS gambar=0
+CAKUPAN 4,4 gedung=0 toko=0 lampu=5 jalan=true
+OSM 4,4 104.1 FPS gambar=0
+CAKUPAN 5,4 gedung=0 toko=0 lampu=22 jalan=true
+OSM 5,4 92.3 FPS gambar=0
+CAKUPAN 6,4 gedung=0 toko=0 lampu=11 jalan=true
+OSM 6,4 96.3 FPS gambar=0
+CAKUPAN 7,4 gedung=0 toko=0 lampu=13 jalan=true
+OSM 7,4 106.2 FPS gambar=0
+CAKUPAN 7,5 gedung=0 toko=0 lampu=5 jalan=true
+OSM 7,5 91.1 FPS gambar=0
+AUDIT viewport=(1920, 1080) titik=87 min FPS=66.2 gagal=0

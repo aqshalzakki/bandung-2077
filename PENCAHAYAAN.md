@@ -1,5 +1,17 @@
 # Pencahayaan Gang Braga
 
+Gang pertama dan semua chunk OSM memakai environment bersama `material/MalamBraga.tres`.
+Preset ini mempertahankan ambient biru 0,13, eksposur 0,94, glow 0,54, SSR 128
+langkah, serta kabut volumetrik dengan densitas 0,009 dan jangkauan 36 m.
+
+`peta/preset_osm.gd` memakai lampu jalan hangat dari palet LampuJalan, neon
+cyan/magenta, dan aspal basah yang sama dengan gang. Target jarak tiang di
+ruas panjang adalah 18 m. Pada simpang dan gang sempit, generator mencari
+tepi yang bebas aspal dan bangunan. Maksimal 5 lampu jalan dan 4 lampu etalase
+aktif di sekitar kamera. Cahaya isi lembut menjaga siluet pengendara
+terbaca di antara tiang. Bohlam, jendela, dan neon jauh memakai emisi.
+Seluruh lampu OSM tanpa bayangan.
+
 Perbaikan 15 Desember 2026: tidak ada lampu baru. Gedung OSM kini memakai
 `material/fasad_osm.gdshader` agar dinding dan jendela terbaca tanpa penerangan
 tambahan. Aspal Braga/simpang memakai `lembut_genangan = 1.0`; gang pertama

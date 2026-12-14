@@ -446,6 +446,14 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
 
 ## Cara menjalankan dan mengecek
 
+- Generator OSM sekarang merakit jalan basah, trotoar, marka, lampu, perabot
+  jalan, dan toko dari data di seluruh 87 chunk. `peta/detail_osm.gd` memakai
+  batch `DetailGang` untuk etalase interior, kanopi, pintu, neon, bangku, pohon,
+  dan kabel. Dunia berbagi `material/MalamBraga.tres`, dengan pool lampu lokal
+  yang diatur `peta/preset_osm.gd`. Jalankan audit tangkapan dan FPS memakai
+  `preview/.uji-malam/audit_osm.gd` di preset Sedang. Hasil ada di
+  `preview/osm-semua/` dan `LAPORAN_MALAM.md`.
+
 - Perbaikan lanjutan 15 Desember 2026 (branch tetap `malam/braga-hidup`, tanpa
   commit/push): fasad OSM memakai `material/fasad_osm.gdshader` dengan jendela
   prosedural tanpa node/lampu tambahan; kontras genangan Braga/simpang

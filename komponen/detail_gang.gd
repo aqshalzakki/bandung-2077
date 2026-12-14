@@ -8,6 +8,7 @@ extends Node3D
 
 const Kit = preload("res://bentuk.gd")
 const BENDA = preload("res://material/benda.gdshader")
+const INTERIOR = preload("res://material/interior.gdshader")
 const POSTER = preload("res://material/poster.gdshader")
 const MOTOR = preload("res://komponen/Motor.tscn")
 const TINTA = "1b1d26"
@@ -19,6 +20,7 @@ const JENIS = {
 	"benda": ["kotak", "kusam", true], "pot": ["pot", "kusam", true], "bola": ["bola", "kusam", true],
 	"dinding": ["kotak", "kusam", false], "tabung": ["tabung", "kusam", false],
 	"led": ["kotak", "nyala", false], "poster": ["kertas", "poster", false],
+	"interior": ["kotak", "interior", false], "daun": ["bola", "kusam", false],
 	"jendela": ["kotak", "redup", false],  # jendela menyala gedung Jalan Braga
 }
 var parts := {}
@@ -239,11 +241,16 @@ func build():
 	paper.shader = POSTER
 	var meshes := {"kotak": BoxMesh.new(), "tabung": can, "pot": pot, "bola": ball, "kertas": QuadMesh.new()}
 	var mats := {"kusam": material(0.0), "nyala": material(4.0), "redup": material(0.9), "poster": paper}
+	if parts.has("interior"):
+		var ruang := ShaderMaterial.new()
+		ruang.shader = INTERIOR
+		ruang.set_shader_parameter("tinggi_ambang", 0.65)
+		mats["interior"] = ruang
 	for kind in parts:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
-		batch.use_custom_data = kind == "poster"
+		batch.use_custom_data = kind in ["poster", "interior"]
 		batch.mesh = meshes[JENIS[kind][0]]
 		batch.instance_count = parts[kind].size()
 		for i in batch.instance_count:

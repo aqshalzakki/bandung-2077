@@ -8,57 +8,12 @@
 [ext_resource type="PackedScene" path="res://peta/ChunkSimpang.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://peta/ChunkJalanBraga.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://peta/ChunkGangKedua.tscn" id="7"]
-[ext_resource type="Shader" path="res://material/langit_malam.gdshader" id="8"]
+[ext_resource type="Environment" path="res://material/MalamBraga.tres" id="8"]
 [ext_resource type="Script" path="res://peta/peta_osm.gd" id="9"]
 [ext_resource type="Script" path="res://komponen/minimap_hud.gd" id="10"]
 
-[sub_resource type="ShaderMaterial" id="Mat_langit"]
-shader = ExtResource("8")
-
-[sub_resource type="Sky" id="Langit_malam"]
-sky_material = SubResource("Mat_langit")
-process_mode = 2
-radiance_size = 1
-
 [sub_resource type="BoxShape3D" id="Pengaman"]
 size = Vector3(60, 1, 70)
-
-[sub_resource type="Environment" id="Environment_malam"]
-resource_name = "Malam Braga"
-background_mode = 2
-sky = SubResource("Langit_malam")
-ambient_light_source = 2
-ambient_light_color = Color(0.63529, 0.72941, 1, 1)
-ambient_light_energy = 0.13
-tonemap_mode = 4
-tonemap_exposure = 0.94
-tonemap_white = 4.0
-glow_enabled = true
-glow_levels/1 = 0.6
-glow_levels/2 = 0.8
-glow_levels/3 = 0.5
-glow_levels/4 = 0.25
-glow_intensity = 0.54
-glow_strength = 0.92
-glow_bloom = 0.06
-glow_blend_mode = 1
-glow_hdr_threshold = 1.05
-adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.08
-ssao_enabled = true
-ssao_radius = 0.65
-ssao_intensity = 1.25
-ssr_enabled = true
-ssr_max_steps = 128
-ssr_depth_tolerance = 0.22
-volumetric_fog_enabled = true
-volumetric_fog_density = 0.009
-volumetric_fog_albedo = Color(0.73725, 0.83137, 1, 1)
-volumetric_fog_ambient_inject = 0.38
-volumetric_fog_length = 36.0
-volumetric_fog_anisotropy = 0.2
-volumetric_fog_sky_affect = 0.22
 
 [node name="GangBraga" type="Node3D"]
 script = ExtResource("1")
@@ -74,7 +29,7 @@ collision_layer = 2
 script = ExtResource("2")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_malam")
+environment = ExtResource("8")
 
 [node name="Lampu" type="Node3D" parent="."]
 

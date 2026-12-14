@@ -1,5 +1,54 @@
 # Jalan Braga 2077
 
+## Generator kota OSM dan preset Malam Braga — 15 Desember 2026
+
+87 chunk menggunakan generator yang sama. Cakupan tercatat 1.298 bangunan,
+2.606 unit toko dan 1.544 tiang. Setiap bangunan punya sekurangnya satu
+etalase di sisi yang dipilih dari panjang fasad dan arah ke jalan. Etalase
+punya interior mapping, pintu, papan nama, kanopi, dan neon. Fasad memakai
+ritme jendela, lis, warna, tinggi, dan parapet yang berbeda. Massa dan jejak
+tetap mengikuti data OSM. 23 chunk berisi jalan tanpa jejak bangunan.
+
+Jalan memakai aspal basah dan marka, dengan trotoar, pohon, bangku, tiang
+dan rentang kabel berdasarkan kondisi ruas. Taman OSM juga ditanami.
+Environment `MalamBraga.tres` memakai setelan gang pertama. Pool lokal
+membatasi lampu yang menerangi sekitar kamera menjadi maksimal 5 lampu
+jalan, 4 lampu etalase dan satu lampu isi lembut. Lampu jauh berupa emisi.
+Kenampakan kota tetap lebih sederhana dari gang pertama karena fasad
+berulang dibangun dari jejak OSM dan satu set modul.
+
+Tangkapan di `preview/osm-semua/` mencakup satu sudut di setiap chunk.
+Semua diperiksa melalui [lembar 1](preview/osm-semua/kontak-1.jpg),
+[lembar 2](preview/osm-semua/kontak-2.jpg), dan
+[lembar 3](preview/osm-semua/kontak-3.jpg). Bandingkan
+[gang pertama](preview/osm-semua/sampel-gang.jpg),
+[ruas OSM sebelum](preview/osm-semua/awal-0_0.jpg),
+[ruas setelah](preview/osm-semua/sampel-0_0.jpg), dan
+[foto motor](preview/osm-semua/motor-0_0.jpg).
+
+| Titik | Sebelum FPS | Sesudah FPS |
+|---|---:|---:|
+| Gang pertama | 67,3 | 60,8 |
+| OSM 0,0 | 113,3 | 72,7 |
+| OSM 1,0 | 139,5 | 80,5 |
+| OSM 0,2 | 140,2 | 89,3 |
+| OSM dengan motor di 0,0 | — | 71,7 |
+
+Godot 4.8 Forward+, preset Sedang, 1920×1080, RTX 3050 Laptop.
+Audit 87 titik mencatat 66,2–116,7 FPS rata-rata setelah pemanasan,
+tanpa kegagalan cakupan. Sampel ulang dua detik mencatat 66,1 FPS
+sebagai hasil terendah di area OSM. Gang pertama menyisakan margin
+0,8 FPS pada sampel ini. Pengukuran memakai kamera tetap setelah
+streaming dan tidak menyatakan batas minimum setiap frame selama berkendara.
+Motor ditempatkan untuk memeriksa keterbacaan visual.
+
+Jalankan `godot --path . --script preview/.uji-malam/audit_osm.gd -- --preset=sedang`
+untuk audit seluruh chunk. Gunakan `--sampel` untuk perbandingan
+kamera tetap dan `--motor` untuk foto motor. Uji headless
+`preview/.uji-malam/uji_pijakan_osm.gd` lolos pada tiga ruas yang memasuki
+petak tanpa lantai chunk. Renderer masih melaporkan cache shader
+`user://` tidak dapat ditulis di sandbox. Hasil gambar dan audit FPS tersimpan.
+
 ## Perbaikan lanjutan — 15 Desember 2026
 
 Permintaan aktif: bidang hitam pada jalan/gedung, footer minimap, dan lampu

@@ -156,6 +156,14 @@ Jalankan ulang: `blender -b --factory-startup --python assets/characters/bangun_
 
 ## Aset prosedural tambahan (NPC, kendaraan, shader, dan SFX)
 
+Generator OSM memakai `DetailGang.tscn` untuk batch fasad, kanopi, tiang,
+bangku, pohon, dan kabel. Etalase memakai lagi `material/interior.gdshader`,
+dengan jenis isi dan warna dari seed bangunan. Aspal dan beton memakai
+material proyek yang sama dengan Braga. Parameter `cahaya_dasar` menambah
+emisi lembut hanya pada aspal OSM di antara jangkauan lampu. Papan nama
+memakai nama dari data jika tersedia, atau label toko prosedural. Semua
+geometri, warna, dan prop tambahan dibuat di proyek.
+
 Perbaikan visual 15 Desember 2026: `material/fasad_osm.gdshader` adalah shader
 asli proyek untuk dinding OSM dengan jendela acak hangat/dingin, kaca gelap,
 dan emisi rendah pada dinding. Tetap satu mesh/material per chunk, tanpa

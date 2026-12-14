@@ -9,6 +9,7 @@ uniform float riak : hint_range(0.0, 0.05) = 0.005;
 uniform bool hujan_aktif = true;
 instance uniform float pengali_riak_lokal : hint_range(0.0, 2.0) = 1.0;
 instance uniform float lembut_genangan : hint_range(0.0, 1.0) = 0.0;
+instance uniform float cahaya_dasar = 0.0;
 varying vec2 street;
 
 float hash2(vec2 p){
@@ -45,6 +46,7 @@ void fragment(){
 	float water = smoothstep(-edge,edge,genangan-basin);
 	vec3 stone = texture(warna,uv).rgb;
 	ALBEDO = mix(stone*0.56,stone*mix(0.09,0.24,lembut_genangan),water);
+	EMISSION = stone * cahaya_dasar;
 	ROUGHNESS = mix(0.24+0.40*texture(kasar,uv).r,max(kekasaran_air,0.09*lembut_genangan),water);
 	SPECULAR = mix(0.52,0.92,water);
 	CLEARCOAT = mix(0.18,0.92,water);
