@@ -1,5 +1,63 @@
 # Jalan Braga 2077
 
+## P0–P4 — 15 Desember 2026
+
+Titik aman `6533c97` pada branch `malam/braga-hidup`. Rincian tiap tugas
+dan perintah uji ada di [PROGRESS.md](PROGRESS.md) dan [AGENTS.md](AGENTS.md).
+Tangkapan P0–P4 dibuat di Godot 4.8 Forward+, 1920×1080, preset Sedang,
+RTX 3050 Laptop 4 GB. Foto pengguna dipakai sebagai rujukan bentuk, warna
+dan penataan. Aset dalam game tetap berasal dari proyek dan sumber yang
+dicatat di [MATERIAL.md](MATERIAL.md).
+
+| Prioritas | Hasil dan bukti | FPS rata-rata |
+|---|---|---:|
+| P0 | Environment Malam Braga bersama, warna kuning hangat dan neon lokal dari etalase jatuh ke trotoar. Aspal basah dan fog memakai pengaturan gang. [Gang pertama](preview/malam-p0/chunk-gang.jpg), [blok OSM](preview/malam-p0/chunk-0_0.jpg), [motor](preview/malam-p0/motor-0_0.jpg). | 63,5 / 75,7 / 73,6 |
+| P1 | Blok contoh dikembangkan menjadi enam profil fasad pada 1.298 tapak dari 87 chunk. Ada 2.335 muka toko atau pintu servis. Nama usaha fiktif, sudut membulat, parapet, genteng, kaca patri, interior dan siluet barista/pengunjung pada Kopi Sela. [Tampak jalan](preview/malam-p1/chunk-0_0.jpg), [tampak atap](preview/malam-p1/atap-0_0.jpg). | 78,9 / 99,4 |
+| P2 | Taman Braga dan Alun-alun memakai modul plaza dengan paving, kerb hitam putih, lampu, jam, bangku, sepeda, motor parkir, pedagang, pejalan dan obrolan. Huruf BRAGA dari geometri prosedural. [Braga](preview/malam-p2/chunk-0_2.jpg), [Alun-alun](preview/malam-p2/chunk--2_4.jpg). | 98,0 / 107,1 |
+| P3 | Minimap memakai ruas, taman dan penanda dari data chunk, mode setempat atau kota, dan kredit ODbL yang dapat dibuka di panel. [Peta kota](preview/malam-p3/chunk--2_4.jpg), [ruas timur](preview/malam-p3/chunk-7_4.jpg). | 103,6 / 126,1 |
+| P4a | Gas bertahap, kecepatan mundur dibatasi, kamera memberi waktu melihat sekitar, dan E meminta rem sebelum turun di lokasi berpijakan. [Motor bergerak](preview/malam-p4a/MotorBraga.jpg), [mobil bergerak](preview/malam-p4a/MobilBraga.jpg). | 85,2 / 86,5 |
+| P4b | Kendaraan game utama memakai tingkat penyok, lampu/kaca rusak, dan asap. Pot/peti plaza, bangku Braga dan lampu lama memakai serpihan pool. F6 mematikan partikel dan genangan darah. [Kerusakan plaza](preview/malam-p4b/plaza-destruksi.jpg). | 89,1 |
+
+Cakupan `uji_fasad_osm.gd` merakit semua chunk. Uji koridor menggunakan ray
+pusat pada jalur sekitar 275 m ke Braga, 468 m di sambungan Asia Afrika, dan
+894 m ke Alun-alun, tanpa celah atau hambatan pada garis uji. Jalur Alun-alun
+memutar untuk menghindari tapak yang bertabrakan dengan pintasan sumber.
+15 chunk masih aktif saat uji berakhir. Uji berkendara menggerakkan kendaraan
+asli di ruas OSM dan memeriksa kamera, kontak roda, rem dan turun.
+
+Uji gameplay membuktikan tiga tingkat kerusakan pada mobil/motor, pot/peti
+pecah, serpihan kembali ke pool sesudah 10 detik, dan efek darah hilang saat
+dinonaktifkan dengan audio benturan tetap dipicu. Uji ini tidak menulis atau
+membaca ulang preferensi pengguna, sehingga persistensi F6 lintas peluncuran
+belum diverifikasi. Preferensi normal disimpan ke `user://preferensi.cfg`.
+
+Audit akhir menghasilkan 87 tangkapan. [Lembar 1](preview/malam-final/kontak-1.jpg),
+[lembar 2](preview/malam-final/kontak-2.jpg), dan
+[lembar 3](preview/malam-final/kontak-3.jpg) mencatat kondisi sebelum koreksi
+performa. Uji fasad mendeteksi nol pasang profil kembar pada tapak bertetangga
+dalam jarak 0,85 m. Sebanyak 86 dari 87 titik mencatat 62,1–119,8 FPS.
+Satu perpindahan kamera mendadak di (0,1) mencatat 15,7 FPS dan naik ke
+74,5 FPS saat diulang. Pengukuran gang pada putaran ulang mencatat 58,0 FPS.
+
+Koreksi akhir membatasi SSR pada preset Sedang ke 80 langkah dan mengantre
+chunk tujuan saat kendaraan mendekati batas. Pada uji ulang, gang 62,4 FPS,
+(0,1) 81,1 FPS, dan (1,2) 74,5 FPS. Motor melintasi z 120 pada 80,9 FPS,
+p95 13,55 ms dan maksimum 38,38 ms. Sebelum koreksi motornya 65,3 FPS
+dengan satu frame 402,42 ms. Mobil melintasi batas pada 80,3 FPS, p95
+13,15 ms dan maksimum 13,57 ms. Hasil mentah tersimpan di
+[audit 87 chunk](preview/malam-final/audit.log), [uji ulang](preview/malam-performa/uji.log),
+dan [log kendaraan lintas chunk](preview/malam-performa/lintas.log).
+
+Sisa kerja: 23 chunk sumber berisi jalan tanpa bangunan. Trotoar toko OSM
+memakai interior mapping dan generator berulang, dengan tingkat detail
+lebih ringan dari toko buatan tangan di gang. Pejalan plaza dan kendaraan
+parkir tersedia dekat plaza, sedangkan lalu lintas otonom tetap beroperasi
+di koridor Braga lama. Koridor diuji dari pusat ruas, sehingga semua sisi
+jalan, trotoar, cabang, dan potensi tembus geometri belum diperiksa satu per
+satu. Pengukuran FPS adalah rata-rata untuk sampel terukur. Sandbox masih
+melaporkan gagal menulis cache shader atau log `user://`. Beberapa uji
+headless melaporkan resource tersisa saat proses ditutup.
+
 ## Generator kota OSM dan preset Malam Braga — 15 Desember 2026
 
 87 chunk menggunakan generator yang sama. Cakupan tercatat 1.298 bangunan,

@@ -3,6 +3,10 @@
 Panduan untuk siapa pun (manusia atau AI) yang melanjutkan project ini.
 Baca seluruh file ini sebelum mengubah apa pun.
 
+Status aktif 15 Desember 2026 dan langkah lanjutan ada di `PROGRESS.md`.
+`LAPORAN_MALAM.md` menyimpan hasil P0–P4, jalur foto, angka uji, dan batas
+verifikasi. Bagian audit 14 Desember di bawah adalah catatan historis.
+
 ## Ringkasan
 
 Game 3D cyberpunk berlatar Bandung tahun 2077. Saat ini berisi satu gang di
@@ -470,7 +474,14 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
 - Pada salinan baru tanpa `.godot/`, impor dulu:
   `godot --headless --path "<folder>" --import`.
 - Kontrol Keyboard/Mouse: WASD jalan, Shift lari, Spasi lompat, mouse kamera, E naik/turun kendaraan (W/S gas-rem, A/D setir, Spasi rem tangan), R ulang posisi, F11/Alt+Enter layar penuh (default otomatis fullscreen), Esc lepas kursor, H hujan, F3 ganti preset grafis.
-- Kontrol Gamepad (deteksi otomatis): LS jalan/setir, RB/L3/RT lari, A lompat/rem tangan, RS kamera, X naik/turun kendaraan, RT/LT gas-rem kendaraan, Select ulang posisi, D-Pad↑ hujan, D-Pad↓ preset grafis.
+- Kontrol Gamepad (deteksi otomatis): LS jalan/setir, RB/L3/RT lari, A lompat/rem tangan, RS kamera, Y/△ naik/turun kendaraan, RT/LT gas-rem kendaraan, Select ulang posisi, D-Pad↑ hujan, D-Pad↓ preset grafis.
+- M menggilir minimap setempat, peta kota, dan tersembunyi. Kredit/keterangan
+  lisensi OSM ada di dalam panel. F6 mengganti efek darah dan menyimpan pilihan
+  dalam `user://preferensi.cfg`. Saat berkendara, E meminta kendaraan mengerem
+  dahulu sebelum memilih tempat turun yang mempunyai lantai dan ruang cukup.
+- Uji malam terbaru di `preview/.uji-malam/`: cakupan fasad `uji_fasad_osm.gd`,
+  koridor `uji_koridor_osm.gd`, pengendaraan `uji_kendarai_osm.gd`, kerusakan
+  dan pengaturan `uji_gameplay_osm.gd`, serta render `audit_osm.gd`.
 - Pembaruan paket menyeluruh (gang + Braga): NPC organik low-poly Blender 5.3 (`assets/characters/npc_warga.glb`) untuk 10 warga Braga + 7 warga Gang Pertama (pedagang batagor, pelanggan, warga mengobrol, pejalan berpayung); audio hujan, langkah kaki, masak batagor (`masak_batagor.ogg`), obrolan, dan hujan visual aktif menyeluruh; denah landmark Braga asli (*Sumber Hidangan 1929*, *Gedung Gas Negara 1930*, *Braga Permai 1918*, *Toko De Zon 1925*, *Bioskop Majestic 1925*, *Bank DENIS/BJB 1936*, *Kimia Farma Braga 1920*, *Jl. Asia-Afrika • Gedung Merdeka 2077*); serta kendaraan `VehicleBody3D` yang dapat dikendarai (`komponen/KendaraanKendarai.tscn`: `MobilBraga` & `MotorBraga`). Screenshot: `preview/braga-gang-lengkap.png`.
 - Cek tiap tahap: tidak ada error/warning baru di Output, FPS ≥ 60 di
   preset Sedang, screenshot disimpan di `preview/`.

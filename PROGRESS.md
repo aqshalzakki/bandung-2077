@@ -15,7 +15,7 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - [x] P3. Selesaikan cakupan Braga, Asia Afrika dan Alun-alun dari OSM, streaming, minimap, dan kredit.
 - [x] P4a. Uji dan rapikan pengendaraan mobil dan motor.
 - [x] P4b. Periksa objek hancur, tingkat kerusakan kendaraan, dan pengaturan efek darah.
-- [ ] Tulis LAPORAN_MALAM.md dan tautkan tangkapan tiap prioritas.
+- [x] Tulis LAPORAN_MALAM.md dan tautkan tangkapan tiap prioritas.
 
 ## P0 selesai
 
@@ -99,7 +99,7 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - Berikutnya audit akhir 87 chunk dan laporan malam.
 
 
-## Audit akhir sedang dikerjakan
+## Audit akhir selesai
 
 - Ulangi render kamera tetap pada 87 chunk setelah P4, kemudian cek foto dan
   tulis LAPORAN_MALAM.md. Bandingkan dengan hasil sebelum perubahan.
@@ -117,4 +117,10 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
   menjadwalkan chunk tujuan lebih awal untuk kendaraan dekat batas.
 - Berikutnya ukur lagi gang dan lintas chunk sebelum menyelesaikan laporan.
 - Uji sesudah koreksi: gang 62,4 FPS, (0,1) 81,1 dan (1,2) 74,5. Lintas z 120: motor 80,9 FPS, p95 13,55 ms, maksimum 38,38 ms, mobil 80,3 FPS, p95 13,15 ms, maksimum 13,57 ms. Frame lambat sesekali masih mungkin.
+
+## Handoff akhir
+
+- P0–P4 dan koreksi performa sudah disimpan sebagai commit lokal. Lanjutkan dari commit terakhir di branch malam/braga-hidup.
+- 87 foto dan tiga lembar kontak ada di preview/malam-final. Uji fasad terakhir 1.298 tapak, 2.335 muka, 0 tetangga kembar. Performa dan bukti fase akhir ada di LAPORAN_MALAM.md.
+- Sisa: verifikasi preferensi F6 lintas peluncuran, penelusuran setiap cabang/trotoar, dan pengurangan frame lambat di lebih banyak batas streaming. Jalan pintas Alun-alun beririsan dengan tapak sumber, rute uji mengitarinya.
 
