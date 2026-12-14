@@ -348,6 +348,13 @@ func _on_body_entered(body: Node) -> void:
 	if laju_tabrak > 1.25:
 		picu_tabrakan(laju_tabrak)
 
+func terima_hentakan_ringan(kuat: float) -> void:
+	var k := clampf(kuat, 0.1, 1.0)
+	getar_kamera = maxf(getar_kamera, k * 0.075)
+	var joy_id: int = int(kurir.get("joy_id")) if kurir != null else -1
+	if joy_id >= 0:
+		Input.start_joy_vibration(joy_id, k * 0.22, k * 0.35, 0.10)
+
 func picu_tabrakan(laju_bentur: float) -> void:
 	jeda_tabrak = 0.26
 	var kuat := clampf((laju_bentur - 1.1) / 7.5, 0.14, 1.0)
@@ -410,7 +417,7 @@ func _physics_process(dt: float) -> void:
 
 	# Mode parkir
 	engine_force = 0.0
-	brake = 18.0
+	brake = 4.5
 	steering = move_toward(steering, 0.0, dt * 3.0)
 	cipratan.emitting = false
 	if audio_mesin.playing:
@@ -635,8 +642,8 @@ func proses_mengemudi(dt: float) -> void:
 
 	var laju_maju := linear_velocity.dot(global_transform.basis.z)
 	var laju := linear_velocity.length()
-	var batas_laju := 12.5 if jenis == 0 else 11.2
-	var daya := 1580.0 if jenis == 0 else 600.0
+	var batas_laju := 14.5 if jenis == 0 else 13.0
+	var daya := 1850.0 if jenis == 0 else 720.0
 
 	if rem_tangan:
 		engine_force = 0.0

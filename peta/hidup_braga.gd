@@ -11,6 +11,7 @@ const MODEL_NPC := preload("res://assets/characters/npc_warga.glb")
 const SHADER_FASAD := preload("res://material/fasad_jauh.gdshader")
 const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 const FONT_POSTER := preload("res://assets/fonts/Oswald-Bold.ttf")
+const EFEK_GORE := preload("res://komponen/efek_gore.gd")
 
 const CELETUKAN := [
 	[Vector3(1.15, 2.05, 8.85), "Batagor panas, Neng!"],
@@ -28,6 +29,9 @@ var drone_jauh: MultiMesh
 var beacon_proyek: Array[MeshInstance3D] = []
 var beacon_menara: Array[MeshInstance3D] = []
 var label_celetuk: Array[Dictionary] = []
+var mm_duduk_badan: MultiMesh
+var mm_duduk_kepala: MultiMesh
+var status_duduk: Array[Dictionary] = []
 
 func _ready() -> void:
 	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
@@ -104,6 +108,8 @@ func bangun_kafe_dan_lukisan() -> void:
 	mm_k.instance_count = titik_kafe.size()
 	var warna_duduk := ["9a4e5c", "3e7084", "b88244"]
 	var kulit_duduk := ["d6a98b", "b6866a", "e0b89c"]
+	mm_duduk_badan = mm_b
+	mm_duduk_kepala = mm_k
 	for i in titik_kafe.size():
 		var p: Vector3 = titik_kafe[i] + Vector3(0, -0.34, 0.44)
 		var tf := Transform3D(Basis(Vector3.UP, PI), p)
@@ -111,6 +117,20 @@ func bangun_kafe_dan_lukisan() -> void:
 		mm_k.set_instance_transform(i, tf)
 		mm_b.set_instance_color(i, Color(warna_duduk[i]))
 		mm_k.set_instance_color(i, Color(kulit_duduk[i]))
+		status_duduk.append({
+			"asal_tf": tf,
+			"asal_pos": Vector3(titik_kafe[i].x, 0.08, p.z),
+			"tertabrak": false,
+			"parah": false,
+			"bangkit": 0.0,
+			"durasi_jatuh": 2.4,
+			"pos": Vector3.ZERO,
+			"vel": Vector3.ZERO,
+			"rot": Vector3.ZERO,
+			"vrot": Vector3.ZERO,
+			"waktu": 0.0,
+			"darah_jatuh": false,
+		})
 	for pair in [["DudukBadan", mm_b], ["DudukKepala", mm_k]]:
 		var mi := MultiMeshInstance3D.new()
 		mi.name = pair[0]
@@ -295,6 +315,7 @@ func _process(dt: float) -> void:
 		drone_jauh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, 0.0 if arah > 0 else PI), Vector3(x, y, z)))
 
 	# Celetukan melayang saat kamera/pemain mendekat (< 4.6 m)
+	proses_npc_duduk(dt)
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -310,3 +331,109 @@ func _process(dt: float) -> void:
 			lbl.modulate.a = a
 			lbl.outline_modulate.a = a * 0.85
 			lbl.position.y = (c["pos"] as Vector3).y + sin(jam * 2.4) * 0.03
+
+func proses_npc_duduk(dt: float) -> void:
+	if mm_duduk_badan == null or mm_duduk_kepala == null:
+		return
+	var daftar_kendarai := get_tree().get_nodes_in_group("kendaraan_kendarai")
+	for i in status_duduk.size():
+		var st := status_duduk[i]
+		if not bool(st["tertabrak"]):
+			var asal_pos: Vector3 = st["asal_pos"]
+			for veh in daftar_kendarai:
+				if not is_instance_valid(veh) or not (veh is RigidBody3D):
+					continue
+				var v_veh: Vector3 = veh.linear_velocity
+				var laju := v_veh.length()
+				if laju <= 1.35:
+					continue
+				var loc: Vector3 = veh.global_transform.affine_inverse() * asal_pos
+				var jenis_v := int(veh.get("jenis"))
+				var hx := 1.05 if jenis_v == 0 else 0.58
+				var hz := 1.88 if jenis_v == 0 else 1.12
+				if absf(loc.x) < hx and absf(loc.z) < hz and absf(loc.y) < 1.7:
+					var berdarah := laju > 5.5
+					var parah := laju > 9.5
+					st["tertabrak"] = true
+					st["parah"] = parah
+					st["bangkit"] = 0.0
+					st["durasi_jatuh"] = 10.5 if parah else (3.8 if berdarah else 2.4)
+					st["waktu"] = 0.0
+					st["darah_jatuh"] = false
+					st["pos"] = asal_pos + Vector3(0.0, 0.72, 0.0)
+					if not berdarah:
+						st["vel"] = v_veh * 0.82 + Vector3.UP * 1.1
+						st["vrot"] = Vector3(randf_range(2.5, 4.5), randf_range(-2.5, 2.5), randf_range(-3.0, 3.0))
+					else:
+						st["vel"] = v_veh * 1.08 + Vector3.UP * clampf(1.8 + laju * 0.22, 2.2, 4.4)
+						st["vrot"] = Vector3(randf_range(5.0, 8.5), randf_range(-4.5, 4.5), randf_range(-5.5, 5.5))
+					st["rot"] = Vector3(0.0, PI, 0.0)
+					var gore := EFEK_GORE.dapatkan(self)
+					if gore != null:
+						var intens := 0.28 if not berdarah else clampf((laju - 5.0) / 7.5, 0.30, 1.0)
+						gore.picu_tabrak_npc(st["pos"], v_veh, intens, berdarah)
+					if veh.has_method("terima_hentakan_ringan"):
+						veh.terima_hentakan_ringan(clampf(laju / 8.5, 0.25, 0.95))
+					break
+		else:
+			var waktu := float(st["waktu"]) + dt
+			st["waktu"] = waktu
+			var pos: Vector3 = st["pos"]
+			var vel: Vector3 = st["vel"]
+			var rot: Vector3 = st["rot"]
+			var vrot: Vector3 = st["vrot"]
+			var y_dasar := 0.08 if (pos.x <= 14.0 or pos.x >= 22.0) else 0.0
+			var y_lantai := y_dasar + 0.16
+			var parah := bool(st["parah"])
+			var durasi_jatuh := float(st["durasi_jatuh"])
+			if not parah and waktu >= durasi_jatuh:
+				var bangkit := minf(1.0, float(st["bangkit"]) + dt / 0.85)
+				st["bangkit"] = bangkit
+				pos.y = lerpf(y_lantai, y_dasar + 0.90, smoothstep(0.0, 1.0, bangkit))
+				rot.x = lerpf(rot.x, 0.0, minf(dt * 8.0, 1.0))
+				rot.z = lerpf(rot.z, 0.0, minf(dt * 8.0, 1.0))
+				st["pos"] = pos
+				st["rot"] = rot
+				var tf_b := Transform3D(Basis.from_euler(rot), pos) * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.90, 0.0))
+				mm_duduk_badan.set_instance_transform(i, tf_b)
+				mm_duduk_kepala.set_instance_transform(i, tf_b)
+				if bangkit >= 1.0:
+					st["tertabrak"] = false
+					st["bangkit"] = 0.0
+					var asal_tf: Transform3D = st["asal_tf"]
+					mm_duduk_badan.set_instance_transform(i, asal_tf)
+					mm_duduk_kepala.set_instance_transform(i, asal_tf)
+				continue
+			vel.y -= 15.5 * dt
+			pos += vel * dt
+			pos.x = clampf(pos.x, 12.35, 23.65)
+			pos.z = clampf(pos.z, -14.5, 29.4)
+			y_dasar = 0.08 if (pos.x <= 14.0 or pos.x >= 22.0) else 0.0
+			y_lantai = y_dasar + 0.16
+			if pos.y <= y_lantai:
+				pos.y = y_lantai
+				if parah and not bool(st["darah_jatuh"]):
+					st["darah_jatuh"] = true
+					var gore := EFEK_GORE.dapatkan(self)
+					if gore != null:
+						gore.tambah_genangan(pos, 0.65)
+				vel.y = -vel.y * 0.22 if vel.y < -2.2 else 0.0
+				vel.x = move_toward(vel.x, 0.0, 7.5 * dt)
+				vel.z = move_toward(vel.z, 0.0, 7.5 * dt)
+				rot.x = lerpf(rot.x, PI * 0.5, minf(dt * 10.0, 1.0))
+				rot.z = lerpf(rot.z, 0.0, minf(dt * 10.0, 1.0))
+				vrot *= maxf(0.0, 1.0 - 8.5 * dt)
+			else:
+				rot += vrot * dt
+			st["pos"] = pos
+			st["vel"] = vel
+			st["rot"] = rot
+			st["vrot"] = vrot
+			var tf := Transform3D(Basis.from_euler(rot), pos) * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.90, 0.0))
+			mm_duduk_badan.set_instance_transform(i, tf)
+			mm_duduk_kepala.set_instance_transform(i, tf)
+			if parah and waktu > durasi_jatuh:
+				st["tertabrak"] = false
+				var asal_tf: Transform3D = st["asal_tf"]
+				mm_duduk_badan.set_instance_transform(i, asal_tf)
+				mm_duduk_kepala.set_instance_transform(i, asal_tf)
