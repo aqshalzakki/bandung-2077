@@ -21,6 +21,9 @@ enum Transisi { DIAM, NAIK, TURUN }
 var visual := Node3D.new()
 var kursi := Node3D.new()
 var pintu_kiri: Node3D
+var stang_motor: Node3D
+var sudut_stang := 0.0
+var belok_uji := 0.0
 var rig_cam := Node3D.new()
 var arm_cam := SpringArm3D.new()
 var cam := Camera3D.new()
@@ -127,7 +130,7 @@ func _ready() -> void:
 func ekstrak_mesh() -> Dictionary:
 	var src := MODEL_KENDARAAN.instantiate()
 	var hasil := {}
-	for nama in ["MobilBodi", "MobilPintuKiri", "MotorBodi", "RodaMobil", "RodaMotor"]:
+	for nama in ["MobilBodi", "MobilPintuKiri", "MotorBodi", "MotorStang", "RodaMobil", "RodaMotor"]:
 		var node := src.find_child(nama, true, false) as MeshInstance3D
 		if node != null and node.mesh != null:
 			hasil[nama] = node.mesh
@@ -187,10 +190,10 @@ func tambah_roda(nama: String, pos: Vector3, radius: float, setir: bool, traksi:
 	if mesh_roda != null:
 		pasang_mesh(w, mesh_roda)
 
-func buat_lampu_sorot(pos: Vector3, jangkauan: float, energi: float) -> void:
+func buat_lampu_sorot(pos: Vector3, jangkauan: float, energi: float, induk: Node3D = null, rot := Vector3(-0.14, PI, 0)) -> void:
 	lampu_sorot = SpotLight3D.new()
 	lampu_sorot.position = pos
-	lampu_sorot.rotation = Vector3(-0.14, PI, 0) # mengarah ke +Z kendaraan
+	lampu_sorot.rotation = rot
 	lampu_sorot.light_color = Color("fff0d4")
 	lampu_sorot.light_energy = energi
 	lampu_sorot.spot_range = jangkauan
@@ -199,7 +202,10 @@ func buat_lampu_sorot(pos: Vector3, jangkauan: float, energi: float) -> void:
 	lampu_sorot.shadow_enabled = false
 	lampu_sorot.light_volumetric_fog_energy = 0.0
 	lampu_sorot.visible = false
-	add_child(lampu_sorot)
+	if induk != null:
+		induk.add_child(lampu_sorot)
+	else:
+		add_child(lampu_sorot)
 
 func buat_cipratan_ban() -> void:
 	cipratan = GPUParticles3D.new()
@@ -305,9 +311,18 @@ func bangun_motor(bagian: Dictionary) -> void:
 	add_child(col)
 
 	pasang_mesh(visual, bagian.get("MotorBodi"))
+	var stang_poros := Node3D.new()
+	stang_poros.name = "PorosStang"
+	stang_poros.position = Vector3(0.0, 0.94, 0.46)
+	stang_poros.rotation.x = -0.18
+	visual.add_child(stang_poros)
+	stang_motor = Node3D.new()
+	stang_motor.name = "StangMotor"
+	stang_poros.add_child(stang_motor)
+	pasang_mesh(stang_motor, bagian.get("MotorStang"))
 	kursi.position = Vector3(0, 0.05, -0.12)
 	kursi.rotation = Vector3(0, PI, 0)
-	buat_lampu_sorot(Vector3(0, 0.88, 0.68), 14.0, 2.5)
+	buat_lampu_sorot(Vector3(0, -0.04, 0.22), 14.0, 2.5, stang_motor, Vector3(0.04, PI, 0))
 
 	var rm: Mesh = bagian.get("RodaMotor")
 	tambah_roda("RodaDepan", Vector3(0, 0.36, 0.62), 0.27, true, true, 75.0, rm)
@@ -419,6 +434,12 @@ func _physics_process(dt: float) -> void:
 	engine_force = 0.0
 	brake = 4.5
 	steering = move_toward(steering, 0.0, dt * 3.0)
+	sudut_stang = move_toward(sudut_stang, 0.0, dt * 5.0)
+	if stang_motor != null:
+		stang_motor.rotation.y = sudut_stang
+	visual.rotation.z = lerpf(visual.rotation.z, 0.0, minf(dt * 6.0, 1.0))
+	visual.rotation.x = lerpf(visual.rotation.x, 0.0, minf(dt * 6.0, 1.0))
+	cam.rotation.z = lerpf(cam.rotation.z, 0.0, minf(dt * 6.0, 1.0))
 	cipratan.emitting = false
 	if audio_mesin.playing:
 		audio_mesin.volume_db = move_toward(audio_mesin.volume_db, -60.0, dt * 60.0)
@@ -480,6 +501,11 @@ func turun() -> void:
 	engine_force = 0.0
 	brake = 24.0
 	visual.rotation.z = 0.0
+	visual.rotation.x = 0.0
+	sudut_stang = 0.0
+	if stang_motor != null:
+		stang_motor.rotation.y = 0.0
+	cam.rotation.z = 0.0
 	cipratan.emitting = false
 	if lampu_sorot != null:
 		lampu_sorot.visible = false
@@ -579,27 +605,28 @@ func putar_tulang(nama: String, euler: Vector3) -> void:
 	var rest_q := kurir_skel.get_bone_rest(idx).basis.get_rotation_quaternion()
 	kurir_skel.set_bone_pose_rotation(idx, rest_q * Quaternion.from_euler(euler))
 
-func terapkan_pose_duduk(bobot := 1.0) -> void:
+func terapkan_pose_duduk(bobot := 1.0, belok := 0.0, miring := 0.0) -> void:
 	if kurir_skel == null:
 		return
 	kurir_skel.reset_bone_poses()
 	var w := clampf(bobot, 0.0, 1.0)
 	if w <= 0.001:
 		return
-	putar_tulang("mixamorig_Spine", Vector3(0.16, 0.0, 0.0) * w)
-	putar_tulang("mixamorig_Spine1", Vector3(0.14, 0.0, 0.0) * w)
+	putar_tulang("mixamorig_Spine", Vector3(0.16, belok * 0.16, -miring * 0.14) * w)
+	putar_tulang("mixamorig_Spine1", Vector3(0.14, belok * 0.18, -miring * 0.12) * w)
+	putar_tulang("mixamorig_Head", Vector3(-0.08, belok * 0.34, -miring * 0.10) * w)
 	putar_tulang("mixamorig_LeftUpLeg", Vector3(1.18, 0.0, -0.40) * w)
 	putar_tulang("mixamorig_RightUpLeg", Vector3(1.18, 0.0, 0.40) * w)
 	putar_tulang("mixamorig_LeftLeg", Vector3(-1.26, 0.0, 0.0) * w)
 	putar_tulang("mixamorig_RightLeg", Vector3(-1.26, 0.0, 0.0) * w)
-	putar_tulang("mixamorig_LeftArm", Vector3(-0.14, 0.0, 1.18) * w)
-	putar_tulang("mixamorig_RightArm", Vector3(-0.14, 0.0, -1.18) * w)
-	putar_tulang("mixamorig_LeftForeArm", Vector3(0.0, 0.0, 0.16) * w)
-	putar_tulang("mixamorig_RightForeArm", Vector3(0.0, 0.0, -0.16) * w)
+	putar_tulang("mixamorig_LeftArm", Vector3(-0.14 + belok * 0.26, belok * 0.18, 1.18 - belok * 0.10) * w)
+	putar_tulang("mixamorig_RightArm", Vector3(-0.14 - belok * 0.26, belok * 0.18, -1.18 - belok * 0.10) * w)
+	putar_tulang("mixamorig_LeftForeArm", Vector3(0.0, -belok * 0.25, 0.16 + maxf(belok, 0.0) * 0.28) * w)
+	putar_tulang("mixamorig_RightForeArm", Vector3(0.0, -belok * 0.25, -0.16 - maxf(-belok, 0.0) * 0.28) * w)
 
 func proses_mengemudi(dt: float) -> void:
 	var gas := gas_uji
-	var belok := 0.0
+	var belok := belok_uji
 	var rem_tangan := false
 	var tekan_klakson := false
 	var joy_id: int = int(kurir.get("joy_id"))
@@ -662,13 +689,22 @@ func proses_mengemudi(dt: float) -> void:
 	var sudut_maks := (0.48 if jenis == 0 else 0.54) / (1.0 + laju * 0.065)
 	steering = move_toward(steering, belok * sudut_maks, dt * 4.2)
 	if jenis == 1:
-		visual.rotation.z = lerpf(visual.rotation.z, -steering * clampf(laju / 6.2, 0.0, 1.0) * 0.36, minf(dt * 8.5, 1.0))
+		sudut_stang = lerpf(sudut_stang, steering * 1.25, minf(dt * 12.0, 1.0))
+		if stang_motor != null:
+			stang_motor.rotation.y = sudut_stang
+		var faktor_laju := clampf(laju / 5.2, 0.0, 1.0)
+		var target_roll := -steering * faktor_laju * 0.44
+		var target_pitch := 0.045 if (rem_tangan or brake > 10.0) and laju > 2.0 else (-0.032 * gas if laju < 8.5 else 0.0)
+		visual.rotation.z = lerpf(visual.rotation.z, target_roll, minf(dt * 8.5, 1.0))
+		visual.rotation.x = lerpf(visual.rotation.x, target_pitch, minf(dt * 7.0, 1.0))
+		cam.rotation.z = lerpf(cam.rotation.z, -visual.rotation.z * 0.16, minf(dt * 6.0, 1.0))
 	else:
 		# Body-roll & pitch halus pada mobil saat belok, akselerasi, dan pengereman
 		var target_roll := steering * clampf(laju / 9.0, 0.0, 1.0) * 0.065
 		var target_pitch := 0.028 if (rem_tangan or brake > 10.0) and laju > 2.0 else (-0.018 * gas if laju < 8.0 else 0.0)
 		visual.rotation.z = lerpf(visual.rotation.z, target_roll, minf(dt * 6.0, 1.0))
 		visual.rotation.x = lerpf(visual.rotation.x, target_pitch, minf(dt * 6.0, 1.0))
+		cam.rotation.z = lerpf(cam.rotation.z, 0.0, minf(dt * 6.0, 1.0))
 
 	if (rem_tangan or brake > 16.0) and laju > 3.2 and jeda_rem_sfx <= 0.0:
 		jeda_rem_sfx = 0.55
@@ -698,6 +734,7 @@ func proses_mengemudi(dt: float) -> void:
 	if jenis == 1:
 		kurir.global_transform = kursi.global_transform
 		kurir.velocity = Vector3.ZERO
+		terapkan_pose_duduk(1.0, clampf(sudut_stang / 0.55, -1.0, 1.0), clampf(-visual.rotation.z / 0.40, -1.0, 1.0))
 	else:
 		kurir.global_position = global_position + Vector3.UP * 0.5
 

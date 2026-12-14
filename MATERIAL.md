@@ -161,7 +161,7 @@ Seluruh aset berikut dibuat langsung di dalam proyek (tanpa aset luar berhak cip
 | Resource | Pemakaian | Sumber |
 |---|---|---|
 | `assets/characters/npc_warga.glb` | Model NPC organik (1.784 segitiga) untuk pejalan kaki Braga, Gang Pertama, pengunjung kafe, dan pengendara motor lalu lintas. | Dibuat prosedural oleh `assets/characters/buat_npc.py` (Blender 5.3). |
-| `assets/vehicles/kendaraan_cyber.glb` | 6 mesh kendaraan beveled cyberpunk (`MobilBodi`, `PintuKiri`, `AngkotBodi`, `MotorBodi`, `RodaMobil`, `RodaMotor`, total 4.548 segitiga) untuk kendaraan yang bisa dikendarai maupun 5 kendaraan lalu lintas aktif. | Dibuat prosedural oleh `assets/vehicles/buat_kendaraan.py` (Blender 5.3). |
+| `assets/vehicles/kendaraan_cyber.glb` | 7 mesh kendaraan beveled cyberpunk (`MobilBodi`, `PintuKiri`, `AngkotBodi`, `MotorBodi`, `MotorStang`, `RodaMobil`, `RodaMotor`, total 5.564 segitiga) untuk kendaraan yang bisa dikendarai maupun 5 kendaraan lalu lintas aktif. | Dibuat prosedural oleh `assets/vehicles/buat_kendaraan.py` (Blender 5.3). |
 | `material/langit_malam.gdshader` | Shader langit malam Bandung 2077 dengan awan hujan bergerak & pendar kota (`!AT_CUBEMAP_PASS` agar ringan). | Shader asli proyek. |
 | `material/sorot_kabut.gdshader` | Kerucut cahaya aditif Fresnel untuk lampu jalan dan lampu klasik. | Shader asli proyek. |
 | `material/darah.gdshader` + `komponen/efek_gore.gd` | Shader genangan darah mengilap prosedural dan pengelola pool partikel semburan darah + decal genangan. | Shader dan modul asli proyek. |

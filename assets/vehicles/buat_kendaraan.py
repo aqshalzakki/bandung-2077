@@ -155,6 +155,7 @@ def build_mobil_pintu(mats):
 
 def build_motor(mats):
     # Motor listrik cyberpunk ramping, depan = -Y Blender (+Z Godot)
+    # Bagian depan yang berbelok (stang, spion, windshield, lampu, garpu depan) dipisah ke MotorStang
     pieces = [
         # Dek bawah & baterai
         (box_fn((0.34, 1.16, 0.20), (0.0, 0.04, 0.38), bevel=0.05, segs=2), 1),
@@ -162,24 +163,49 @@ def build_motor(mats):
         (box_fn((0.40, 1.24, 0.28), (0.0, 0.06, 0.54), bevel=0.07, segs=3), 0),
         # Jok empuk bertingkat
         (box_fn((0.32, 0.72, 0.12), (0.0, 0.20, 0.72), bevel=0.045, segs=2), 1),
-        # Tameng depan melengkung aerodinamis
-        (box_fn((0.36, 0.26, 0.50), (0.0, -0.50, 0.76), rot=(0.24, 0, 0), bevel=0.06, segs=3), 0),
-        # Windshield kecil gelap
-        (box_fn((0.28, 0.05, 0.24), (0.0, -0.56, 1.08), rot=(0.35, 0, 0), bevel=0.015), 2),
-        # Setang & grip
-        (cyl_fn(0.022, 0.66, (0.0, -0.44, 1.03), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.005), 1),
-        (cyl_fn(0.030, 0.12, (-0.30, -0.44, 1.03), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.005), 1),
-        (cyl_fn(0.030, 0.12, (0.30, -0.44, 1.03), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.005), 1),
+        # Leher & bodi depan bawah (tetap pada rangka)
+        (box_fn((0.34, 0.26, 0.42), (0.0, -0.48, 0.72), rot=(0.24, 0, 0), bevel=0.06, segs=3), 0),
         # Spakbor belakang
         (box_fn((0.20, 0.32, 0.06), (0.0, 0.64, 0.62), rot=(-0.30, 0, 0), bevel=0.015), 1),
         # Strip neon samping
         (box_fn((0.025, 0.88, 0.038), (-0.21, 0.04, 0.52), bevel=0.006), 3),
         (box_fn((0.025, 0.88, 0.038), (0.21, 0.04, 0.52), bevel=0.006), 3),
-        # Lampu depan LED & belakang
-        (box_fn((0.24, 0.05, 0.09), (0.0, -0.63, 0.86), bevel=0.015), 4),
+        # Lampu belakang LED
         (box_fn((0.22, 0.05, 0.07), (0.0, 0.70, 0.68), bevel=0.012), 5),
     ]
     return make_obj_from_pieces("MotorBodi", pieces, mats)
+
+
+def build_motor_stang(mats):
+    # Poros komstir di Godot (0.0, 0.94, 0.46) -> Blender (0.0, -0.46, 0.94)
+    # Semua bagian berbelok terhadap poros stang lokal (0, 0, 0), depan = -Y Blender (+Z Godot)
+    pieces = [
+        # Clamp komstir tengah
+        (box_fn((0.12, 0.14, 0.16), (0.0, 0.0, 0.0), bevel=0.025, segs=2), 1),
+        # Batang stang & grip kiri/kanan + ujung bar-end neon
+        (cyl_fn(0.022, 0.68, (0.0, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=12, bevel=0.005), 1),
+        (cyl_fn(0.030, 0.13, (-0.31, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=12, bevel=0.005), 1),
+        (cyl_fn(0.030, 0.13, (0.31, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=12, bevel=0.005), 1),
+        (cyl_fn(0.024, 0.025, (-0.385, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.004), 3),
+        (cyl_fn(0.024, 0.025, (0.385, 0.02, 0.09), rot=(0, math.pi * 0.5, 0), segs=10, bevel=0.004), 3),
+        # Spion kiri & kanan
+        (box_fn((0.02, 0.02, 0.15), (-0.24, 0.0, 0.16), rot=(0.0, 0.35, 0.0), bevel=0.005), 1),
+        (box_fn((0.02, 0.02, 0.15), (0.24, 0.0, 0.16), rot=(0.0, -0.35, 0.0), bevel=0.005), 1),
+        (box_fn((0.11, 0.04, 0.06), (-0.29, -0.02, 0.23), bevel=0.012), 1),
+        (box_fn((0.11, 0.04, 0.06), (0.29, -0.02, 0.23), bevel=0.012), 1),
+        # Speedometer digital menyala
+        (box_fn((0.16, 0.06, 0.035), (0.0, -0.05, 0.12), rot=(-0.45, 0, 0), bevel=0.008), 3),
+        # Windshield kecil gelap
+        (box_fn((0.28, 0.05, 0.24), (0.0, -0.11, 0.15), rot=(0.35, 0, 0), bevel=0.015), 2),
+        # Batok lampu depan & LED
+        (box_fn((0.26, 0.14, 0.14), (0.0, -0.12, -0.04), bevel=0.03, segs=2), 0),
+        (box_fn((0.22, 0.04, 0.08), (0.0, -0.19, -0.04), bevel=0.012), 4),
+        # Dua tabung garpu suspensi depan + spakbor depan
+        (cyl_fn(0.024, 0.56, (-0.11, -0.10, -0.32), rot=(0.22, 0, 0), segs=10, bevel=0.004), 1),
+        (cyl_fn(0.024, 0.56, (0.11, -0.10, -0.32), rot=(0.22, 0, 0), segs=10, bevel=0.004), 1),
+        (box_fn((0.17, 0.34, 0.05), (0.0, -0.15, -0.36), rot=(0.12, 0, 0), bevel=0.015), 0),
+    ]
+    return make_obj_from_pieces("MotorStang", pieces, mats)
 
 
 def build_angkot(mats):
@@ -245,6 +271,7 @@ def main():
         build_mobil(mats),
         build_mobil_pintu(mats),
         build_motor(mats),
+        build_motor_stang(mats),
         build_angkot(mats),
         build_roda("RodaMobil", 0.32, 0.22, mats),
         build_roda("RodaMotor", 0.27, 0.15, mats),

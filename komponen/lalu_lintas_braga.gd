@@ -37,6 +37,8 @@ class Kendaraan extends AnimatableBody3D:
 	var mat_rem: StandardMaterial3D
 	var collider: CollisionShape3D
 	var adalah_motor := false
+	var stang: Node3D
+	var bodi_motor: Node3D
 	var pengendara: Node3D
 	var tertabrak := false
 	var waktu_tertabrak := 0.0
@@ -88,7 +90,7 @@ func daftarkan_pengecualian() -> void:
 
 func ekstrak_aset() -> void:
 	var src := MODEL_KENDARAAN.instantiate()
-	for nama in ["AngkotBodi", "MotorBodi", "RodaMobil", "RodaMotor"]:
+	for nama in ["AngkotBodi", "MotorBodi", "MotorStang", "RodaMobil", "RodaMotor"]:
 		var n := src.find_child(nama, true, false) as MeshInstance3D
 		if n != null and n.mesh != null:
 			bagian_mesh[nama] = n.mesh
@@ -144,6 +146,15 @@ func _physics_process(delta: float) -> void:
 		badan.laju = langkah / delta
 		badan.jarak = fposmod(badan.jarak + langkah, PANJANG_RUTE)
 		badan.transform = transformasi_rute(badan.jarak)
+		if badan.adalah_motor:
+			var s_rute := fposmod(badan.jarak, PANJANG_RUTE)
+			var di_tikungan := (s_rute >= LURUS and s_rute < LURUS + BUSUR) or (s_rute >= 2.0 * LURUS + BUSUR)
+			var target_stang := -0.34 if di_tikungan else 0.0
+			var target_miring := (0.16 if di_tikungan else 0.0) * clampf(badan.laju / LAJU_MAKS, 0.0, 1.0)
+			if badan.stang != null:
+				badan.stang.rotation.y = lerpf(badan.stang.rotation.y, target_stang, minf(delta * 6.0, 1.0))
+			if badan.bodi_motor != null:
+				badan.bodi_motor.rotation.z = lerpf(badan.bodi_motor.rotation.z, target_miring, minf(delta * 5.0, 1.0))
 		if badan.laju > 0.02:
 			var d_rot := badan.laju * delta / badan.radius_roda
 			for r in badan.roda:
@@ -385,6 +396,10 @@ func pulihkan_kendaraan(badan: Kendaraan) -> void:
 	if badan.collider != null:
 		badan.collider.disabled = false
 	badan.sync_to_physics = true
+	if badan.bodi_motor != null:
+		badan.bodi_motor.rotation = Vector3.ZERO
+	if badan.stang != null:
+		badan.stang.rotation = Vector3.ZERO
 	if badan.pengendara != null:
 		badan.pengendara_terlempar = false
 		badan.pengendara.top_level = false
@@ -435,10 +450,11 @@ func putaran(z: float, sudut: float) -> Transform3D:
 	var titik := Vector3(X_TENGAH + RADIUS * cos(sudut), 0.0, z + RADIUS * sin(sudut))
 	return Transform3D(Basis(Vector3.UP, -sudut), titik)
 
-func pasang_bodi(induk: Kendaraan, mesh: Mesh, warna: Color, aksen: Color) -> MeshInstance3D:
+func pasang_bodi(induk: Node3D, mesh: Mesh, warna: Color, aksen: Color, k_rem: Kendaraan = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pemilik := k_rem if k_rem != null else (induk as Kendaraan)
 	if mesh != null:
 		for i in mesh.get_surface_count():
 			var m := mesh.surface_get_material(i)
@@ -456,10 +472,10 @@ func pasang_bodi(induk: Kendaraan, mesh: Mesh, warna: Color, aksen: Color) -> Me
 				dup.emission_enabled = true
 				dup.emission = aksen
 				dup.emission_energy_multiplier = 2.0
-			elif m.resource_name == "Rem":
-				if induk.mat_rem == null:
-					induk.mat_rem = dup
-				dup = induk.mat_rem
+			elif m.resource_name == "Rem" and pemilik != null:
+				if pemilik.mat_rem == null:
+					pemilik.mat_rem = dup
+				dup = pemilik.mat_rem
 			mi.set_surface_override_material(i, dup)
 	induk.add_child(mi)
 	return mi
@@ -483,10 +499,24 @@ func bentuk_angkot(angkot: Kendaraan, warna: Color = warna_angkot, label_trayek:
 func bentuk_motor(motor: Kendaraan, warna: Color = warna_motor, jaket: String = "638570") -> void:
 	motor.adalah_motor = true
 	motor.radius_roda = 0.27
-	pasang_bodi(motor, bagian_mesh.get("MotorBodi"), warna, Color("ff9636"))
+	var bodi_vis := Node3D.new()
+	bodi_vis.name = "BodiMotorVisual"
+	motor.add_child(bodi_vis)
+	motor.bodi_motor = bodi_vis
+	pasang_bodi(bodi_vis, bagian_mesh.get("MotorBodi"), warna, Color("ff9636"), motor)
+	var stang_poros := Node3D.new()
+	stang_poros.name = "PorosStang"
+	stang_poros.position = Vector3(0.0, 0.94, 0.46)
+	stang_poros.rotation.x = -0.18
+	bodi_vis.add_child(stang_poros)
+	var stang_node := Node3D.new()
+	stang_node.name = "StangMotor"
+	stang_poros.add_child(stang_node)
+	motor.stang = stang_node
+	pasang_bodi(stang_node, bagian_mesh.get("MotorStang"), warna, Color("ff9636"), motor)
 	var rm: Mesh = bagian_mesh.get("RodaMotor")
 	for sz in [-0.58, 0.62]:
-		var r := pasang_bodi(motor, rm, warna, Color("ff9636"))
+		var r := pasang_bodi(motor, rm, warna, Color("ff9636"), motor)
 		r.position = Vector3(0, 0.27, sz)
 		motor.roda.append(r)
 	var kit := KIT.new()
