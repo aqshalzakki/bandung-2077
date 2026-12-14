@@ -21,8 +21,8 @@ M_PER_LAT = 111132.0
 M_PER_LON = 111320.0 * math.cos(math.radians(LAT0))
 
 # Zona inti hand-crafted (Gang Pertama, Simpang, Jalan Braga, Gang Kedua)
-CORE_BLDG_EXCL = (-14.0, 36.0, -30.0, 33.0)  # x0, x1, z0, z1
-CORE_ROAD_EXCL = (-10.0, 32.0, -27.5, 30.0)
+CORE_BLDG_EXCL = (-20.0, 44.0, -36.0, 34.0)  # x0, x1, z0, z1
+CORE_ROAD_EXCL = (-18.0, 42.0, -34.0, 30.2)
 
 ROAD_WIDTHS = {
     "primary": 12.0,
@@ -154,9 +154,11 @@ def main() -> None:
                 pts = pts[:-1]
             if len(pts) < 3:
                 continue
-            cx, cz = poly_centroid(pts)
-            if in_rect(cx, cz, CORE_BLDG_EXCL):
+            xs = [p[0] for p in pts]
+            zs = [p[1] for p in pts]
+            if not (max(xs) < CORE_BLDG_EXCL[0] or min(xs) > CORE_BLDG_EXCL[1] or max(zs) < CORE_BLDG_EXCL[2] or min(zs) > CORE_BLDG_EXCL[3]):
                 continue
+            cx, cz = poly_centroid(pts)
             h = parse_height(tags, name, cx, cz)
             buildings.append({
                 "nama": name,
@@ -202,7 +204,7 @@ def main() -> None:
             "kelas": "primary",
             "lebar": 10.0,
             "trotoar": True,
-            "pts": [[18.0, 29.0], [18.0, 34.0], braga_selatan_pt],
+            "pts": [[18.0, 30.2], [18.0, 35.0], braga_selatan_pt],
         })
 
     # Kelompokkan ke chunk 120x120 m

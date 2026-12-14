@@ -195,6 +195,29 @@ def build_kaca(mats):
     return objs
 
 
+def build_bangku(mats):
+    # Bangku trotoar Jalan Braga: dudukan kayu 0.42 x 1.60, sandaran 0.06 x 1.60, 2 kaki besi
+    # Di Blender Z-up: X=0.42 (kedalaman), Y=1.60 (panjang sejajar Z Godot), Z=tinggi
+    bm = bmesh.new()
+    add_box(bm, (0.42, 1.60, 0.07), (0.0, 0.0, 0.42), mat_idx=0)
+    add_box(bm, (0.06, 1.60, 0.50), (-0.20, 0.0, 0.70), mat_idx=0)
+    for sy in (-0.70, 0.70):
+        add_box(bm, (0.40, 0.06, 0.42), (0.0, sy, 0.21), mat_idx=4)
+
+    planes = [
+        (Vector((0.0, 0.0, 0.44)), Vector((0.12, 1.0, 0.10))),
+        (Vector((0.0, 0.35, 0.46)), Vector((-0.15, 0.95, 0.22))),
+        (Vector((0.0, -0.35, 0.46)), Vector((0.15, 0.95, -0.22))),
+        (Vector((-0.05, 0.0, 0.52)), Vector((0.92, 0.15, 0.35))),
+        (Vector((0.0, 0.10, 0.35)), Vector((0.10, -0.25, 0.96))),
+    ]
+    shards = fracture_to_6(bm, planes, cut_mat_idx=1)
+    objs = [create_obj_from_bm("BangkuUtuh", bm, mats, recenter=False)]
+    for i, sh in enumerate(shards):
+        objs.append(create_obj_from_bm(f"BangkuPecah_{i}", sh, mats, recenter=True))
+    return objs
+
+
 def main():
     argv = sys.argv
     out_path = argv[argv.index("--") + 1] if "--" in argv else "assets/props/pecahan_props.glb"
@@ -210,7 +233,7 @@ def main():
             alpha=0.58, emission=(0.24, 0.85, 0.95, 1.0), emission_str=0.45
         ),
     ]
-    objs = build_peti(mats) + build_pot(mats) + build_kaca(mats)
+    objs = build_peti(mats) + build_pot(mats) + build_kaca(mats) + build_bangku(mats)
     total_tris = sum(sum(max(0, len(p.vertices) - 2) for p in o.data.polygons) for o in objs)
     print(f"PROP_FRACTURE_OK objects={len(objs)} total_tris={total_tris}")
     bpy.ops.export_scene.gltf(

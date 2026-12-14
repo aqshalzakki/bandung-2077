@@ -35,3 +35,9 @@ func _ready():
 	sorot.layers = 2
 	sorot.visibility_range_end = 44.0
 	add_child(sorot)
+	if not Engine.is_editor_hint():
+		var tr := Node.new()
+		tr.name = "TiangRusak"
+		tr.set_script(preload("res://komponen/destructible/tiang_rusak.gd"))
+		tr.set("tinggi_lampu", 4.45)
+		add_child(tr)

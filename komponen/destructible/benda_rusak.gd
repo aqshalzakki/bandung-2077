@@ -6,16 +6,19 @@ extends StaticBody3D
 const MODEL_PECAHAN := preload("res://assets/props/pecahan_props.glb")
 const KOLAM_SCRIPT := preload("res://komponen/destructible/kolam_serpihan.gd")
 
-const AWALAN := ["Peti", "Pot", "Kaca"]
+const AWALAN := ["Peti", "Pot", "Kaca", "Bangku"]
+const JENIS_MAT := [0, 1, 2, 0]
 
-@export_enum("Peti Kayu", "Pot Keramik", "Kaca Etalase") var jenis := 0
+@export_enum("Peti Kayu", "Pot Keramik", "Kaca Etalase", "Bangku Trotoar") var jenis := 0
 @export var batas_laju := 2.4
+@export var pulih_otomatis := 0.0
 
 var visual_utuh: MeshInstance3D
 var col: CollisionShape3D
 var mesh_pecahan: Array[Mesh] = []
 var offset_pecahan: Array[Vector3] = []
 var sudah_hancur := false
+var waktu_hancur := 0.0
 var ukuran_kotak := Vector3(0.9, 0.85, 0.9)
 
 func _ready() -> void:
@@ -23,7 +26,7 @@ func _ready() -> void:
 	collision_mask = 1
 	add_to_group("benda_destructible")
 
-	var prefix: String = AWALAN[clampi(jenis, 0, 2)]
+	var prefix: String = AWALAN[clampi(jenis, 0, AWALAN.size() - 1)]
 	var src := MODEL_PECAHAN.instantiate()
 	var n_utuh := src.find_child(prefix + "Utuh", true, false) as MeshInstance3D
 	visual_utuh = MeshInstance3D.new()
@@ -59,8 +62,16 @@ func _kecualikan_kendaraan() -> void:
 			veh.add_collision_exception_with(self)
 			add_collision_exception_with(veh)
 
-func _physics_process(_dt: float) -> void:
-	if sudah_hancur or get_tree() == null:
+func _physics_process(dt: float) -> void:
+	if sudah_hancur:
+		if pulih_otomatis > 0.0:
+			waktu_hancur += dt
+			if waktu_hancur >= pulih_otomatis:
+				var cam := get_viewport().get_camera_3d()
+				if cam == null or cam.global_position.distance_to(global_position) > 12.0:
+					pulihkan()
+		return
+	if get_tree() == null:
 		return
 	for v_item in get_tree().get_nodes_in_group("kendaraan_kendarai"):
 		var veh := v_item as RigidBody3D
@@ -88,12 +99,14 @@ func hancurkan(vel_tabrak: Vector3, veh: RigidBody3D = null) -> void:
 	if sudah_hancur:
 		return
 	sudah_hancur = true
+	waktu_hancur = 0.0
 	visual_utuh.visible = false
 	col.disabled = true
 
 	var kolam := KOLAM_SCRIPT.dapatkan(self)
 	if kolam != null:
-		kolam.pecahkan(global_position, global_transform.basis, mesh_pecahan, offset_pecahan, vel_tabrak, jenis)
+		var mat_id: int = JENIS_MAT[clampi(jenis, 0, JENIS_MAT.size() - 1)]
+		kolam.pecahkan(global_position, global_transform.basis, mesh_pecahan, offset_pecahan, vel_tabrak, mat_id)
 
 	if veh != null:
 		veh.linear_velocity = vel_tabrak * 0.86

@@ -43,6 +43,12 @@ func _ready():
 	jauh(box(0, 0.72, 0, 0.22, 0.12, 0.22, BESI))
 	jauh(box(0, 2.6, 0, 0.17, 0.1, 0.17, BESI))
 	jauh(pill(0, 3.98, 0, 0.05, 0.36, BESI))
+	if not Engine.is_editor_hint():
+		var tr := Node.new()
+		tr.name = "TiangRusak"
+		tr.set_script(preload("res://komponen/destructible/tiang_rusak.gd"))
+		tr.set("tinggi_lampu", 3.45)
+		add_child(tr)
 
 func jauh(node: GeometryInstance3D) -> GeometryInstance3D:
 	node.visibility_range_end = 40.0

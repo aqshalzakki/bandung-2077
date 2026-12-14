@@ -113,7 +113,6 @@ class KanvasMinimap extends Control:
 
 var kanvas: KanvasMinimap
 var label_info: Label
-var label_kredit: Label
 var peta_osm: Node
 var kurir: Node3D
 var minimap_tampil := true
@@ -126,16 +125,16 @@ func _ready() -> void:
 	var wadah := Control.new()
 	wadah.name = "WadahMinimap"
 	wadah.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	wadah.offset_left = -244
-	wadah.offset_top = 20
-	wadah.offset_right = -24
-	wadah.offset_bottom = 276
+	wadah.offset_left = -236
+	wadah.offset_top = 16
+	wadah.offset_right = -16
+	wadah.offset_bottom = 236
 	add_child(wadah)
 
 	kanvas = KanvasMinimap.new()
 	kanvas.name = "KanvasMinimap"
 	kanvas.position = Vector2.ZERO
-	kanvas.size = Vector2(220, 214)
+	kanvas.size = Vector2(220, 220)
 	kanvas.clip_contents = true
 	wadah.add_child(kanvas)
 
@@ -145,17 +144,6 @@ func _ready() -> void:
 	label_info.modulate = Color("a8e8ff")
 	label_info.position = Vector2(6, 4)
 	wadah.add_child(label_info)
-
-	label_kredit = Label.new()
-	label_kredit.name = "KreditOSM"
-	label_kredit.add_theme_font_override("font", FONT_CYBER)
-	label_kredit.add_theme_font_size_override("font_size", 10)
-	label_kredit.modulate = Color("d8e4f5d8")
-	label_kredit.text = "© OpenStreetMap contributors  •  M Zoom"
-	label_kredit.position = Vector2(-40, 218)
-	label_kredit.size = Vector2(260, 20)
-	label_kredit.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	wadah.add_child(label_kredit)
 
 	if peta_osm != null and peta_osm.has_method("data_peta"):
 		var d: Dictionary = peta_osm.data_peta()

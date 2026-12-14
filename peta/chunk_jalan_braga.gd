@@ -68,18 +68,26 @@ func _ready():
 	for mz in [7.6, 9.2]:
 		pasang(MOTOR, Vector3(21.35, 0, mz), PI / 2)
 		solid(21.35, 0.6, mz, 0.55, 1.2, 1.7)
-	var bangku = DETAIL.instantiate()
-	add_child(bangku)
+	var benda_script := preload("res://komponen/destructible/benda_rusak.gd")
 	for bz in [-5.0, 5.0, 26.0]:
 		var geser := 0.28 # Menempel tepi kerb agar ruang lewat etalase tetap lebar.
-		bangku.piece(f, "benda", Vector3(13.45 + geser, 0.5, bz), Vector3(0.42, 0.07, 1.6), "6b4a32")
-		bangku.piece(f, "benda", Vector3(13.25 + geser, 0.78, bz), Vector3(0.06, 0.5, 1.6), "6b4a32")
-		for s in [-1, 1]:
-			bangku.piece(f, "benda", Vector3(13.45 + geser, 0.27, bz + s * 0.7), Vector3(0.4, 0.46, 0.06), "1e332b")
-		solid(13.4 + geser, 0.45, bz, 0.5, 0.9, 1.6)
-	bangku.build()
-	for m in bangku.get_children():
-		m.visibility_range_end = 35.0
+		if Engine.is_editor_hint():
+			var bangku = DETAIL.instantiate()
+			add_child(bangku)
+			bangku.piece(f, "benda", Vector3(13.45 + geser, 0.5, bz), Vector3(0.42, 0.07, 1.6), "6b4a32")
+			bangku.piece(f, "benda", Vector3(13.25 + geser, 0.78, bz), Vector3(0.06, 0.5, 1.6), "6b4a32")
+			for s in [-1, 1]:
+				bangku.piece(f, "benda", Vector3(13.45 + geser, 0.27, bz + s * 0.7), Vector3(0.4, 0.46, 0.06), "1e332b")
+			bangku.build()
+		else:
+			var b := StaticBody3D.new()
+			b.name = "BangkuBraga_%d" % int(bz)
+			b.set_script(benda_script)
+			b.set("jenis", 3)
+			b.set("batas_laju", 2.2)
+			b.set("pulih_otomatis", 18.0)
+			b.position = Vector3(13.45 + geser, 0.08, bz)
+			add_child(b)
 	var ada_osm := get_node_or_null("../PetaOSM") != null
 	if not ada_osm:
 		pasang(PAGAR, Vector3(24, 0, 30), PI, {"panjang": 12, "tulisan": "JL. ASIA-AFRIKA  •  GEDUNG MERDEKA 2077"})

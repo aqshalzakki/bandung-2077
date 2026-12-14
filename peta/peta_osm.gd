@@ -13,15 +13,26 @@ var chunks_data: Dictionary = {}
 var chunk_size := 120.0
 var chunk_aktif: Dictionary = {} # key String -> Node3D
 var chunk_terakhir := Vector2i(999999, 999999)
-var mat_blockout: StandardMaterial3D
+var mat_jalan_osm: StandardMaterial3D
+var mat_gedung_osm: StandardMaterial3D
 var kurir: Node3D
 
 func _ready() -> void:
-	mat_blockout = StandardMaterial3D.new()
-	mat_blockout.vertex_color_use_as_albedo = true
-	mat_blockout.vertex_color_is_srgb = true
-	mat_blockout.roughness = 0.85
-	mat_blockout.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat_jalan_osm = StandardMaterial3D.new()
+	mat_jalan_osm.vertex_color_use_as_albedo = true
+	mat_jalan_osm.vertex_color_is_srgb = true
+	mat_jalan_osm.roughness = 0.52
+	mat_jalan_osm.metallic_specular = 0.65
+	mat_jalan_osm.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+	mat_gedung_osm = StandardMaterial3D.new()
+	mat_gedung_osm.vertex_color_use_as_albedo = true
+	mat_gedung_osm.vertex_color_is_srgb = true
+	mat_gedung_osm.roughness = 0.80
+	mat_gedung_osm.emission_enabled = true
+	mat_gedung_osm.emission = Color("161d2b")
+	mat_gedung_osm.emission_energy_multiplier = 0.45
+	mat_gedung_osm.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	muat_json()
 	kurir = get_node_or_null("../../Kurir") as Node3D
@@ -132,7 +143,7 @@ func muat_chunk(k: String) -> void:
 			var mi_j := MeshInstance3D.new()
 			mi_j.name = "JalanOSM"
 			mi_j.mesh = mesh_j
-			mi_j.material_override = mat_blockout
+			mi_j.material_override = mat_jalan_osm
 			mi_j.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root_chunk.add_child(mi_j)
 
@@ -148,7 +159,7 @@ func muat_chunk(k: String) -> void:
 			var mi_t := MeshInstance3D.new()
 			mi_t.name = "TamanOSM"
 			mi_t.mesh = mesh_t
-			mi_t.material_override = mat_blockout
+			mi_t.material_override = mat_jalan_osm
 			mi_t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root_chunk.add_child(mi_t)
 
@@ -165,7 +176,7 @@ func muat_chunk(k: String) -> void:
 			var mi_g := MeshInstance3D.new()
 			mi_g.name = "GedungOSM"
 			mi_g.mesh = mesh_g
-			mi_g.material_override = mat_blockout
+			mi_g.material_override = mat_gedung_osm
 			mi_g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root_chunk.add_child(mi_g)
 		if not col_faces.is_empty():
@@ -203,63 +214,84 @@ func tambah_quad(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vec
 	st.set_color(col)
 	st.add_vertex(p3)
 
+func keluar_dari_inti(a: Vector3, b: Vector3) -> Array[Array]:
+	# Potong segmen agar tidak pernah menembus zona inti (x -18..42, z -34..30.2)
+	const IX0 := -18.0
+	const IX1 := 42.0
+	const IZ0 := -34.0
+	const IZ1 := 30.2
+	var dx := b.x - a.x
+	var dz := b.z - a.z
+	var t0 := 0.0
+	var t1 := 1.0
+	for p_q in [[-dx, a.x - IX0], [dx, IX1 - a.x], [-dz, a.z - IZ0], [dz, IZ1 - a.z]]:
+		var p: float = p_q[0]
+		var q: float = p_q[1]
+		if absf(p) < 0.0001:
+			if q < 0.0:
+				return [[a, b]]
+		else:
+			var r := q / p
+			if p < 0.0:
+				t0 = maxf(t0, r)
+			else:
+				t1 = minf(t1, r)
+			if t0 > t1:
+				return [[a, b]]
+	var hasil: Array[Array] = []
+	if t0 > 0.002:
+		hasil.append([a, a.lerp(b, t0)])
+	if t1 < 0.998:
+		hasil.append([a.lerp(b, t1), b])
+	return hasil
+
 func tambah_segmen_jalan(st: SurfaceTool, seg: Dictionary) -> void:
 	var a_arr: Array = seg.get("a", [0, 0])
 	var b_arr: Array = seg.get("b", [0, 0])
-	var a := Vector3(float(a_arr[0]), 0.0, float(a_arr[1]))
-	var b := Vector3(float(b_arr[0]), 0.0, float(b_arr[1]))
-	# Jangan menimpa aspal Jalan Braga / Simpang inti (x -10..32, z -27.5..29.8)
-	var a_inti := a.x >= -10.0 and a.x <= 32.0 and a.z >= -27.5 and a.z < 29.8
-	var b_inti := b.x >= -10.0 and b.x <= 32.0 and b.z >= -27.5 and b.z < 29.8
-	if a_inti and b_inti:
-		return
-	if a_inti and b.z >= 29.8:
-		var t := (29.8 - a.z) / maxf(0.001, b.z - a.z)
-		a = a.lerp(b, t)
-	elif b_inti and a.z >= 29.8:
-		var t := (29.8 - b.z) / maxf(0.001, a.z - b.z)
-		b = b.lerp(a, t)
-	elif a_inti or b_inti:
-		return
-	var dir := b - a
-	dir.y = 0.0
-	var pjg := dir.length()
-	if pjg < 0.05:
-		return
-	var u := dir / pjg
-	var kanan := Vector3(-u.z, 0.0, u.x)
-	var setengah := float(seg.get("lebar", 6.0)) * 0.5
-	var col_jalan := Color("232833") if bool(seg.get("trotoar", false)) else Color("2c3240")
-	var y_j := 0.008
-	# Perpanjang sedikit ujung agar sambungan segmen menutup rapi
-	var a_ext := a - u * (setengah * 0.25)
-	var b_ext := b + u * (setengah * 0.25)
-	tambah_quad(
-		st,
-		Vector3(a_ext.x, y_j, a_ext.z) - kanan * setengah,
-		Vector3(a_ext.x, y_j, a_ext.z) + kanan * setengah,
-		Vector3(b_ext.x, y_j, b_ext.z) + kanan * setengah,
-		Vector3(b_ext.x, y_j, b_ext.z) - kanan * setengah,
-		Vector3.UP,
-		col_jalan
-	)
-	if bool(seg.get("trotoar", false)):
-		var y_t := 0.065
-		var w_t := 1.65
-		var col_t := Color("63605b")
-		for sisi in [-1.0, 1.0]:
-			var s_f := float(sisi)
-			var dalam := kanan * (s_f * setengah)
-			var luar := kanan * (s_f * (setengah + w_t))
-			tambah_quad(
-				st,
-				Vector3(a.x, y_t, a.z) + dalam,
-				Vector3(a.x, y_t, a.z) + luar,
-				Vector3(b.x, y_t, b.z) + luar,
-				Vector3(b.x, y_t, b.z) + dalam,
-				Vector3.UP,
-				col_t
-			)
+	var a0 := Vector3(float(a_arr[0]), 0.0, float(a_arr[1]))
+	var b0 := Vector3(float(b_arr[0]), 0.0, float(b_arr[1]))
+	for pasangan in keluar_dari_inti(a0, b0):
+		var a: Vector3 = pasangan[0]
+		var b: Vector3 = pasangan[1]
+		var dir := b - a
+		dir.y = 0.0
+		var pjg := dir.length()
+		if pjg < 0.05:
+			continue
+		var u := dir / pjg
+		var kanan := Vector3(-u.z, 0.0, u.x)
+		var setengah := float(seg.get("lebar", 6.0)) * 0.5
+		var col_jalan := Color("232833") if bool(seg.get("trotoar", false)) else Color("2c3240")
+		var y_j := 0.002
+		# Perpanjang sedikit ujung agar sambungan segmen menutup rapi (kecuali di tepi inti)
+		var a_ext := a - u * (setengah * 0.25)
+		var b_ext := b + u * (setengah * 0.25)
+		tambah_quad(
+			st,
+			Vector3(a_ext.x, y_j, a_ext.z) - kanan * setengah,
+			Vector3(a_ext.x, y_j, a_ext.z) + kanan * setengah,
+			Vector3(b_ext.x, y_j, b_ext.z) + kanan * setengah,
+			Vector3(b_ext.x, y_j, b_ext.z) - kanan * setengah,
+			Vector3.UP,
+			col_jalan
+		)
+		if bool(seg.get("trotoar", false)):
+			var y_t := 0.065
+			var w_t := 1.65
+			var col_t := Color("63605b")
+			for sisi in [-1.0, 1.0]:
+				var s_f := float(sisi)
+				var dalam := kanan * (s_f * setengah)
+				var luar := kanan * (s_f * (setengah + w_t))
+				tambah_quad(
+					st,
+					Vector3(a.x, y_t, a.z) + dalam,
+					Vector3(a.x, y_t, a.z) + luar,
+					Vector3(b.x, y_t, b.z) + luar,
+					Vector3(b.x, y_t, b.z) + dalam,
+					Vector3.UP,
+					col_t
+				)
 
 func tambah_poligon_datar(st: SurfaceTool, pts_raw: Array, y: float, col: Color) -> void:
 	if pts_raw.size() < 3:
@@ -288,6 +320,11 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 	var pts_raw: Array = b.get("pts", [])
 	if pts_raw.size() < 3:
 		return
+	for p in pts_raw:
+		var px := float(p[0])
+		var pz := float(p[1])
+		if px >= -18.0 and px <= 42.0 and pz >= -34.0 and pz <= 33.0:
+			return
 	var tinggi := float(b.get("tinggi", 10.0))
 	var poly2 := PackedVector2Array()
 	for p in pts_raw:
