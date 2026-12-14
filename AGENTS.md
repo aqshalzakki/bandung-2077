@@ -415,6 +415,10 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
    Uap Jalan Braga dibatasi pada mesin kopi dan dua got. Tiga lampu isi
    lokal membantu membaca lajur dan kurir. Gang pertama tetap memakai
    pencahayaan dan uap miliknya sendiri.
+2. `peta/pejalan_braga.gd` menggerakkan sepuluh warga pada lima ruas
+   trotoar. Pasangan berhenti mengobrol dengan gestur sebelum berpisah.
+   Visual memakai lima MultiMesh tanpa bayangan. `posisi_obrolan()`
+   menyediakan titik obrolan aktif bagi audio.
 
 ## Cara menjalankan dan mengecek
 

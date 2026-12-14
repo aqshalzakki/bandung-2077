@@ -20,3 +20,19 @@ Branch lokal `malam/braga-hidup`, mulai dari `3329542`. Uji render memakai Godot
 | Kopi | 88,2 | 11,33 |
 | Bank | 88,0 | 11,36 |
 | Rialto | 84,8 | 11,80 |
+
+## 2. Pejalan kaki
+
+- Sepuluh warga bergerak pada lima ruas trotoar. Setiap pasangan berhenti, saling menghadap, dan mengobrol dengan gestur sebelum kembali berjalan. Ada sepuluh variasi warna dan tinggi, serta lima pemakai payung. Warga bisa dilalui kurir di trotoar yang sempit.
+- Screenshot [pejalan kaki Jalan Braga](preview/malam-02-pejalan.png).
+- Uji manual dengan F5. Diam di depan Kopi Djawa atau di trotoar timur dekat Penukaran sekitar 30 detik. Amati pasangan datang, berhenti menghadap, lalu berpisah.
+- Uji simulasi 48 detik mencatat 20,1–35,4 m per warga, jeda untuk semua warga, dan sampai empat pasangan mengobrol serentak. Pada 2.400 sampel posisi jumlah yang keluar trotoar atau beririsan dengan rintangan statis adalah nol. Putaran 25,30 detik dan 10 pembatas lolos.
+- Run render menghasilkan pesan cache shader pada startup sandbox. Uji scene headless dan gambar hasil berjalan.
+
+| Titik | FPS | ms/frame |
+|---|---:|---:|
+| Spawn | 63,2 | 15,82 |
+| Braga dari utara | 78,6 | 12,72 |
+| Braga dari selatan | 80,4 | 12,43 |
+| Simpang | 110,7 | 9,04 |
+| Trotoar barat | 89,8 | 11,14 |
