@@ -183,53 +183,54 @@ func bangun_string_lights_dan_proyek() -> void:
 		beacon_proyek.append(mi)
 
 func bangun_skyline_dan_langit() -> void:
-	# Siluet gedung tinggi Bandung 2077 di selatan pagar (z = 42..72) memakai fasad_jauh.gdshader (1 draw call!)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = BoxMesh.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 207706
-	var menara := []
-	for baris in 2:
-		var z_base := 44.0 + baris * 16.0
-		for i in 9:
-			var x := -8.0 + i * 7.2 + rng.randf_range(-1.2, 1.2)
-			var w := rng.randf_range(4.8, 7.6)
-			var h := rng.randf_range(26.0, 52.0) + baris * 10.0
-			var d := rng.randf_range(5.0, 8.0)
-			menara.append([Vector3(x, h * 0.5, z_base + rng.randf_range(-2.0, 2.0)), Vector3(w, h, d), rng.randf(), float(baris)])
-	mm.instance_count = menara.size()
-	var bola_merah := SphereMesh.new()
-	bola_merah.radius = 0.26
-	bola_merah.height = 0.52
-	bola_merah.radial_segments = 8
-	bola_merah.rings = 4
-	for i in menara.size():
-		var t: Array = menara[i]
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(t[1]), t[0]))
-		mm.set_instance_custom_data(i, Color(t[2], t[3] * 0.45, 0.0, 0.0))
-		if i % 3 == 0:
-			var bm := MeshInstance3D.new()
-			bm.mesh = bola_merah
-			bm.position = Vector3(t[0].x, t[1].y + 0.35, t[0].z)
-			var mat := StandardMaterial3D.new()
-			mat.albedo_color = Color("ff2844")
-			mat.emission_enabled = true
-			mat.emission = Color("ff2844")
-			mat.emission_energy_multiplier = 3.5
-			bm.material_override = mat
-			bm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(bm)
-			beacon_menara.append(bm)
-	var mat_fasad := ShaderMaterial.new()
-	mat_fasad.shader = SHADER_FASAD
-	var sky := MultiMeshInstance3D.new()
-	sky.name = "SkylineSelatan"
-	sky.multimesh = mm
-	sky.material_override = mat_fasad
-	sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(sky)
+	# Siluet gedung tinggi Bandung 2077 di selatan pagar (z = 42..72) hanya dipakai bila PetaOSM tidak aktif
+	if get_node_or_null("../../PetaOSM") == null:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = BoxMesh.new()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 207706
+		var menara := []
+		for baris in 2:
+			var z_base := 44.0 + baris * 16.0
+			for i in 9:
+				var x := -8.0 + i * 7.2 + rng.randf_range(-1.2, 1.2)
+				var w := rng.randf_range(4.8, 7.6)
+				var h := rng.randf_range(26.0, 52.0) + baris * 10.0
+				var d := rng.randf_range(5.0, 8.0)
+				menara.append([Vector3(x, h * 0.5, z_base + rng.randf_range(-2.0, 2.0)), Vector3(w, h, d), rng.randf(), float(baris)])
+		mm.instance_count = menara.size()
+		var bola_merah := SphereMesh.new()
+		bola_merah.radius = 0.26
+		bola_merah.height = 0.52
+		bola_merah.radial_segments = 8
+		bola_merah.rings = 4
+		for i in menara.size():
+			var t: Array = menara[i]
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(t[1]), t[0]))
+			mm.set_instance_custom_data(i, Color(t[2], t[3] * 0.45, 0.0, 0.0))
+			if i % 3 == 0:
+				var bm := MeshInstance3D.new()
+				bm.mesh = bola_merah
+				bm.position = Vector3(t[0].x, t[1].y + 0.35, t[0].z)
+				var mat := StandardMaterial3D.new()
+				mat.albedo_color = Color("ff2844")
+				mat.emission_enabled = true
+				mat.emission = Color("ff2844")
+				mat.emission_energy_multiplier = 3.5
+				bm.material_override = mat
+				bm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(bm)
+				beacon_menara.append(bm)
+		var mat_fasad := ShaderMaterial.new()
+		mat_fasad.shader = SHADER_FASAD
+		var sky := MultiMeshInstance3D.new()
+		sky.name = "SkylineSelatan"
+		sky.multimesh = mm
+		sky.material_override = mat_fasad
+		sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sky)
 
 	# Dua hologram besar di atas atap Braga (menghadap ke dalam koridor Jalan Braga)
 	for h in [

@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://peta/ChunkJalanBraga.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://peta/ChunkGangKedua.tscn" id="7"]
 [ext_resource type="Shader" path="res://material/langit_malam.gdshader" id="8"]
+[ext_resource type="Script" path="res://peta/peta_osm.gd" id="9"]
+[ext_resource type="Script" path="res://komponen/minimap_hud.gd" id="10"]
 
 [sub_resource type="ShaderMaterial" id="Mat_langit"]
 shader = ExtResource("8")
@@ -197,11 +199,17 @@ blend_distance = 1.0
 
 [node name="Peta" type="Node3D" parent="."]
 
+[node name="PetaOSM" type="Node3D" parent="Peta"]
+script = ExtResource("9")
+
 [node name="ChunkSimpang" parent="Peta" instance=ExtResource("5")]
 
 [node name="ChunkJalanBraga" parent="Peta" instance=ExtResource("6")]
 
 [node name="ChunkGangKedua" parent="Peta" instance=ExtResource("7")]
+
+[node name="MinimapHUD" type="CanvasLayer" parent="."]
+script = ExtResource("10")
 
 [node name="LantaiPengaman" type="StaticBody3D" parent="Peta"]
 position = Vector3(11, -1.5, 2)

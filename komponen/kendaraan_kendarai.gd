@@ -97,6 +97,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
+	if kurir == null and get_parent() != null:
+		kurir = get_parent().get_node_or_null("Kurir") as CharacterBody3D
 	if kurir == null and get_tree() != null and get_tree().current_scene != null:
 		kurir = get_tree().current_scene.get_node_or_null("Kurir") as CharacterBody3D
 	cuaca_hujan = get_node_or_null("../../../Cuaca/Hujan") as GPUParticles3D
@@ -880,6 +882,8 @@ func proses_mengemudi(dt: float) -> void:
 	audio_mesin.volume_db = move_toward(audio_mesin.volume_db, -18.0 + minf(laju * 0.8, 6.0), dt * 40.0)
 
 	var kualitas := get_node_or_null("../../../Kualitas")
+	if kualitas == null and get_parent() != null:
+		kualitas = get_parent().get_node_or_null("Kualitas")
 	var hint: Label = kurir.get("hint")
 	if hint != null and kualitas != null:
 		var kmh := roundi(laju * 3.6)

@@ -80,7 +80,9 @@ func _ready():
 	bangku.build()
 	for m in bangku.get_children():
 		m.visibility_range_end = 35.0
-	pasang(PAGAR, Vector3(24, 0, 30), PI, {"panjang": 12, "tulisan": "JL. ASIA-AFRIKA  •  GEDUNG MERDEKA 2077"})
+	var ada_osm := get_node_or_null("../PetaOSM") != null
+	if not ada_osm:
+		pasang(PAGAR, Vector3(24, 0, 30), PI, {"panjang": 12, "tulisan": "JL. ASIA-AFRIKA  •  GEDUNG MERDEKA 2077"})
 	var uap_kopi := pasang(UAP_BRAGA, Vector3(12.46, 1.38, 6.0)) as GPUParticles3D
 	uap_kopi.name = "UapKopi"
 	uap_kopi.amount = 4
