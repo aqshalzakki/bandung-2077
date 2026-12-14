@@ -98,3 +98,23 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - Hasil: mobil dan motor game utama melewati tiga tingkat uji; benturan pot/peti plaza memakai pool dan serpihan hilang setelah 10 detik. F6 mengatur efek darah dan membersihkan efek aktif. Uji logika tanpa menulis preferensi pengguna. Hasil render plaza 89,1 FPS, foto preview/malam-p4b/plaza-destruksi.jpg.
 - Berikutnya audit akhir 87 chunk dan laporan malam.
 
+
+## Audit akhir sedang dikerjakan
+
+- Ulangi render kamera tetap pada 87 chunk setelah P4, kemudian cek foto dan
+  tulis LAPORAN_MALAM.md. Bandingkan dengan hasil sebelum perubahan.
+- File sasaran: AGENTS.md, LAPORAN_MALAM.md, PROGRESS.md dan preview/malam-final.
+- Patokan auditan sebelum sesi 66,2–116,7 FPS. P4 bergerak 85,2–86,5 FPS.
+- Berikutnya catat batas verifikasi dan commit laporan bila data tersedia.
+
+## Koreksi performa selesai
+
+- Audit akhir: 87 gambar, 86 titik 62,1–119,8 FPS. Satu sampel perpindahan
+  kamera (0,1) 15,7 FPS menjadi 74,5 saat diuji ulang. Gang akhir sesi 58,0 FPS.
+- Kendaraan melewati batas z 120. Motor 65,3 FPS dengan satu frame 402,42 ms,
+  mobil 75,8 FPS dengan maksimum 14,91 ms.
+- File disentuh: kualitas.gd mengurangi biaya pantulan Sedang. peta/peta_osm.gd
+  menjadwalkan chunk tujuan lebih awal untuk kendaraan dekat batas.
+- Berikutnya ukur lagi gang dan lintas chunk sebelum menyelesaikan laporan.
+- Uji sesudah koreksi: gang 62,4 FPS, (0,1) 81,1 dan (1,2) 74,5. Lintas z 120: motor 80,9 FPS, p95 13,55 ms, maksimum 38,38 ms, mobil 80,3 FPS, p95 13,15 ms, maksimum 13,57 ms. Frame lambat sesekali masih mungkin.
+

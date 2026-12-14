@@ -20,7 +20,8 @@ func uji() -> void:
 	await process_frame
 	var kurir = current_scene.get_node("Kurir")
 	var kamera: Camera3D = get_root().get_camera_3d()
-	var asal := Vector3(36.3, 0.53, 78.0)
+	var lintas := "--lintas" in OS.get_cmdline_user_args()
+	var asal := Vector3(44.93, 0.53, 110.0) if lintas else Vector3(36.3, 0.53, 78.0)
 	var arah := Vector3(48.05 - 34.32, 0, 121.57 - 70.71).normalized()
 	for nama in ["MotorBraga", "MobilBraga"]:
 		var kendaraan = current_scene.find_child(nama, true, false)
@@ -40,13 +41,22 @@ func uji() -> void:
 		var awal := Time.get_ticks_usec()
 		var frame := 0
 		if ada_render:
+			var terakhir := awal
+			var durasi_frame: Array[float] = []
 			while Time.get_ticks_usec() - awal < 2_500_000:
 				await RenderingServer.frame_post_draw
+				var sekarang := Time.get_ticks_usec()
+				durasi_frame.append((sekarang - terakhir) / 1000.0)
+				terakhir = sekarang
 				frame += 1
 			var fps := frame * 1000000.0 / (Time.get_ticks_usec() - awal)
-			cek(fps >= 60.0, "%s berjalan %.1f FPS" % [nama, fps])
+			durasi_frame.sort()
+			var p95 := durasi_frame[floori((durasi_frame.size() - 1) * 0.95)]
+			cek(fps >= 60.0, "%s berjalan %.1f FPS, p95 %.2f ms, maksimum %.2f ms" %
+				[nama, fps, p95, durasi_frame.back()])
 			DirAccess.make_dir_recursive_absolute("res://preview/malam-p4a/")
-			root.get_texture().get_image().save_jpg("res://preview/malam-p4a/%s.jpg" % nama, 0.86)
+			var prefix := "lintas-" if lintas else ""
+			root.get_texture().get_image().save_jpg("res://preview/malam-p4a/%s%s.jpg" % [prefix, nama], 0.86)
 		else:
 			await tunggu(145)
 		var jarak: float = p.distance_to(kendaraan.global_position)
@@ -54,6 +64,8 @@ func uji() -> void:
 		for roda in kendaraan.find_children("*", "VehicleWheel3D", true, false):
 			menyentuh = menyentuh or roda.is_in_contact()
 		cek(jarak > 7.0 and menyentuh, "%s bergerak %.1f m dengan roda menyentuh jalan, y bodi %.2f" % [nama, jarak, kendaraan.global_position.y])
+		if lintas:
+			cek(p.z < 120.0 and kendaraan.global_position.z > 120.0, nama + " melewati batas chunk z 120")
 		kendaraan.turun()
 		cek(kendaraan.dikendarai and kendaraan.minta_turun, nama + " rem sebelum turun")
 		kendaraan.gas_uji = 0.0

@@ -43,6 +43,9 @@ func uji() -> void:
 	elif "--peta" in args:
 		target = ["0,0", "-2,4", "7,4"]
 		current_scene.get_node("MinimapHUD").atur_mode(1)
+	for arg in args:
+		if arg.begins_with("--chunk="):
+			target = Array(arg.trim_prefix("--chunk=").split(";", false))
 	for k in target:
 		var titik := Vector3(-0.32, 0.0, 11.2)
 		var arah := Vector3.FORWARD

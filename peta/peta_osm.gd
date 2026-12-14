@@ -26,6 +26,7 @@ var lampu_toko: Array[OmniLight3D] = []
 var isi_pemain: OmniLight3D
 var muatan: Array[String] = []
 var jeda_lampu := 0.0
+var fokus_lalu := Vector3.INF
 var warna_marka := Color("cdb47b")
 
 func _ready() -> void:
@@ -86,7 +87,9 @@ func buat_pool(pool: Array[OmniLight3D], jumlah: int, profil: Array) -> void:
 		pool.append(lampu)
 
 func _process(dt: float) -> void:
+	var fokus := posisi_fokus()
 	perbarui_streaming(false)
+	antre_chunk_di_depan(fokus, dt)
 	if not muatan.is_empty():
 		muat_chunk(muatan.pop_front())
 	var kamera := get_viewport().get_camera_3d()
@@ -98,9 +101,33 @@ func _process(dt: float) -> void:
 	jeda_lampu -= dt
 	if jeda_lampu <= 0.0:
 		jeda_lampu = 0.16
-		var fokus := posisi_fokus()
 		isi_pool(lampu_jalan, fokus, false)
 		isi_pool(lampu_toko, fokus, true)
+
+func antre_chunk_di_depan(fokus: Vector3, dt: float) -> void:
+	var lalu := fokus_lalu
+	fokus_lalu = fokus
+	if not lalu.is_finite() or not muatan.is_empty() or dt <= 0.0 or radius_lepas <= radius_muat:
+		return
+	var arah := Vector2(fokus.x - lalu.x, fokus.z - lalu.z)
+	if arah.length_squared() < 16.0 * dt * dt or arah.length_squared() > 64.0:
+		return
+	var pos := Vector2(fokus.x, fokus.z)
+	var pusat := Vector2i((pos / chunk_size).floor())
+	var offset := pos - Vector2(pusat) * chunk_size
+	var x_dominan := absf(arah.x) > absf(arah.y)
+	var komponen := arah.x if x_dominan else arah.y
+	var posisi := offset.x if x_dominan else offset.y
+	var sisa := chunk_size - posisi if komponen > 0.0 else posisi
+	if sisa > 54.0:
+		return
+	var langkah := (radius_muat + 1) * (1 if komponen > 0.0 else -1)
+	for i in range(-radius_muat, radius_muat + 1):
+		var jarak_chunk := Vector2i(langkah, i) if x_dominan else Vector2i(i, langkah)
+		var target := pusat + jarak_chunk
+		var k := "%d,%d" % [target.x, target.y]
+		if chunks_data.has(k) and not chunk_aktif.has(k):
+			muatan.append(k)
 
 func isi_pool(pool: Array[OmniLight3D], fokus: Vector3, toko: bool) -> void:
 	var pilihan: Array[Vector3] = []

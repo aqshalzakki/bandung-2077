@@ -117,3 +117,5 @@ Mulai di gerobak, jalan ke tengah, lalu lihat kembali dari gerbang. Cek keterbac
 Penyesuaian P0: lampu etalase OSM memakai warna hangat bercampur neon etalase dan titik rendah di depan kaca untuk menerangi trotoar. Pool tetap memakai anggaran yang sama.
 
 Plaza OSM memakai LampuKlasik lokal dan cahaya gerobak dari modul asli, dengan paving basah prosedural. Huruf BRAGA dan muka jam memakai emisi.
+
+Koreksi performa akhir: preset Sedang memakai 80 langkah SSR pada environment bersama. Rendah 48 dan Tinggi 128. Pantulan aspal tetap aktif.

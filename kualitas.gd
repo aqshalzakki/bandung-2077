@@ -100,6 +100,9 @@ func terapkan(pilihan: Preset) -> void:
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if aktif == Preset.RENDAH else Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.use_taa = aktif != Preset.RENDAH
 	viewport.msaa_3d = Viewport.MSAA_2X if aktif == Preset.TINGGI else Viewport.MSAA_DISABLED
+	var dunia := get_parent().get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if dunia != null and dunia.environment != null:
+		dunia.environment.ssr_max_steps = [48, 80, 128][aktif]
 	match aktif:
 		Preset.RENDAH:
 			viewport.scaling_3d_scale = 0.8
