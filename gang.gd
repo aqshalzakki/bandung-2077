@@ -59,7 +59,9 @@ func _ready():
 		for j in 6:
 			var g = k.group(Vector3(s*2,0,12.5-5*j),-s*PI/2)
 			shop(g,j+(6 if s>0 else 0))
-		gate(k.group(Vector3(0,0,s*15),PI if s>0 else 0),s)
+		if s > 0:
+			gate(k.group(Vector3(0,0,15),PI),s)
+	junction()
 	cart(k.group(Vector3(1.15,0,8.85),-0.16))
 	signboard(-1,8.45,"KOPI",C)
 	signboard(1,5.2,"CUCI",P)
@@ -108,7 +110,14 @@ func shop(g,j):
 		rolling_door(g, floori(j / 3.0))
 	else:
 		for n in 4:
-			g.box(-0.09+n*0.54,1.36,0.13,0.5,1.38,0.05,hue,0.58)
+			if j == 5:
+				g.box(-0.09+n*0.54,1.36,0.13,0.5,1.38,0.05,"783f60",0.10)
+			else:
+				g.box(-0.09+n*0.54,1.36,0.13,0.5,1.38,0.05,hue,0.58)
+		if j == 5:
+			g.box(0.72,1.36,0.175,1.46,0.41,0.028,"372739")
+			g.words(0.72,1.38,0.196,"MIE KOCOK",0.19,"f9dbb4")
+			g.words(0.72,0.79,0.17,"DAPUR  •  BRAGA",0.095,"e8c7bf")
 		for n in 7:
 			g.box(0.72,2.01-n*0.077,0.165,2.2,0.037,0.04,wall)
 		g.box(0.72,1,0.16,2.19,0.048,0.04,I)
@@ -154,8 +163,8 @@ func rolling_door(g, index: int):
 	# Local z=0 is the brick face. The plate and arm overlap at each joint.
 	g.box(0.72,2.17,0.012,0.14,0.072,0.044,I,0,0.008)
 	g.box(0.72,2.17,0.106,0.074,0.038,0.182,S,0,0.008)
-	g.box(0.72,2.17,0.196,0.25,0.062,0.11,I,0,0.012)
-	g.box(0.72,2.14,0.205,0.196,0.016,0.076,"ffdb9e",1.5,0.006)
+	g.box(0.72,2.17,0.19,0.20,0.054,0.096,I,0,0.01)
+	g.box(0.72,2.144,0.196,0.158,0.014,0.064,"ffdb9e",1.5,0.005)
 	var lamp := SpotLight3D.new()
 	g.add_child(lamp)
 	lamp.position = Vector3(0.72,2.13,0.23)
@@ -195,6 +204,138 @@ func wires(z):
 				for dy in [0.04,0.32]:
 					k.box(p.x,p.y-dy,p.z,0.15,0.065,0.15,I)
 			prev = p
+
+func junction():
+	var g = k.group(Vector3(0,0,-15))
+	g.name = "SimpangCikapundung"
+	# Overlap both side walls so diagonal movement cannot slip past the curb.
+	g.solid(0,3,-0.2,5,6,0.4)
+	g.box(0,-0.12,-4.5,78,0.22,9,"283344").material_override = ASPAL
+	g.box(0,0.01,-10.1,78,0.22,2.2,"576477").material_override = BETON
+	for x in range(-32,33,5):
+		g.box(x,0.002,-4.5,2.3,0.015,0.09,"d7b76d")
+	for i in 9:
+		g.box(1.9,0.004,-0.65-i*0.93,1.65,0.014,0.36,"c1bca9")
+	for x in [-1.55,1.55]:
+		g.pill(x,0.41,0.16,0.09,0.82,S)
+		g.box(x,0.65,0.16,0.16,0.065,0.16,A,0.6)
+	city_blocks(g)
+	shelter(g)
+	for x in [-4.0,5.2]:
+		var z := -8.85 if x < 0 else -2.8
+		g.box(x,2.3,z,0.10,4.6,0.11,"506172")
+		g.box(x,0.25,z,0.22,0.5,0.22,S)
+		g.box(x,4.58,z+0.46,0.09,0.10,1.02,S)
+		g.box(x,4.54,z+1.04,0.58,0.12,0.56,I)
+		g.box(x,4.47,z+1.04,0.47,0.035,0.42,W,3.1)
+		junction_light(g,Vector3(x,4.42,z+1.04),"ffcf99",6.8,7.5)
+	var probe := ReflectionProbe.new()
+	probe.size = Vector3(25,8,10)
+	probe.box_projection = true
+	probe.position = Vector3(0,2.5,-5.25)
+	probe.origin_offset = Vector3(0,-1.55,0)
+	probe.cull_mask = 1
+	probe.intensity = 0.88
+	g.add_child(probe)
+	var mist := FogVolume.new()
+	mist.size = Vector3(84,38,55)
+	var fog := ShaderMaterial.new()
+	fog.shader = preload("res://material/kabut_simpang.gdshader")
+	mist.material = fog
+	g.add_child(mist)
+	mist.position = Vector3(0,13,-28.5)
+
+func junction_light(g, pos: Vector3, color_hex: String, energy: float, reach: float):
+	var source := OmniLight3D.new()
+	source.light_color = Color(color_hex)
+	source.light_energy = energy
+	source.omni_range = reach
+	source.light_volumetric_fog_energy = 0.0
+	source.position = pos
+	g.add_child(source)
+
+func shelter(g):
+	# Raised waiting platform with cantilever roof, windbreak and bench.
+	g.box(0,0.17,-10.53,6.7,0.18,2.42,"718193")
+	g.box(0,0.24,-9.37,6.48,0.05,0.10,"d1ad67")
+	g.box(0,2.70,-10.44,6.9,0.19,2.65,"516879")
+	g.box(0,2.73,-9.14,6.9,0.35,0.12,"193342")
+	g.box(0,2.57,-9.13,6.61,0.028,0.15,C,1.5)
+	g.words(0,2.76,-9.064,"HALTE BRAGA",0.29,W)
+	g.words(2.68,2.76,-9.064,"07",0.24,A)
+	for x in [-2.94,0,2.94]:
+		g.box(x,1.46,-11.44,0.11,2.5,0.12,"98a3ab")
+		g.box(x,2.53,-10.55,0.085,0.12,1.88,S)
+	for x in [-1.48,1.48]:
+		g.box(x,1.47,-11.52,2.82,1.89,0.06,"324650")
+		g.box(x,2.55,-10.34,1.64,0.045,0.20,W,2.8)
+	for x in [-1.9,-0.1]:
+		g.box(x,0.46,-10.78,0.12,0.42,0.48,S)
+	g.box(-1.0,0.69,-10.78,3.18,0.11,0.54,"aa7859")
+	g.box(-1.0,0.95,-10.98,3.18,0.26,0.07,"997054")
+	g.box(1.78,1.46,-11.4,1.04,1.57,0.07,I)
+	g.box(1.78,1.46,-11.34,0.94,1.46,0.035,"bdd6c7",0.42)
+	g.words(1.78,1.94,-11.30,"RUTE  07",0.14,I)
+	g.box(1.51,1.4,-11.30,0.036,0.67,0.014,"9c593d")
+	for n in 3:
+		g.box(1.51,1.08+n*0.32,-11.28,0.09,0.09,0.018,I)
+		g.box(1.83,1.08+n*0.32,-11.28,0.41,0.026,0.018,S)
+	junction_light(g,Vector3(-0.4,2.39,-10.46),"ffe0b2",3.4,5.5)
+	junction_light(g,Vector3(2.35,2.48,-9.42),"8de6de",1.4,4.2)
+
+func city_blocks(g):
+	var facade := ShaderMaterial.new()
+	facade.shader = preload("res://material/fasad_jauh.gdshader")
+	var blocks_by_style := [[], [], [], []]
+	for row in 3:
+		for i in range(-5,6):
+			var style := posmod(i+2*row,4)
+			var height := 4.0+row*6.0+posmod(i*7+row*5,9)
+			var x := i*7.4 + (3.6 if row==1 else 0.0)
+			var z := -15.0-row*14-posmod(i*3,4)
+			var width := 5.4+posmod(i,3)*0.6
+			var dims := Vector3(width,height,5.5)
+			blocks_by_style[style].append(Transform3D(Basis.from_scale(dims),Vector3(x,height/2,z)))
+			var levels := 1 + int(style == 2)
+			for level in levels:
+				var roof_height := 0.52 + style*0.58
+				width *= 0.72
+				var roof_pos := Vector3(x+0.24*level,height+roof_height/2,z)
+				var roof_scale := Vector3(width,roof_height,4.6-level)
+				blocks_by_style[style].append(Transform3D(Basis.from_scale(roof_scale),roof_pos))
+				height += roof_height
+			if style == 2 or style == 3:
+				g.tube(Vector3(x,height,z),Vector3(x,height+2.0,z),0.055,S)
+				g.pill(x,height+2.0,z,0.085,0.17,"ff7654",1.8)
+			elif row == 0:
+				g.box(x,height-0.10,z,width+0.22,0.12,4.76,S)
+	for style in blocks_by_style.size():
+		city_blocks_batch(g,facade,blocks_by_style[style],style)
+	# Sign faces sit just in front of their individual building facades.
+	billboard(g,Vector3(-7.4,4.35,-13.12),6.0,"PASAR CIKAPUNDUNG",C)
+	billboard(g,Vector3(7.4,7.55,-15.12),6.3,"SUARA PARAHYANGAN",P)
+	billboard(g,Vector3(3.6,13.8,-26.08),6.35,"RADIO TANGKUBAN",A)
+
+func city_blocks_batch(g, facade: ShaderMaterial, transforms: Array, style: int):
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = BoxMesh.new()
+	batch.instance_count = transforms.size()
+	for i in transforms.size():
+		batch.set_instance_transform(i,transforms[i])
+	var body := MultiMeshInstance3D.new()
+	body.multimesh = batch
+	body.material_override = facade
+	body.set_instance_shader_parameter("gaya",float(style))
+	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.add_child(body)
+
+func billboard(g, pos: Vector3, width: float, title: String, hue: String):
+	var sign_group = g.group(pos)
+	sign_group.box(0,0,0,width,1.34,0.20,I)
+	sign_group.box(0,-0.55,0.11,width-0.18,0.09,0.04,hue,2.8)
+	sign_group.box(-width*0.48,0,0.11,0.08,1.12,0.04,hue,2.1)
+	sign_group.words(0,0.05,0.12,title,0.48,hue)
 
 func gate(g,s):
 	g.solid(0,2,-0.2,4,4,0.4)

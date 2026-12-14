@@ -30,6 +30,24 @@ Pilih satu atau beberapa anak node **Lampu**. Kopi dan Buku berwarna cyan, Cuci 
 
 Pilih **GangBraga → Permukaan bercahaya**. Cyan, Magenta dan Hangat mengubah warna material bercahaya dan huruf dengan warna aksen yang sesuai. Emisi (0.85) mengatur terang material bercahaya di gang. Huruf dan kurir tidak ikut diredupkan. Untuk mengganti warna neon beserta sorotnya, ubah juga Color pada lampu terkait.
 
+## Gedung latar dan kabut simpang
+
+Gedung latar di persimpangan dibuat `city_blocks()` di `gang.gd` (tiga baris MultiMesh, depan gedung kira-kira di world z -28, -42 dan -56). Volumetric Fog environment hanya dihitung sejauh 36 m, jadi kepudaran baris jauh dibuat di shader, bukan di environment. Environment Malam Braga tidak perlu diubah untuk ini karena ikut menerangi gang.
+
+**`material/fasad_jauh.gdshader`** (unshaded, tidak menerima lampu):
+
+- `haze`: tiga anak tangga `smoothstep` per baris (0.25, 0.35, 0.35). Makin besar, makin rata warnanya ke warna kabut di `ALBEDO = mix(...)`. Ubah bobotnya untuk mengatur seberapa samar baris jauh.
+- `siding`: warna dinding. Nilai sekarang (0.0045, 0.0075, 0.014) sengaja sangat gelap. Pada shader unshaded, angka kecil di sini langsung terlihat di layar.
+- `side_light` menggelapkan sisi samping gedung, `street_glow` membuat bagian bawah gedung sedikit lebih terang daripada atap.
+- Jendela menyala: ambang `step(0.62+0.3*haze, room)` (naikkan untuk lebih sedikit jendela), `glass` untuk warnanya, dan `(1.0-0.6*haze)` untuk meredupkan jendela di baris jauh.
+
+**`material/kabut_simpang.gdshader`** (FogVolume 84×38×55 m di belakang simpang, dipasang di `junction()`):
+
+- `near_bank` (kedalaman 22–34 m) tipis di depan baris pertama, `middle` (mulai 35 m) lebih pekat. `low` memusatkan kabut di dekat tanah.
+- `DENSITY` 0.010 dan 0.030. Kepadatan ini ditambahkan ke Volumetric Fog environment, jadi naikkan pelan-pelan.
+- `EMISSION` (0.016, 0.024, 0.042) membuat kabut bercahaya sendiri. Nilai besar membuat semua gedung tersapu biru yang sama, jadi jaga tetap kecil.
+- Kabut dimulai di kedalaman 22 m, sedangkan gang berakhir di z -15, jadi interior gang tidak terkena.
+
 ## Cek keseimbangan
 
 Mulai di gerobak, jalan ke tengah, lalu lihat kembali dari gerbang. Cek keterbacaan BATAGOR, detail nomor pintu, dan siluet kurir. Jika hanya pantulan yang silau, turunkan Specular lampu terdekat. Jika hanya halo terlalu besar, kurangi Glow Intensity. Jika bayangan terlalu gelap, coba Ambient Energy 0.16. Gunakan Exposure jika seluruh gambar perlu dikoreksi.

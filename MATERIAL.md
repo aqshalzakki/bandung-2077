@@ -21,3 +21,7 @@ Buka `material/Aspal.tres` di Inspector. Pada Shader Parameters, **Genangan** me
 Jalankan game lalu berjalan melewati gerobak. Lihat jalan sambil memutar kamera perlahan. Untuk membandingkan kontribusi SSR, matikan dan hidupkan SSR pada Environment saat posisi kamera tetap. Kilau dari lampu dan probe tetap terlihat saat SSR dimatikan.
 
 Pada salinan proyek baru tanpa cache impor, jalankan Godot dengan `--headless --path "lokasi proyek" --import` sekali sebelum menjalankan game lewat command line.
+
+## Gedung latar dan kabut simpang
+
+`material/fasad_jauh.gdshader` (fasad gedung latar, jendela prosedural) dan `material/kabut_simpang.gdshader` (FogVolume simpang) tidak memakai tekstur. Cara menyetelnya ada di PENCAHAYAAN.md, bagian "Gedung latar dan kabut simpang".
