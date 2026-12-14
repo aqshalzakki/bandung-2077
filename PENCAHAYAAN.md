@@ -37,9 +37,9 @@ Mode hidup gedung (`GedungArtDeco` grup Hidup) tidak menambah lampu: ruang di ba
 
 Jalan Braga memakai delapan `LampuKlasik.tscn` dengan dua lentera per tiang. OmniLight `Lampu` berwarna #FFD9A0, energi 2.6, jangkauan 7 m, specular 0.3, dan meredup pada 38–46 m.
 
-Di `peta/ChunkJalanBraga.tscn`, De Zon, Rialto, Bank Dagang dan Apotek Santosa masing-masing punya satu OmniLight berwarna di depan fasad dengan radius 4,1 m dan fade pada 18–24 m. Keempat lampu memakai Volumetric Fog Energy 0 dan tanpa bayangan. Ubah warna sorot pada node lampu. `neon_toko` pada gedung mengubah strip tiap etalase serta warna kilau pada kacanya. `cahaya_toko` mengubah warna interior.
+Di `peta/ChunkJalanBraga.tscn`, De Zon, Rialto, Bank Dagang, Apotek Santosa, Rumah Dansa, dan Pasar Seni masing-masing punya satu OmniLight berwarna di depan fasad dengan radius 4,0–4,1 m dan fade pada 16–24 m. Keenam lampu memakai Volumetric Fog Energy 0 dan tanpa bayangan. Ubah warna sorot pada node lampu. `neon_toko` pada gedung mengubah strip tiap etalase serta warna kilau pada kacanya. `cahaya_toko` mengubah warna interior.
 
-`PantulanBlokSelatan` dan `PantulanBlokUtara` menangkap lingkungan masing-masing sekali, dengan box projection dan layer tangkapan 1. Probe mengisi pantulan aspal dan logam saat sumber cahaya keluar layar. Kaca transparan tetap memakai kilau Fresnel di `kaca.gdshader`.
+`PantulanBlokSelatan` (`pos (18, 2, 19)`, `size (12, 6, 22)`) dan `PantulanBlokUtara` (`pos (18, 2, -3.5)`, `size (12, 6, 23)`) menangkap seluruh koridor Jalan Braga masing-masing sekali, dengan box projection dan layer tangkapan 1 tanpa menyentuh gang pertama. Probe mengisi pantulan aspal dan logam saat sumber cahaya keluar layar. Kaca transparan tetap memakai kilau Fresnel di `kaca.gdshader`.
 
 Tiga node `IsiJalan` di `peta/ChunkJalanBraga.tscn` menambah cahaya lembut pada lajur dan kurir di Jalan Braga. Jangkauannya 8 m, intensitas 0,48–0,54, dan bayangan serta kontribusi ke kabut volumetrik dimatikan. Uap Jalan Braga memakai `komponen/UapBraga.tscn` dan muncul dari mesin Kopi Djawa serta dua got. Partikelnya berisi 4–6 sprite per sumber dengan rentang tampil 18 m.
 

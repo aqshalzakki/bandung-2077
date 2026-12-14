@@ -230,6 +230,11 @@ func kedai_kopi() -> void:
 		d.piece(f, "tabung", Vector3(x, 1.35, 0.23), Vector3(0.14, 0.03, 0.14), "64432c")
 	for x in [mesin - 0.13, mesin + 0.11]:
 		d.piece(f, "tabung", Vector3(x, 1.20, 0.39), Vector3(0.075, 0.10, 0.075), "e1bca3")
+	var radio_x := lebar * 0.33
+	d.piece(f, "dinding", Vector3(radio_x, 1.25, 0.26), Vector3(0.30, 0.19, 0.17), "385056")
+	d.piece(f, "dinding", Vector3(radio_x - 0.06, 1.25, 0.349), Vector3(0.13, 0.12, 0.014), "22222a")
+	d.piece(f, "led", Vector3(radio_x + 0.06, 1.28, 0.35), Vector3(0.052, 0.015, 0.009), "ffd07a")
+	d.link(f, "tabung", Vector3(radio_x + 0.10, 1.34, 0.23), Vector3(radio_x + 0.19, 1.54, 0.22), 0.02, "aab1aa")
 	d.build()
 	for batch in d.get_children():
 		jauh(batch)
@@ -252,9 +257,35 @@ func pajangan_elektronik() -> void:
 			jauh(papan)
 			jauh(box(x, 1.45, 0.28, 0.11, 0.09, 0.016, "151b27"))
 			jauh(box(x, 1.37, 0.28, 0.16, 0.016, 0.011, aksen, 1.6))
-	jauh(words(0, 2.16, 0.27, "SERVIS SARAF" if implan else "MODUL REKONDISI", 0.12, aksen))
+	var judul := papan_loket if not papan_loket.is_empty() else ("SERVIS SARAF" if implan else "MODUL REKONDISI")
+	jauh(words(0, 2.16, 0.27, judul, 0.12, aksen))
 
 func galeri() -> void:
+	if papan_loket == "PATUNG":
+		var xk := -lebar * 0.22
+		var xn := lebar * 0.22
+		var b1 := pill(xk - 0.03, 1.72, 0.25, 0.08, 0.72, "9a6d3f")
+		b1.rotation.z = 0.16
+		var b2 := pill(xk + 0.05, 1.88, 0.26, 0.11, 0.36, "c49a5c")
+		b2.rotation.z = -0.35
+		b2.scale.z = 0.55
+		var m1 := pill(xn, 1.54, 0.25, 0.11, 0.62, "e6dfd3")
+		m1.scale.z = 0.7
+		var m2 := box(xn + 0.02, 1.94, 0.26, 0.16, 0.22, 0.14, "d5ccb8", 0.0, 0.05)
+		m2.rotation = Vector3(0.15, 0.4, -0.2)
+		for node in [
+			box(xk, 0.96, 0.24, 0.34, 0.72, 0.24, "3d4149", 0.0, 0.02),
+			box(xk, 1.35, 0.24, 0.38, 0.06, 0.26, "d6d0c4", 0.0, 0.01),
+			b1,
+			b2,
+			box(xn, 0.89, 0.24, 0.34, 0.58, 0.24, "3d4149", 0.0, 0.02),
+			box(xn, 1.21, 0.24, 0.38, 0.06, 0.26, "d6d0c4", 0.0, 0.01),
+			m1,
+			m2,
+		]:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			jauh(node)
+		return
 	for i in 2:
 		var x := (i * 2 - 1) * lebar * 0.23
 		var y := 1.65 + i * 0.27

@@ -5,6 +5,13 @@
 [ext_resource type="Script" path="res://peta/pejalan_braga.gd" id="3"]
 [ext_resource type="PackedScene" path="res://komponen/LaluLintasBraga.tscn" id="4"]
 [ext_resource type="Script" path="res://peta/suasana_braga.gd" id="5"]
+[ext_resource type="Script" path="res://peta/audio_braga.gd" id="6"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/hujan.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/kendaraan.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/obrolan.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/radio.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/langkah_1.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/langkah_2.ogg" id="12"]
 
 [node name="ChunkJalanBraga" type="Node3D"]
 script = ExtResource("1")
@@ -16,6 +23,92 @@ script = ExtResource("3")
 
 [node name="SuasanaBraga" type="Node3D" parent="."]
 script = ExtResource("5")
+
+[node name="AudioBraga" type="Node3D" parent="."]
+script = ExtResource("6")
+suara_hujan = ExtResource("7")
+suara_kendaraan = ExtResource("8")
+suara_obrolan = ExtResource("9")
+suara_radio = ExtResource("10")
+suara_langkah = Array[AudioStream]([ExtResource("11"), ExtResource("12")])
+
+[node name="WismaKencana" parent="." instance=ExtResource("2")]
+position = Vector3(12, 0, -11)
+rotation = Vector3(0, 1.5707964, 0)
+lebar = 8.0
+tinggi = 14.0
+warna = "d8ccb0"
+aksen = "8a6a3c"
+neon = "42fff0"
+nama = "WISMA KENCANA"
+tahun = "1928"
+gaya = 0
+toko = PackedStringArray("ROTI ANEKA", "KAIN DJAWA")
+nomor_acak = 1
+hidup = true
+ruang_toko = PackedInt32Array(3, 5)
+warna_jendela = PackedStringArray("ffe2ab", "ffd09a", "c6e4ff")
+peluang_nyala = 0.64
+jumlah_balkon = 2
+jumlah_ac = 1
+detail_toko = true
+cahaya_toko = PackedStringArray("ffd394", "f5cf93")
+neon_toko = PackedStringArray("ffba62", "5cf5df")
+poster_toko = PackedStringArray("ROTI\nHANGAT", "BATIK\nPARAHYANGAN")
+props_toko = 0
+
+[node name="GedungSinar" parent="." instance=ExtResource("2")]
+position = Vector3(12, 0, -3.5)
+rotation = Vector3(0, 1.5707964, 0)
+lebar = 7.0
+tinggi = 12.5
+warna = "c5cdd8"
+aksen = "3a516b"
+neon = "ff365c"
+nama = "GEDUNG SINAR"
+tahun = "1934"
+gaya = 1
+toko = PackedStringArray("JAM & OPTIK", "RADIO SINAR")
+nomor_acak = 2
+hidup = true
+ruang_toko = PackedInt32Array(8, 9)
+warna_jendela = PackedStringArray("c2e2ff", "ffd8b2", "e4c8ff")
+peluang_nyala = 0.56
+jumlah_balkon = 1
+jumlah_ac = 1
+detail_toko = true
+cahaya_toko = PackedStringArray("c8e8ff", "f4c6de")
+neon_toko = PackedStringArray("62dcff", "ff6699")
+poster_toko = PackedStringArray("SERVIS\nARLOJI", "RADIO\nTABUNG")
+papan_loket = PackedStringArray("ARLOJI  •  OPTIK", "RADIO  •  AMPLIFIER")
+props_toko = 1
+
+[node name="HotelParahyangan77" parent="." instance=ExtResource("2")]
+position = Vector3(12, 0, 4)
+rotation = Vector3(0, 1.5707964, 0)
+lebar = 8.0
+tinggi = 16.0
+warna = "e2d6bf"
+aksen = "7a4a3a"
+neon = "ff9636"
+nama = "HOTEL PARAHYANGAN 77"
+tahun = "1931"
+gaya = 2
+toko = PackedStringArray("KOPI DJAWA", "LOBI HOTEL")
+nomor_acak = 3
+hidup = true
+ruang_toko = PackedInt32Array(11, 7)
+warna_jendela = PackedStringArray("ffd9a8", "ffe9c9", "bfe3ff")
+peluang_nyala = 0.62
+jumlah_balkon = 1
+jumlah_ac = 1
+detail_toko = true
+cahaya_toko = PackedStringArray("ffc688", "e9d8c8")
+neon_toko = PackedStringArray("ff9636", "8cd6fc")
+poster_toko = PackedStringArray("KOPI\nTUBRUK", "KAMAR\nTERSEDIA")
+papan_loket = PackedStringArray("", "RESEPSIONIS\n24 JAM")
+props_toko = 2
+posisi_pipa_kanan = true
 
 [node name="TokoDeZon" parent="." instance=ExtResource("2")]
 position = Vector3(12, 0, 11.5)
@@ -150,9 +243,133 @@ distance_fade_begin = 18.0
 distance_fade_length = 6.0
 omni_range = 4.1
 
+[node name="GedungMerapi" parent="." instance=ExtResource("2")]
+position = Vector3(24, 0, 4)
+rotation = Vector3(0, -1.5707964, 0)
+lebar = 8.0
+tinggi = 18.0
+warna = "e0d2b2"
+aksen = "8a6a3c"
+neon = "ff9636"
+nama = "GEDUNG MERAPI"
+tahun = "1927"
+gaya = 0
+toko = PackedStringArray("ROTI SARI", "BUTIK NONA")
+nomor_acak = 13
+hidup = true
+ruang_toko = PackedInt32Array(3, 5)
+warna_jendela = PackedStringArray("ffe3b3", "ffd3a0", "f7c6dc")
+peluang_nyala = 0.65
+jumlah_balkon = 2
+jumlah_ac = 1
+detail_toko = true
+cahaya_toko = PackedStringArray("ffd196", "f7d4df")
+neon_toko = PackedStringArray("ffb35c", "ff7eb6")
+poster_toko = PackedStringArray("KUE\nBASAH", "BUSANA\nMALAM")
+props_toko = 1
+
+[node name="RumahDansa" parent="." instance=ExtResource("2")]
+position = Vector3(24, 0, 11.75)
+rotation = Vector3(0, -1.5707964, 0)
+lebar = 7.5
+tinggi = 12.0
+warna = "d8c4cc"
+aksen = "6e2f5a"
+neon = "ff365c"
+nama = "RUMAH DANSA"
+tahun = "1938"
+gaya = 1
+toko = PackedStringArray("DANSA", "PIRINGAN HITAM")
+nomor_acak = 14
+hidup = true
+ruang_toko = PackedInt32Array(4, 1)
+warna_jendela = PackedStringArray("ffb8da", "d9c6ff", "ffe0ad")
+peluang_nyala = 0.58
+jumlah_balkon = 1
+jumlah_ac = 1
+detail_toko = true
+cahaya_toko = PackedStringArray("f2b4d6", "d8c8ff")
+neon_toko = PackedStringArray("ff52b8", "68e8ff")
+poster_toko = PackedStringArray("ORKES\nMALAM", "PIRINGAN\nLANGKA")
+props_toko = 2
+posisi_pipa_kanan = true
+
+[node name="LampuDansa" type="OmniLight3D" parent="RumahDansa"]
+position = Vector3(-1.85, 2.72, 1.0)
+light_color = Color(1, 0.34, 0.72, 1)
+light_energy = 1.45
+light_volumetric_fog_energy = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 6.0
+omni_range = 4.0
+
+[node name="KantorPos77" parent="." instance=ExtResource("2")]
+position = Vector3(24, 0, 19)
+rotation = Vector3(0, -1.5707964, 0)
+lebar = 7.0
+tinggi = 14.0
+warna = "d2cbb6"
+aksen = "5a5a3a"
+neon = "42fff0"
+nama = "KANTOR POS 77"
+tahun = "1930"
+gaya = 0
+toko = PackedStringArray("POS", "PAKET KILAT")
+nomor_acak = 15
+hidup = true
+ruang_toko = PackedInt32Array(7, 9)
+warna_jendela = PackedStringArray("daf4db", "c3f0ec", "ffe4b0")
+peluang_nyala = 0.54
+jumlah_balkon = 0
+jumlah_ac = 1
+detail_toko = true
+cahaya_toko = PackedStringArray("e5efd8", "c4f0eb")
+neon_toko = PackedStringArray("ffaa4c", "4cf2df")
+poster_toko = PackedStringArray("PRANGKO\n2077", "KIRIM\nDRONE")
+papan_loket = PackedStringArray("KANTOR POS\nSURAT  •  WESEL\n08.00  -  21.00", "KURIR DRONE 24J")
+props_toko = 1
+
+[node name="PasarSeni" parent="." instance=ExtResource("2")]
+position = Vector3(24, 0, 26.5)
+rotation = Vector3(0, -1.5707964, 0)
+lebar = 8.0
+tinggi = 13.0
+warna = "dccfb4"
+aksen = "7a5a2a"
+neon = "ff9636"
+nama = "PASAR SENI"
+tahun = "1935"
+gaya = 2
+toko = PackedStringArray("LUKISAN", "PATUNG")
+nomor_acak = 16
+hidup = true
+ruang_toko = PackedInt32Array(10, 10)
+warna_jendela = PackedStringArray("ffdfa8", "f2d2c2", "d9c9fc")
+peluang_nyala = 0.6
+jumlah_balkon = 1
+jumlah_ac = 1
+detail_toko = true
+cahaya_toko = PackedStringArray("f5d4a6", "ecd8c4")
+neon_toko = PackedStringArray("ffbd59", "c792ff")
+poster_toko = PackedStringArray("LUKISAN\nBRAGA", "PATUNG\nPERUNGGU")
+papan_loket = PackedStringArray("", "PATUNG")
+props_toko = 0
+posisi_pipa_kanan = true
+
+[node name="LampuPasarSeni" type="OmniLight3D" parent="PasarSeni"]
+position = Vector3(1.9, 2.72, 1.0)
+light_color = Color(1, 0.72, 0.36, 1)
+light_energy = 1.4
+light_volumetric_fog_energy = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 6.0
+omni_range = 4.0
+
 [node name="PantulanBlokSelatan" type="ReflectionProbe" parent="."]
-position = Vector3(16.5, 2.0, 19.0)
-size = Vector3(10, 6, 22)
+position = Vector3(18.0, 2.0, 19.0)
+size = Vector3(12, 6, 22)
 origin_offset = Vector3(0, -0.6, 0)
 box_projection = true
 cull_mask = 1
@@ -160,8 +377,8 @@ intensity = 0.45
 blend_distance = 2.0
 
 [node name="PantulanBlokUtara" type="ReflectionProbe" parent="."]
-position = Vector3(20.5, 2.0, -7.5)
-size = Vector3(9, 6, 15)
+position = Vector3(18.0, 2.0, -3.5)
+size = Vector3(12, 6, 23)
 origin_offset = Vector3(0, -0.6, 0)
 box_projection = true
 cull_mask = 1

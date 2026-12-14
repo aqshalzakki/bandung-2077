@@ -55,9 +55,23 @@ Tidak ada tekstur atau aset baru. Jalan memakai `material/Aspal.tres` (genangan 
 
 De Zon, Rialto, Bank Dagang dan Apotek Santosa memakai tekstur beton dan logam Poly Haven CC0 yang sudah ada. `Beton.tres` diberi tint sesuai `warna` gedung, dan `Logam.tres` dipakai untuk plin fasad. Poster, kabel, pipa, rak obat, loket, dan barang pajangan dibuat dari geometri dan shader proyek. Teks kurs adalah data fiktif di `papan_loket`. Warna lampu, neon, dan judul poster bisa diedit pada instans gedung di `peta/ChunkJalanBraga.tscn`.
 
+Sejak Prioritas 6, seluruh 11 gedung dan 23 etalase Jalan Braga (Wisma Kencana, Gedung Sinar, Hotel Parahyangan 77, Toko De Zon, Bioskop Rialto, Bank Dagang, Apotek Santosa, Gedung Merapi, Rumah Dansa, Kantor Pos 77, dan Pasar Seni) memakai setelan fasad hidup dan `detail_toko` yang sama di `peta/ChunkJalanBraga.tscn`. Pajangan elektronik (`JAM & OPTIK`, `RADIO SINAR`, `PAKET KILAT`) membaca judul dari `papan_loket`, dan etalase `PATUNG` di Pasar Seni menampilkan tumpuan serta patung abstrak prosedural (tanpa aset eksternal tambahan).
+
 Mesin dan teko Kopi Djawa, meja loket, dan terminal bank memakai geometri prosedural proyek. Uap tipis Jalan Braga memakai shader `uap.gdshader` melalui scene partikel tersendiri.
 
 Aspal Jalan Braga memakai parameter instance `pengali_riak_lokal = 1.55` pada `basah.gdshader`. Tombol H tetap mengatur hujan melalui material aspal bersama. Nilai pengali default 1.0 dipakai oleh permukaan lain. Drone, kucing, dan hologram halte memakai mesh dan shader prosedural proyek.
+
+## Audio Jalan Braga
+
+Enam file OGG Vorbis (32 kHz, mono) disimpan di `assets/audio/braga/` dan diatur oleh `peta/audio_braga.gd` (`AudioBraga` di `peta/ChunkJalanBraga.tscn`). Semua aset berlisensi CC0 1.0 atau buatan proyek, berjalan sepenuhnya luring.
+
+| File | Pemakaian | Sumber & Lisensi | Penyesuaian |
+|---|---|---|---|
+| `assets/audio/braga/hujan.ogg` | Ambient hujan lokal di Jalan Braga (ikut tombol H). | [SpritePilot Free Sound Effects](https://spritepilot.com/free-sound-effects) (`ogg/ambient/rain.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz (13,2 dtk loop). |
+| `assets/audio/braga/radio.ogg` | Radio kecil di etalase Kopi Djawa (audio 3D, jangkauan 9 m). | [OpenGameArt — Short Loops Background Music Pack](https://opengameart.org/content/short-loops-background-music-pack) oleh Hernanda Cahyo Kurniawan (`Swinging Sweet_0.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz (24,9 dtk loop). |
+| `assets/audio/braga/obrolan.ogg` | Gumaman obrolan pasangan pejalan kaki di trotoar (audio 3D, jangkauan 7 m). | [OpenGameArt — Crowd Shouting/Speaking Ambience](https://opengameart.org/content/crowd-shoutingspeaking-ambience) oleh StarNinjas (`crowd_shouting.ogg`, **CC0 1.0**). | Dipotong 12 dtk dengan crossfade 1 dtk, bandpass 220–1850 Hz agar terdengar hangat seperti gumaman trotoar, mono 32 kHz. |
+| `assets/audio/braga/kendaraan.ogg` | Dengung motor listrik angkot dan skuter (audio 3D, pitch mengikuti laju). | Sintesis dengung harmonik motor listrik dibuat di proyek (CC0/milik proyek), dipadukan tekstur ban basah dari [OpenGameArt — Rain in the Gutter Loop](https://opengameart.org/content/rain-gutter-loop) oleh Ogrebane (`rain-gutter-loop_0.mp3`, **CC0 1.0**). | Loop mulus 4,0 dtk (frekuensi kelipatan bulat 88–704 Hz + tekstur lowpass 65–480 Hz dengan crossfade 0,5 dtk), mono 32 kHz. File mentah `fan_interval.wav` dari sesi sebelumnya tidak dipakai karena asal URL-nya tidak terverifikasi. |
+| `assets/audio/braga/langkah_1.ogg`, `langkah_2.ogg` | Langkah kaki kurir saat berjalan/berlari di Jalan Braga. | [Kenney — RPG Audio](https://kenney.nl/assets/rpg-audio) oleh Kenney (`footstep00.ogg`, `footstep02.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz. |
 
 ## Karakter wanita (tahap 4)
 

@@ -208,8 +208,8 @@ func bangun_detail_toko(d, f: Transform3D, jumlah: int, slot: float) -> void:
 
 	# Props di ujung fasad, menyisakan ruang lewat di sisi luar trotoar.
 	var px := -sisi * (lebar * 0.5 - 0.68)
-	[d.pots, d.crates, d.bin][props_toko].call(f.translated(Vector3(0, 0.08, 0.04)), px)
-	solid(px, 0.5, 0.38, 1.16, 0.84, 0.62)
+	[d.pots, d.crates, d.bin][props_toko].call(f.translated(Vector3(0, 0.08, -0.02)), px)
+	solid(px, 0.5, 0.24, 1.0, 0.84, 0.44)
 
 const AC_KIPAS = preload("res://komponen/AcKipas.tscn")
 

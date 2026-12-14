@@ -25,6 +25,11 @@ func _ready():
 	box(-0.28, 0, 0.335, 0.16, 0.42, 0.012, Color(warna).darkened(0.25).to_html(false))
 	for s in [-1, 1]:
 		box(s * 0.3, -0.3, 0.17, 0.04, 0.04, 0.38, "2a2f36", 0, 0.01)
+	for node in find_children("*", "GeometryInstance3D", true, false):
+		var g := node as GeometryInstance3D
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.visibility_range_end = 35.0
+		g.visibility_range_end_margin = 2.0
 	set_process(not Engine.is_editor_hint())
 
 func _process(delta):

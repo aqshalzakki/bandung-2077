@@ -10,7 +10,6 @@ extends "res://peta/chunk.gd"
 ## Braga tidak saling menggambar di balik blok; rincian memakai visibility range.
 
 const PAGAR = preload("res://komponen/PagarProyek.tscn")
-const GEDUNG = preload("res://komponen/GedungArtDeco.tscn")
 const LAMPU = preload("res://komponen/LampuKlasik.tscn")
 const PAPAN_NEON = preload("res://komponen/PapanNeon.tscn")
 const PAPAN_REKLAME = preload("res://komponen/PapanReklame.tscn")
@@ -19,22 +18,6 @@ const DETAIL = preload("res://komponen/DetailGang.tscn")
 const ASPAL = preload("res://material/Aspal.tres")
 const BETON = preload("res://material/Beton.tres")
 const UAP_BRAGA = preload("res://komponen/UapBraga.tscn")
-
-# [lebar, tinggi, gaya, nama, tahun, warna, aksen, neon, toko...]
-const BARAT := [
-	[8.0, 14.0, 0, "WISMA KENCANA", "1928", "d8ccb0", "8a6a3c", MINT, ["ROTI ANEKA", "KAIN DJAWA"]],
-	[7.0, 12.5, 1, "GEDUNG SINAR", "1934", "c9d3c8", "3f6b5e", PINK, ["JAM & OPTIK", "RADIO SINAR"]],
-	[8.0, 16.0, 2, "HOTEL PARAHYANGAN 77", "1931", "e2d6bf", "7a4a3a", GOLD, ["KOPI DJAWA", "LOBI HOTEL"]],
-]
-const TIMUR := [
-	[8.0, 18.0, 0, "GEDUNG MERAPI", "1927", "e0d2b2", "8a6a3c", GOLD, ["ROTI SARI", "BUTIK NONA"]],
-	[7.5, 12.0, 1, "RUMAH DANSA", "1938", "d8c4cc", "6e2f5a", PINK, ["DANSA", "PIRINGAN HITAM"]],
-	[7.0, 14.0, 0, "KANTOR POS 77", "1930", "d2cbb6", "5a5a3a", MINT, ["POS", "PAKET KILAT"]],
-	[8.0, 13.0, 2, "PASAR SENI", "1935", "dccfb4", "7a5a2a", GOLD, ["LUKISAN", "PATUNG"]],
-]
-
-## Gedung contoh mode hidup (tahap "lebih hidup" 1): GEDUNG MERAPI, sisi timur.
-const GEDUNG_HIDUP := 13
 
 func _ready():
 	# Jalan dan trotoar.
@@ -71,23 +54,12 @@ func _ready():
 	penghalang(2.55, 12, -15, 15, 12)
 	penghalang(5.6, 12, 19.5, 30.5, 10)
 	penghalang(24, 32, -15, 30.5, 12)
-	# Gedung yang telah didetailkan diatur langsung di ChunkJalanBraga.tscn.
-	# Isi bagian deretan yang masih menggunakan konfigurasi awal.
-	var z := -15.0
-	for i in BARAT.size():
-		z += BARAT[i][0] / 2
-		gedung(BARAT[i], Vector3(12, 0, z), PI / 2, i + 1)
-		z += BARAT[i][0] / 2
-	z = 0.0
-	for i in TIMUR.size():
-		z += TIMUR[i][0] / 2
-		gedung(TIMUR[i], Vector3(24, 0, z), -PI / 2, i + 13)
-		z += TIMUR[i][0] / 2
+	# Seluruh 11 gedung Jalan Braga diatur langsung di ChunkJalanBraga.tscn.
 	# Lampu klasik di tepi trotoar, lengan sejajar jalan.
 	for lz in [-10.0, 0.0, 10.0, 23.0]:
-		pasang(LAMPU, Vector3(13.55, 0.08, lz), PI / 2)
+		pasang(LAMPU, Vector3(13.65, 0.08, lz), PI / 2)
 	for lz in [-5.0, 5.0, 15.0, 25.0]:
-		pasang(LAMPU, Vector3(22.45, 0.08, lz), PI / 2)
+		pasang(LAMPU, Vector3(22.35, 0.08, lz), PI / 2)
 	# Papan neon menjorok dari muka gedung, di atas kanopi etalase.
 	for p in [[12.81, -7.5, -1, "HOTEL", GOLD], [12.81, 7.0, -1, "BAR", PINK], [23.19, -1.0, 1, "DANSA", PINK], [23.19, 15.5, 1, "RIALTO", MINT]]:
 		pasang(PAPAN_NEON, Vector3(p[0], 5.6, p[1]), 0.0, {"sisi": p[2], "teks": p[3], "neon": p[4]})
@@ -99,7 +71,7 @@ func _ready():
 	var bangku = DETAIL.instantiate()
 	add_child(bangku)
 	for bz in [-5.0, 5.0, 26.0]:
-		var geser := 0.28 if bz == 26.0 else 0.0 # Ruang lewat di depan etalase Rialto.
+		var geser := 0.28 # Menempel tepi kerb agar ruang lewat etalase tetap lebar.
 		bangku.piece(f, "benda", Vector3(13.45 + geser, 0.5, bz), Vector3(0.42, 0.07, 1.6), "6b4a32")
 		bangku.piece(f, "benda", Vector3(13.25 + geser, 0.78, bz), Vector3(0.06, 0.5, 1.6), "6b4a32")
 		for s in [-1, 1]:
@@ -114,21 +86,3 @@ func _ready():
 	uap_kopi.amount = 4
 	pasang(UAP_BRAGA, Vector3(21.81, 0.02, -7.5)).name = "UapGotUtara"
 	pasang(UAP_BRAGA, Vector3(14.19, 0.02, 22.9)).name = "UapGotSelatan"
-
-func gedung(data: Array, pos: Vector3, yaw: float, nomor: int):
-	var isi := {
-		"lebar": data[0], "tinggi": data[1], "gaya": data[2], "nama": data[3], "tahun": data[4],
-		"warna": data[5], "aksen": data[6], "neon": data[7], "toko": PackedStringArray(data[8]),
-		"nomor_acak": nomor, "dalam": 3.0,
-		"hidup": nomor == GEDUNG_HIDUP,
-	}
-	if nomor == 3:
-		isi.merge({
-			"hidup": true, "detail_toko": true, "ruang_toko": PackedInt32Array([11, 7]),
-			"cahaya_toko": PackedStringArray(["ffc688", "e9d8c8"]),
-			"neon_toko": PackedStringArray([GOLD, "8cd6fc"]),
-			"poster_toko": PackedStringArray(["KOPI\nTUBRUK", "KAMAR\nTERSEDIA"]),
-			"papan_loket": PackedStringArray(["", "RESEPSIONIS\n24 JAM"]),
-			"jumlah_balkon": 1, "jumlah_ac": 1,
-		}, true)
-	pasang(GEDUNG, pos, yaw, isi)

@@ -426,6 +426,20 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
 4. `peta/suasana_braga.gd` memuat drone patroli, hologram info angkot,
    dan kucing trotoar Rialto. Etalase tertentu memakai neon berkedip dan
    riak hujan Jalan Braga diperkuat lewat parameter instance aspal.
+5. `peta/audio_braga.gd` mengatur audio Jalan Braga dari status hujan,
+   kedekatan radio Kopi Djawa, obrolan NPC, laju kendaraan, serta langkah
+   kurir. File OGG bersumber CC0 di `assets/audio/braga/`, dengan sumber
+   dan penyesuaian tercatat di `MATERIAL.md`.
+6. Seluruh 11 gedung dan 23 etalase Jalan Braga (termasuk Wisma Kencana,
+   Gedung Sinar, Hotel Parahyangan 77, Gedung Merapi, Rumah Dansa, Kantor
+   Pos 77, dan Pasar Seni) kini diatur langsung di `peta/ChunkJalanBraga.tscn`
+   dengan `hidup = true`, `detail_toko = true`, variasi gaya/warna/neon/props
+   tanpa kembar berdekatan, serta pajangan patung dan label elektronik yang
+   dapat diedit lewat Inspector (`papan_loket`). Kedua trotoar tersambung
+   penuh 44,20/44,60 m hingga pagar proyek; kedua `ReflectionProbe` diperluas
+   menutup seluruh Jalan Braga, ditambah 2 lampu aksen lokal timur-selatan
+   (`LampuDansa`, `LampuPasarSeni`) tanpa bayangan, serta `AcKipas` memakai
+   `cast_shadow = OFF` dan `visibility_range_end = 35 m`.
 
 ## Cara menjalankan dan mengecek
 

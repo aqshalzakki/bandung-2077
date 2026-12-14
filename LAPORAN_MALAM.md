@@ -68,3 +68,43 @@ Branch lokal `malam/braga-hidup`, mulai dari `3329542`. Uji render memakai Godot
 | Braga dari utara | 84,1 | 11,89 |
 | Braga dari selatan | 83,6 | 11,96 |
 | Simpang | 116,8 | 8,56 |
+
+## 5. Audio Jalan Braga
+
+- `peta/audio_braga.gd` (`AudioBraga` di `peta/ChunkJalanBraga.tscn`) memutar lima lapis suara lokal Jalan Braga: hujan (terikat tombol H), radio kecil di meja etalase Kopi Djawa (jangkauan 9 m), gumaman obrolan mengikuti pasangan pejalan kaki yang sedang berhenti (jangkauan 7 m), dengung motor listrik pada angkot dan skuter yang pitch-nya mengikuti laju kendaraan, serta langkah kaki kurir saat berjalan/berlari di Jalan Braga.
+- Semua enam file OGG (32 kHz mono) di `assets/audio/braga/` memakai aset CC0 1.0 terverifikasi (SpritePilot, OpenGameArt/Hernanda Cahyo Kurniawan, OpenGameArt/StarNinjas, OpenGameArt/Ogrebane, Kenney) serta sintesis dengung motor listrik buatan proyek. Sumber dan penyesuaian tercatat di `MATERIAL.md`. File `fan_interval.wav` dari sesi sebelumnya tidak dipakai karena URL asalnya tidak terverifikasi.
+- Etalase Kopi Djawa mendapat model radio kecil berantena dan indikator LED di sudut kanan meja. Gang pertama dan karakter kurir tidak diubah dan bebas dari pemutar audio baru.
+- Screenshot [radio Kopi Djawa, warga, dan kendaraan Jalan Braga](preview/malam-05-suara.png).
+- Uji manual dengan F5. Masuk ke Jalan Braga, dengarkan hujan (tekan H dua kali untuk memastikan audio hujan ikut mati/nyala), dekati Kopi Djawa untuk mendengar radio, berdiri di dekat pasangan pejalan kaki yang sedang mengobrol, dengarkan dengung angkot/motor saat melintas dan melambat, lalu berjalan/berlari untuk mendengar langkah kaki. Kembali ke gang pertama untuk memastikan audio lokal Jalan Braga berhenti.
+- Uji headless `uji_p5.gd` lolos seluruh pengecekan: 2 mesin kendaraan, 2 sampel langkah, hujan/radio/obrolan terpasang dan aktif lokal di Braga, tombol H meredam dan menyalakan hujan tanpa mematikan radio, 6 langkah terpicu saat kurir bergerak, semua pemutar berhenti saat kembali ke gang, dan semua 6 bus audio mengeluarkan PCM non-senyap (max RMS 0,00046–0,01355). Putaran 25,30 dtk (y min -0,003 m) dan 10 pembatas lolos.
+- Pada run render sandbox, Godot mencetak pesan gagal membuat folder cache shader `user://` saat startup (perilaku sandbox yang sama dengan prioritas sebelumnya); seluruh shader dan audio tetap berjalan normal.
+
+| Titik | FPS | ms/frame |
+|---|---:|---:|
+| Spawn | 67,4 | 14,84 |
+| Braga dari utara | 84,9 | 11,77 |
+| Braga dari selatan | 84,5 | 11,84 |
+| Simpang | 118,8 | 8,42 |
+| Kopi Djawa | 95,4 | 10,48 |
+| Trotoar warga | 94,7 | 10,56 |
+| Kendaraan Braga | 83,6 | 11,96 |
+
+## 6. Seluruh blok Jalan Braga
+
+- Ketujuh gedung yang sebelumnya masih polos atau dibuat lewat skrip (`WismaKencana`, `GedungSinar`, `HotelParahyangan77`, `GedungMerapi`, `RumahDansa`, `KantorPos77`, `PasarSeni`) dipindahkan ke `peta/ChunkJalanBraga.tscn` dengan kualitas penuh (`hidup = true`, `detail_toko = true`), sehingga seluruh **11 gedung** dan **23 etalase** Jalan Braga hidup serta dapat diedit langsung dari Inspector.
+- Warna, gaya mahkota (`0-1-2-0-1` di barat, `2-1-0-1-0-2` di timur), palet neon, props trotoar, poster, dan interior dibuat bervariasi tanpa kembar berdekatan maupun seberang jalan (`GedungSinar` diubah ke abu biru retro agar tidak menyerupai `ApotekSantosa`). Pajangan elektronik membaca judul dari `papan_loket` (`ARLOJI • OPTIK`, `RADIO • AMPLIFIER`, `KURIR DRONE 24J`), dan etalase `PATUNG` di `PasarSeni` menampilkan tumpuan serta patung abstrak perunggu/marmer.
+- Jalur kedua trotoar dirapikan: semua 3 bangku barat digeser 0,28 m ke tepi kerb, tiang `LampuKlasik` digeser 0,10 m mendekati kerb (`x = 13,65` dan `22,35`), kotak collision `props_toko` dirampingkan mengikuti bentuk fisiknya (`z = 0,46 m`), dan sisi pipa/props diatur menjauhi tiang lampu. Hasilnya koridor trotoar barat dan timur keduanya tersambung penuh `44,20 / 44,60 m` hingga pagar proyek (`z = 29,5..29,8`).
+- Optimasi performa: `AcKipas` mematikan `cast_shadow` dan memakai `visibility_range_end = 35 m`; jumlah `ReflectionProbe` tetap 2 (diperluas mencakup seluruh Jalan Braga tanpa menyentuh gang pertama); hanya ditambah 2 lampu aksen lokal timur-selatan (`LampuDansa`, `LampuPasarSeni`) tanpa bayangan dengan fade 16–22 m.
+- Screenshot [seluruh blok Jalan Braga dari utara, selatan, dan ujung Pasar Seni/Rialto](preview/malam-06-semua-blok.png).
+- Uji manual dengan F5. Susuri trotoar barat dari utara ke selatan (Wisma Kencana → Gedung Sinar → Hotel Parahyangan 77 → Toko De Zon → Bioskop Rialto) lalu kembali lewat trotoar timur (Pasar Seni → Kantor Pos 77 → Rumah Dansa → Gedung Merapi → Apotek Santosa → Bank Dagang). Pastikan seluruh 23 etalase menyala dengan interior beragam, tidak ada trotoar yang menyangkut, dan angka HUD tetap ≥ 60 FPS.
+- Uji otomatis lengkap lolos 100% tanpa gagal: `uji_p6.gd --p6` (11/11 gedung hidup, 23/23 etalase hidup, trotoar barat & timur 44,20/44,60 m), `uji_p1.gd`, `uji_p2.gd` (`keluar_jalur=0`, `overlap=0`), `uji_p3.gd` (`gagal=0`, `overlap=0`), `uji_p4.gd`, `uji_p5.gd`, serta `uji_jalur.gd` (putaran 25,30 dtk, y min -0,003 m, 10 pembatas OK).
+- Catatan: pesan sandbox gagal membuat folder cache shader `user://` tetap muncul saat peluncuran render di sandbox; seluruh visual, audio, dan performa berjalan normal.
+
+| Titik | FPS | ms/frame |
+|---|---:|---:|
+| Spawn | 67,2 | 14,88 |
+| Braga dari utara | 80,2 | 12,46 |
+| Braga dari selatan | 78,8 | 12,69 |
+| Simpang | 116,5 | 8,58 |
+| Suasana tengah | 80,2 | 12,46 |
+| Ujung selatan | 105,8 | 9,45 |
