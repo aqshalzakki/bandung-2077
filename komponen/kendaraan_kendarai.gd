@@ -10,8 +10,11 @@ const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 @export var warna_bodi := "2a6d85"
 @export var warna_aksen := "42fff0"
 
+enum Transisi { DIAM, NAIK, TURUN }
+
 var visual := Node3D.new()
 var kursi := Node3D.new()
+var pintu_kiri: Node3D
 var rig_cam := Node3D.new()
 var arm_cam := SpringArm3D.new()
 var cam := Camera3D.new()
@@ -22,6 +25,11 @@ var kurir: CharacterBody3D
 var kurir_col: CollisionShape3D
 var kurir_skel: Skeleton3D
 var dikendarai := false
+var transisi := Transisi.DIAM
+var t_transisi := 0.0
+var dur_transisi := 0.55
+var asal_tf := Transform3D.IDENTITY
+var tujuan_tf := Transform3D.IDENTITY
 var cam_yaw := 0.0
 var cam_pitch := -0.18
 var jeda_interaksi := 0.0
@@ -204,6 +212,18 @@ func bangun_mobil() -> void:
 		kotak(visual, Vector3(s * 0.54, 0.66, -1.62), Vector3(0.34, 0.10, 0.04), lampu_rem_mat)
 	kotak(visual, Vector3(0, 0.62, 1.615), Vector3(1.42, 0.03, 0.02), m_aksen)
 
+	# Pintu kiri mobil berengsel di depan (+Z) agar terbuka mulus saat naik/turun
+	pintu_kiri = Node3D.new()
+	pintu_kiri.name = "PintuKiri"
+	pintu_kiri.position = Vector3(0.77, 0.56, 0.58)
+	visual.add_child(pintu_kiri)
+	kotak(pintu_kiri, Vector3(0.02, 0.0, -0.58), Vector3(0.06, 0.48, 1.16), m_bodi)
+	kotak(pintu_kiri, Vector3(0.02, 0.42, -0.58), Vector3(0.05, 0.36, 1.02), m_kaca)
+	kotak(pintu_kiri, Vector3(0.055, -0.06, -0.58), Vector3(0.02, 0.04, 1.08), m_aksen)
+
+	kursi.position = Vector3(0.22, 0.08, -0.10)
+	kursi.rotation = Vector3(0, PI, 0)
+
 	lampu_depan = OmniLight3D.new()
 	lampu_depan.position = Vector3(0, 0.75, 2.1)
 	lampu_depan.light_color = Color("fff0d1")
@@ -291,6 +311,10 @@ func _physics_process(dt: float) -> void:
 		if joy_id >= 0 and Input.is_joy_button_pressed(joy_id, JOY_BUTTON_X):
 			tekan_interaksi = true
 
+	if transisi != Transisi.DIAM:
+		proses_transisi(dt)
+		return
+
 	if dikendarai:
 		proses_mengemudi(dt)
 		if tekan_interaksi:
@@ -322,23 +346,22 @@ func _physics_process(dt: float) -> void:
 			prompt_label.visible = false
 
 func naik() -> void:
-	dikendarai = true
-	jeda_interaksi = 0.45
+	if dikendarai or transisi != Transisi.DIAM:
+		return
+	jeda_interaksi = 0.55
 	kurir.set("sedang_mengemudi", true)
 	if kurir_col != null:
 		kurir_col.disabled = true
-	if jenis == 1:
-		# Di motor, MC tetap terlihat duduk di jok dengan pose mengendarai.
-		kurir.visible = true
-		kurir.model.visible = true
-		kurir.model.rotation = Vector3.ZERO
-		if kurir.tree != null:
-			kurir.tree.active = false
-		terapkan_pose_duduk()
-		kurir.global_transform = kursi.global_transform
-	else:
-		kurir.visible = false
-		kurir.process_mode = Node.PROCESS_MODE_DISABLED
+	kurir.visible = true
+	kurir.model.visible = true
+	kurir.model.rotation = Vector3.ZERO
+	if kurir.tree != null:
+		kurir.tree.active = false
+	asal_tf = kurir.global_transform
+	tujuan_tf = kursi.global_transform
+	dur_transisi = 0.68 if jenis == 0 else 0.52
+	t_transisi = 0.0
+	transisi = Transisi.NAIK
 	cam_yaw = 0.0
 	cam_pitch = -0.18
 	cam.current = true
@@ -349,29 +372,94 @@ func naik() -> void:
 		prompt_label.visible = false
 
 func turun() -> void:
+	if not dikendarai or transisi != Transisi.DIAM:
+		return
 	dikendarai = false
-	jeda_interaksi = 0.45
+	jeda_interaksi = 0.55
 	engine_force = 0.0
 	brake = 24.0
 	visual.rotation.z = 0.0
 	lampu_depan.visible = false
-	var keluar := global_position + global_transform.basis.x * (1.45 if jenis == 0 else 1.05) + Vector3.UP * 0.15
-	kurir.global_transform = Transform3D(Basis.IDENTITY, keluar)
-	kurir.model.rotation = Vector3(0, rotation.y + PI, 0)
-	kurir.velocity = Vector3.ZERO
+	var keluar := global_position + global_transform.basis.x * (1.45 if jenis == 0 else 1.05) + Vector3.UP * 0.05
+	asal_tf = kursi.global_transform
+	tujuan_tf = Transform3D(Basis(Vector3.UP, rotation.y + PI), keluar)
 	kurir.visible = true
 	kurir.model.visible = true
-	if kurir_skel != null:
-		kurir_skel.reset_bone_poses()
-	if kurir.tree != null:
-		kurir.tree.active = true
-	if kurir_col != null:
-		kurir_col.disabled = false
 	kurir.process_mode = Node.PROCESS_MODE_INHERIT
-	kurir.set("sedang_mengemudi", false)
-	var cam_kurir := kurir.arm.get_child(0) as Camera3D
-	if cam_kurir != null:
-		cam_kurir.current = true
+	if kurir.tree != null:
+		kurir.tree.active = false
+	dur_transisi = 0.58 if jenis == 0 else 0.45
+	t_transisi = 0.0
+	transisi = Transisi.TURUN
+
+func proses_transisi(dt: float) -> void:
+	engine_force = 0.0
+	brake = 24.0
+	t_transisi += dt
+	var u := clampf(t_transisi / dur_transisi, 0.0, 1.0)
+	var s := smoothstep(0.0, 1.0, u)
+
+	if transisi == Transisi.NAIK:
+		if jenis == 0:
+			# Pintu mobil terbuka lalu menutup setelah MC masuk kabin
+			var buka := smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.68, 1.0, u))
+			if pintu_kiri != null:
+				pintu_kiri.rotation.y = -1.08 * buka
+			var gerak := smoothstep(0.18, 0.72, u)
+			kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
+			terapkan_pose_duduk(gerak)
+			kurir.visible = u < 0.76
+		else:
+			# MC melangkah & mengayunkan kaki naik ke jok motor
+			var tf := asal_tf.interpolate_with(tujuan_tf, s)
+			tf.origin.y += sin(s * PI) * 0.24
+			kurir.global_transform = tf
+			terapkan_pose_duduk(s)
+		if u >= 1.0:
+			transisi = Transisi.DIAM
+			dikendarai = true
+			if pintu_kiri != null:
+				pintu_kiri.rotation.y = 0.0
+			if jenis == 0:
+				kurir.visible = false
+				kurir.process_mode = Node.PROCESS_MODE_DISABLED
+			else:
+				kurir.global_transform = kursi.global_transform
+				terapkan_pose_duduk(1.0)
+	elif transisi == Transisi.TURUN:
+		if jenis == 0:
+			var buka := smoothstep(0.0, 0.30, u) * (1.0 - smoothstep(0.68, 1.0, u))
+			if pintu_kiri != null:
+				pintu_kiri.rotation.y = -1.08 * buka
+			var gerak := smoothstep(0.22, 0.78, u)
+			kurir.visible = u > 0.16
+			kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
+			terapkan_pose_duduk(1.0 - gerak)
+		else:
+			var tf := asal_tf.interpolate_with(tujuan_tf, s)
+			tf.origin.y += sin(s * PI) * 0.20
+			kurir.global_transform = tf
+			terapkan_pose_duduk(1.0 - s)
+		if u >= 1.0:
+			transisi = Transisi.DIAM
+			if pintu_kiri != null:
+				pintu_kiri.rotation.y = 0.0
+			kurir.global_transform = Transform3D(Basis.IDENTITY, tujuan_tf.origin)
+			kurir.model.rotation = Vector3(0, rotation.y + PI, 0)
+			kurir.velocity = Vector3.ZERO
+			kurir.visible = true
+			kurir.model.visible = true
+			if kurir_skel != null:
+				kurir_skel.reset_bone_poses()
+			if kurir.tree != null:
+				kurir.tree.active = true
+			if kurir_col != null:
+				kurir_col.disabled = false
+			kurir.process_mode = Node.PROCESS_MODE_INHERIT
+			kurir.set("sedang_mengemudi", false)
+			var cam_kurir := kurir.arm.get_child(0) as Camera3D
+			if cam_kurir != null:
+				cam_kurir.current = true
 
 func putar_tulang(nama: String, euler: Vector3) -> void:
 	if kurir_skel == null:
@@ -382,23 +470,23 @@ func putar_tulang(nama: String, euler: Vector3) -> void:
 	var rest_q := kurir_skel.get_bone_rest(idx).basis.get_rotation_quaternion()
 	kurir_skel.set_bone_pose_rotation(idx, rest_q * Quaternion.from_euler(euler))
 
-func terapkan_pose_duduk() -> void:
+func terapkan_pose_duduk(bobot := 1.0) -> void:
 	if kurir_skel == null:
 		return
 	kurir_skel.reset_bone_poses()
-	# Condongkan badan sedikit ke depan ke arah setang
-	putar_tulang("mixamorig_Spine", Vector3(0.16, 0.0, 0.0))
-	putar_tulang("mixamorig_Spine1", Vector3(0.14, 0.0, 0.0))
-	# Paha maju & membuka mengapit bodi motor, lutut menekuk ke bawah
-	putar_tulang("mixamorig_LeftUpLeg", Vector3(1.18, 0.0, -0.40))
-	putar_tulang("mixamorig_RightUpLeg", Vector3(1.18, 0.0, 0.40))
-	putar_tulang("mixamorig_LeftLeg", Vector3(-1.26, 0.0, 0.0))
-	putar_tulang("mixamorig_RightLeg", Vector3(-1.26, 0.0, 0.0))
-	# Lengan menjulur tepat ke pegangan setang
-	putar_tulang("mixamorig_LeftArm", Vector3(-0.14, 0.0, 1.18))
-	putar_tulang("mixamorig_RightArm", Vector3(-0.14, 0.0, -1.18))
-	putar_tulang("mixamorig_LeftForeArm", Vector3(0.0, 0.0, 0.16))
-	putar_tulang("mixamorig_RightForeArm", Vector3(0.0, 0.0, -0.16))
+	var w := clampf(bobot, 0.0, 1.0)
+	if w <= 0.001:
+		return
+	putar_tulang("mixamorig_Spine", Vector3(0.16, 0.0, 0.0) * w)
+	putar_tulang("mixamorig_Spine1", Vector3(0.14, 0.0, 0.0) * w)
+	putar_tulang("mixamorig_LeftUpLeg", Vector3(1.18, 0.0, -0.40) * w)
+	putar_tulang("mixamorig_RightUpLeg", Vector3(1.18, 0.0, 0.40) * w)
+	putar_tulang("mixamorig_LeftLeg", Vector3(-1.26, 0.0, 0.0) * w)
+	putar_tulang("mixamorig_RightLeg", Vector3(-1.26, 0.0, 0.0) * w)
+	putar_tulang("mixamorig_LeftArm", Vector3(-0.14, 0.0, 1.18) * w)
+	putar_tulang("mixamorig_RightArm", Vector3(-0.14, 0.0, -1.18) * w)
+	putar_tulang("mixamorig_LeftForeArm", Vector3(0.0, 0.0, 0.16) * w)
+	putar_tulang("mixamorig_RightForeArm", Vector3(0.0, 0.0, -0.16) * w)
 
 func proses_mengemudi(dt: float) -> void:
 	var gas := gas_uji

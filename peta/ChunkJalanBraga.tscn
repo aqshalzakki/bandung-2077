@@ -14,6 +14,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/braga/langkah_2.ogg" id="12"]
 [ext_resource type="AudioStream" path="res://assets/audio/braga/masak_batagor.ogg" id="13"]
 [ext_resource type="PackedScene" path="res://komponen/KendaraanKendarai.tscn" id="14"]
+[ext_resource type="Script" path="res://peta/hidup_braga.gd" id="15"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/kota_malam.ogg" id="16"]
 
 [node name="ChunkJalanBraga" type="Node3D"]
 script = ExtResource("1")
@@ -26,6 +28,9 @@ script = ExtResource("3")
 [node name="SuasanaBraga" type="Node3D" parent="."]
 script = ExtResource("5")
 
+[node name="HidupBraga" type="Node3D" parent="."]
+script = ExtResource("15")
+
 [node name="AudioBraga" type="Node3D" parent="."]
 script = ExtResource("6")
 suara_hujan = ExtResource("7")
@@ -33,6 +38,7 @@ suara_kendaraan = ExtResource("8")
 suara_obrolan = ExtResource("9")
 suara_radio = ExtResource("10")
 suara_masak = ExtResource("13")
+suara_kota = ExtResource("16")
 suara_langkah = Array[AudioStream]([ExtResource("11"), ExtResource("12")])
 
 [node name="MotorBraga" parent="." instance=ExtResource("14")]

@@ -73,6 +73,7 @@ Enam file OGG Vorbis (32 kHz, mono) disimpan di `assets/audio/braga/` dan diatur
 | `assets/audio/braga/kendaraan.ogg` | Dengung motor listrik angkot dan skuter (audio 3D, pitch mengikuti laju). | Sintesis dengung harmonik motor listrik dibuat di proyek (CC0/milik proyek), dipadukan tekstur ban basah dari [OpenGameArt — Rain in the Gutter Loop](https://opengameart.org/content/rain-gutter-loop) oleh Ogrebane (`rain-gutter-loop_0.mp3`, **CC0 1.0**). | Loop mulus 4,0 dtk (frekuensi kelipatan bulat 88–704 Hz + tekstur lowpass 65–480 Hz dengan crossfade 0,5 dtk), mono 32 kHz. File mentah `fan_interval.wav` dari sesi sebelumnya tidak dipakai karena asal URL-nya tidak terverifikasi. |
 | `assets/audio/braga/langkah_1.ogg`, `langkah_2.ogg` | Langkah kaki kurir saat berjalan/berlari di Jalan Braga. | [Kenney — RPG Audio](https://kenney.nl/assets/rpg-audio) oleh Kenney (`footstep00.ogg`, `footstep02.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz. |
 | `assets/audio/braga/masak_batagor.ogg` | Suara goreng/masak batagor di gerobak Gang Pertama (audio 3D, jangkauan 12 m). | Sintesis prosedural buatan proyek (minyak mendesis, wajan, gelembung kaldu). | Loop mulus 6,0 dtk, bandpass 140–7800 Hz, mono 32 kHz. |
+| `assets/audio/braga/kota_malam.ogg` | Dengung kota malam (city night hum + klakson samar kejauhan) di seluruh peta. | Sintesis prosedural buatan proyek (tanpa aset eksternal). | Loop mulus 10,0 dtk, bandpass 38–850 Hz, mono 32 kHz. |
 
 ## Model NPC organik (`assets/characters/npc_warga.glb`)
 

@@ -36,9 +36,15 @@ var kurir: Node3D
 
 func _ready() -> void:
 	var angkot := buat_kendaraan("AngkotListrik", 8.0, Vector3(1.72, 1.92, 3.48))
-	var motor := buat_kendaraan("MotorLintas", LURUS + BUSUR + 9.0, Vector3(0.72, 1.65, 1.86))
-	bentuk_angkot(angkot)
-	bentuk_motor(motor)
+	var motor := buat_kendaraan("MotorLintas", 24.5, Vector3(0.72, 1.65, 1.86))
+	var angkot2 := buat_kendaraan("AngkotDago", 41.0, Vector3(1.72, 1.92, 3.48))
+	var motor2 := buat_kendaraan("MotorKurir2", 57.5, Vector3(0.72, 1.65, 1.86))
+	var angkot3 := buat_kendaraan("AngkotCiroyom", 74.0, Vector3(1.72, 1.92, 3.48))
+	bentuk_angkot(angkot, warna_angkot, trayek)
+	bentuk_motor(motor, warna_motor, "638570")
+	bentuk_angkot(angkot2, Color("327fa8"), "07  DAGO")
+	bentuk_motor(motor2, Color("c97e34"), "4c5e8a")
+	bentuk_angkot(angkot3, Color("4a8f64"), "05  CIROYOM")
 	kurir = get_node_or_null(jalur_kurir) as Node3D
 	set_physics_process(not Engine.is_editor_hint())
 
@@ -118,18 +124,18 @@ func putaran(z: float, sudut: float) -> Transform3D:
 	var titik := Vector3(X_TENGAH + RADIUS * cos(sudut), 0.0, z + RADIUS * sin(sudut))
 	return Transform3D(Basis(Vector3.UP, -sudut), titik)
 
-func bentuk_angkot(angkot: Kendaraan) -> void:
+func bentuk_angkot(angkot: Kendaraan, warna: Color = warna_angkot, label_trayek: String = trayek) -> void:
 	var d = DETAIL.instantiate()
 	angkot.add_child(d)
 	var f := Transform3D.IDENTITY
 	var karet := "171924"
 	var kaca := "233749"
 	var krem := "d4d3be"
-	d.piece(f, "dinding", Vector3(0, 0.58, 0.0), Vector3(1.57, 0.67, 3.28), warna_angkot)
+	d.piece(f, "dinding", Vector3(0, 0.58, 0.0), Vector3(1.57, 0.67, 3.28), warna)
 	d.piece(f, "dinding", Vector3(0, 1.24, -0.06), Vector3(1.53, 0.82, 3.11), kaca)
 	d.piece(f, "dinding", Vector3(0, 1.74, -0.16), Vector3(1.55, 0.24, 2.93), krem)
 	d.piece(f, "dinding", Vector3(0, 1.55, 1.24), Vector3(1.54, 0.21, 0.31), krem, Vector3(0.27, 0, 0))
-	d.piece(f, "dinding", Vector3(0, 0.91, 1.40), Vector3(1.56, 0.25, 0.53), warna_angkot)
+	d.piece(f, "dinding", Vector3(0, 0.91, 1.40), Vector3(1.56, 0.25, 0.53), warna)
 	d.piece(f, "dinding", Vector3(0, 1.25, 1.54), Vector3(1.45, 0.50, 0.06), kaca, Vector3(-0.34, 0, 0))
 	d.piece(f, "dinding", Vector3(0, 1.27, -1.63), Vector3(1.42, 0.53, 0.07), kaca)
 	for sisi in [-1, 1]:
@@ -148,12 +154,14 @@ func bentuk_angkot(angkot: Kendaraan) -> void:
 	d.piece(f, "dinding", Vector3(0, 0.55, -1.66), Vector3(0.62, 0.14, 0.05), "d2b34f")
 	var papan := KIT.new()
 	angkot.add_child(papan)
-	papan.words(0, 1.55, 1.521, trayek, 0.11, "aeffdb", papan.FONT_MONO)
+	papan.words(0, 1.55, 1.521, label_trayek, 0.11, "aeffdb", papan.FONT_MONO)
 	for sisi in [-1, 1]:
 		papan.words(sisi * 0.812, 0.71, -0.51, "ANGKOT  LISTRIK", 0.104, "e5efdd").rotation.y = sisi * PI / 2
 	d.build()
+	for mesh: MultiMeshInstance3D in d.get_children():
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func bentuk_motor(motor: Kendaraan) -> void:
+func bentuk_motor(motor: Kendaraan, warna: Color = warna_motor, jaket: String = "638570") -> void:
 	var d = DETAIL.instantiate()
 	motor.add_child(d)
 	var f := Transform3D.IDENTITY
@@ -161,19 +169,19 @@ func bentuk_motor(motor: Kendaraan) -> void:
 	for z in [-0.62, 0.63]:
 		d.piece(f, "tabung", Vector3(0, 0.25, z), Vector3(0.50, 0.16, 0.50), gelap, Vector3(0, 0, PI * 0.5))
 		d.piece(f, "tabung", Vector3(0, 0.25, z), Vector3(0.25, 0.18, 0.25), "66768a", Vector3(0, 0, PI * 0.5))
-	d.piece(f, "dinding", Vector3(0, 0.43, -0.18), Vector3(0.37, 0.23, 1.02), warna_motor)
-	d.piece(f, "dinding", Vector3(0, 0.65, 0.39), Vector3(0.33, 0.53, 0.22), warna_motor, Vector3(-0.20, 0, 0))
+	d.piece(f, "dinding", Vector3(0, 0.43, -0.18), Vector3(0.37, 0.23, 1.02), warna)
+	d.piece(f, "dinding", Vector3(0, 0.65, 0.39), Vector3(0.33, 0.53, 0.22), warna, Vector3(-0.20, 0, 0))
 	d.piece(f, "dinding", Vector3(0, 0.63, -0.23), Vector3(0.33, 0.12, 0.64), gelap)
 	d.piece(f, "dinding", Vector3(0, 0.92, 0.40), Vector3(0.61, 0.043, 0.048), gelap)
 	d.piece(f, "led", Vector3(0, 0.73, 0.585), Vector3(0.19, 0.08, 0.022), "f2dfa7")
 	d.piece(f, "led", Vector3(0, 0.53, -0.71), Vector3(0.17, 0.048, 0.02), "fa4c7c")
 	d.piece(f, "bola", Vector3(0, 1.45, 0.17), Vector3(0.31, 0.32, 0.31), "bcd6ce")
 	d.piece(f, "bola", Vector3(0, 1.45, 0.29), Vector3(0.27, 0.17, 0.15), "24384b")
-	d.piece(f, "bola", Vector3(0, 1.11, -0.055), Vector3(0.46, 0.64, 0.31), "638570", Vector3(0.40, 0, 0))
+	d.piece(f, "bola", Vector3(0, 1.11, -0.055), Vector3(0.46, 0.64, 0.31), jaket, Vector3(0.40, 0, 0))
 	d.piece(f, "bola", Vector3(0, 0.755, -0.22), Vector3(0.33, 0.27, 0.28), gelap)
 	for sisi in [-1, 1]:
 		var x: float = sisi * 0.22
-		d.link(f, "tabung", Vector3(x, 1.21, 0.06), Vector3(x * 1.25, 0.925, 0.40), 0.11, "638570")
+		d.link(f, "tabung", Vector3(x, 1.21, 0.06), Vector3(x * 1.25, 0.925, 0.40), 0.11, jaket)
 		d.link(f, "tabung", Vector3(x * 0.72, 0.76, -0.22), Vector3(x, 0.65, 0.16), 0.13, gelap)
 		d.link(f, "tabung", Vector3(x, 0.65, 0.16), Vector3(x, 0.41, 0.085), 0.105, gelap)
 	d.build()

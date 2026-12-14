@@ -9,12 +9,14 @@ const SENYAP := -60.0
 @export var suara_obrolan: AudioStream
 @export var suara_radio: AudioStream
 @export var suara_masak: AudioStream
+@export var suara_kota: AudioStream
 @export var suara_langkah: Array[AudioStream] = []
 
 var kurir: CharacterBody3D
 var hujan: GPUParticles3D
 var pejalan: Node
 var pemutar_hujan: AudioStreamPlayer
+var pemutar_kota: AudioStreamPlayer
 var radio: AudioStreamPlayer3D
 var obrolan: AudioStreamPlayer3D
 var langkah: AudioStreamPlayer3D
@@ -47,6 +49,12 @@ func _ready() -> void:
 	pemutar_hujan.stream = sebagai_loop(suara_hujan)
 	pemutar_hujan.volume_db = SENYAP
 	add_child(pemutar_hujan)
+
+	pemutar_kota = AudioStreamPlayer.new()
+	pemutar_kota.name = "KotaMalam"
+	pemutar_kota.stream = sebagai_loop(suara_kota)
+	pemutar_kota.volume_db = SENYAP
+	add_child(pemutar_kota)
 
 	radio = buat_pemutar("RadioKopi", suara_radio, 9.0, self)
 	radio.position = Vector3(12.28, 1.30, 4.90)
@@ -96,9 +104,10 @@ func _physics_process(dt: float) -> void:
 	var di_gang := absf(posisi.x) < 3.4 and posisi.z >= -16.0 and posisi.z <= 16.5
 	var di_braga := posisi.x >= 11.2 and posisi.z >= -16.5 and posisi.z <= 31.0
 
-	# Hujan terdengar di seluruh peta (sedikit lebih teduh di dalam gang).
+	# Hujan & dengung kota malam terdengar di seluruh peta.
 	var hujan_nyala := hujan != null and hujan.emitting
 	redam(pemutar_hujan, hujan_nyala, -26.5 if di_gang else -24.0, dt)
+	redam(pemutar_kota, true, -28.0 if di_gang else -23.5, dt)
 
 	# Radio Kopi Djawa & suasana ramai Gang Pertama.
 	redam(radio, radio.global_position.distance_squared_to(posisi) < 81.0, -14.0, dt)
