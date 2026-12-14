@@ -1,9 +1,13 @@
 extends VehicleBody3D
-## Kendaraan VehicleBody3D yang bisa dinaiki & dikendarai (Mobil Listrik / Motor Listrik)
-## dengan suspensi & roda VehicleWheel3D terpisah, kamera otomatis, support Keyboard & Gamepad,
-## serta audio mesin dinamis.
+## Kendaraan VehicleBody3D (Mobil Listrik / Motor Listrik) dengan mesh Blender 5.3,
+## suspensi & roda VehicleWheel3D, animasi naik/turun, lampu sorot depan, cipratan ban,
+## klakson, dan umpan balik tabrakan realistis (suara, getar kamera, rumble gamepad).
 
+const MODEL_KENDARAAN := preload("res://assets/vehicles/kendaraan_cyber.glb")
 const SUARA_MESIN := preload("res://assets/audio/braga/kendaraan.ogg")
+const SUARA_TABRAK := preload("res://assets/audio/braga/tabrak.ogg")
+const SUARA_KLAKSON := preload("res://assets/audio/braga/klakson.ogg")
+const SUARA_PINTU := preload("res://assets/audio/braga/pintu.ogg")
 const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 
 @export_enum("Mobil Listrik", "Motor Listrik") var jenis := 0
@@ -19,11 +23,15 @@ var rig_cam := Node3D.new()
 var arm_cam := SpringArm3D.new()
 var cam := Camera3D.new()
 var audio_mesin := AudioStreamPlayer3D.new()
-var lampu_rem_mat := StandardMaterial3D.new()
-var lampu_depan: OmniLight3D
+var audio_sfx := AudioStreamPlayer3D.new()
+var lampu_rem_mat: StandardMaterial3D
+var lampu_sorot: SpotLight3D
+var cipratan: GPUParticles3D
 var kurir: CharacterBody3D
 var kurir_col: CollisionShape3D
 var kurir_skel: Skeleton3D
+var cuaca_hujan: GPUParticles3D
+
 var dikendarai := false
 var transisi := Transisi.DIAM
 var t_transisi := 0.0
@@ -33,7 +41,12 @@ var tujuan_tf := Transform3D.IDENTITY
 var cam_yaw := 0.0
 var cam_pitch := -0.18
 var jeda_interaksi := 0.0
+var jeda_tabrak := 0.0
+var jeda_klakson := 0.0
+var getar_kamera := 0.0
+var vel_lalu := Vector3.ZERO
 var gas_uji := 0.0
+var pintu_bunyi_tutup := false
 
 static var prompt_layer: CanvasLayer
 static var prompt_label: Label
@@ -42,7 +55,12 @@ static var pemilik_prompt: Node
 func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 1
+	contact_monitor = true
+	max_contacts_reported = 6
+	body_entered.connect(_on_body_entered)
+
 	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
+	cuaca_hujan = get_node_or_null("../../../Cuaca/Hujan") as GPUParticles3D
 	if kurir != null:
 		var cols := kurir.find_children("*", "CollisionShape3D", false, false)
 		if not cols.is_empty():
@@ -57,10 +75,11 @@ func _ready() -> void:
 	kursi.name = "KursiPengendara"
 	visual.add_child(kursi)
 
+	var bagian := ekstrak_mesh()
 	if jenis == 0:
-		bangun_mobil()
+		bangun_mobil(bagian)
 	else:
-		bangun_motor()
+		bangun_motor(bagian)
 
 	# Kamera mengemudi
 	rig_cam.name = "RigKamera"
@@ -73,12 +92,12 @@ func _ready() -> void:
 	s.radius = 0.14
 	arm_cam.shape = s
 	rig_cam.add_child(arm_cam)
-	cam.fov = 68
+	cam.fov = 68.0
 	cam.near = 0.05
 	cam.current = false
 	arm_cam.add_child(cam)
 
-	# Audio mesin 3D
+	# Audio mesin & SFX fisik (tabrak, klakson, pintu)
 	audio_mesin.name = "SuaraMesin"
 	if SUARA_MESIN is AudioStreamOggVorbis:
 		var loop := SUARA_MESIN.duplicate() as AudioStreamOggVorbis
@@ -89,7 +108,172 @@ func _ready() -> void:
 	audio_mesin.volume_db = -60.0
 	add_child(audio_mesin)
 
+	audio_sfx.name = "SuaraFisik"
+	audio_sfx.unit_size = 4.0
+	audio_sfx.max_distance = 24.0
+	add_child(audio_sfx)
+
+	buat_cipratan_ban()
 	pastikan_prompt_hud()
+
+func ekstrak_mesh() -> Dictionary:
+	var src := MODEL_KENDARAAN.instantiate()
+	var hasil := {}
+	for nama in ["MobilBodi", "MobilPintuKiri", "MotorBodi", "RodaMobil", "RodaMotor"]:
+		var node := src.find_child(nama, true, false) as MeshInstance3D
+		if node != null and node.mesh != null:
+			hasil[nama] = node.mesh
+	src.free()
+	return hasil
+
+func siapkan_material_mesh(mi: MeshInstance3D) -> void:
+	if mi.mesh == null:
+		return
+	for i in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(i)
+		if m == null:
+			continue
+		var nama := m.resource_name
+		var dup := m.duplicate() as StandardMaterial3D
+		if dup == null:
+			continue
+		if nama == "Bodi":
+			dup.albedo_color = Color(warna_bodi)
+			dup.roughness = 0.22
+			dup.metallic = 0.52
+		elif nama == "Aksen":
+			dup.albedo_color = Color(warna_aksen)
+			dup.emission_enabled = true
+			dup.emission = Color(warna_aksen)
+			dup.emission_energy_multiplier = 2.2
+		elif nama == "Rem":
+			if lampu_rem_mat == null:
+				lampu_rem_mat = dup
+			dup = lampu_rem_mat
+		mi.set_surface_override_material(i, dup)
+
+func pasang_mesh(induk: Node3D, mesh: Mesh, pos := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	siapkan_material_mesh(mi)
+	induk.add_child(mi)
+	return mi
+
+func tambah_roda(nama: String, pos: Vector3, radius: float, setir: bool, traksi: bool, stiffness: float, mesh_roda: Mesh) -> void:
+	var w := VehicleWheel3D.new()
+	w.name = nama
+	w.position = pos
+	w.use_as_steering = setir
+	w.use_as_traction = traksi
+	w.wheel_radius = radius
+	w.wheel_rest_length = 0.13 if jenis == 0 else 0.10
+	w.suspension_travel = 0.17 if jenis == 0 else 0.12
+	w.suspension_stiffness = stiffness
+	w.damping_compression = 3.4
+	w.damping_relaxation = 4.0
+	w.wheel_friction_slip = 3.8
+	w.wheel_roll_influence = 0.06
+	add_child(w)
+	if mesh_roda != null:
+		pasang_mesh(w, mesh_roda)
+
+func buat_lampu_sorot(pos: Vector3, jangkauan: float, energi: float) -> void:
+	lampu_sorot = SpotLight3D.new()
+	lampu_sorot.position = pos
+	lampu_sorot.rotation = Vector3(-0.14, PI, 0) # mengarah ke +Z kendaraan
+	lampu_sorot.light_color = Color("fff0d4")
+	lampu_sorot.light_energy = energi
+	lampu_sorot.spot_range = jangkauan
+	lampu_sorot.spot_angle = 38.0
+	lampu_sorot.spot_attenuation = 1.4
+	lampu_sorot.shadow_enabled = false
+	lampu_sorot.light_volumetric_fog_energy = 0.0
+	lampu_sorot.visible = false
+	add_child(lampu_sorot)
+
+func buat_cipratan_ban() -> void:
+	cipratan = GPUParticles3D.new()
+	cipratan.name = "CipratanBan"
+	cipratan.position = Vector3(0, 0.18, -1.25 if jenis == 0 else -0.78)
+	cipratan.amount = 18
+	cipratan.lifetime = 0.35
+	cipratan.emitting = false
+	cipratan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(0.65 if jenis == 0 else 0.12, 0.05, 0.1)
+	pm.direction = Vector3(0, 0.65, -1.0)
+	pm.spread = 28.0
+	pm.initial_velocity_min = 1.2
+	pm.initial_velocity_max = 2.6
+	pm.gravity = Vector3(0, -6.0, 0)
+	cipratan.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.09, 0.09)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = Color(0.75, 0.85, 0.95, 0.35)
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	q.material = sm
+	cipratan.draw_pass_1 = q
+	add_child(cipratan)
+
+func bangun_mobil(bagian: Dictionary) -> void:
+	mass = 680.0
+	angular_damp = 1.8
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3(0, -0.35, 0)
+
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.56, 0.84, 3.26)
+	col.shape = shape
+	col.position = Vector3(0, 0.78, 0)
+	add_child(col)
+
+	pasang_mesh(visual, bagian.get("MobilBodi"))
+	pintu_kiri = Node3D.new()
+	pintu_kiri.name = "PintuKiri"
+	pintu_kiri.position = Vector3(0.78, 0.58, 0.58)
+	visual.add_child(pintu_kiri)
+	pasang_mesh(pintu_kiri, bagian.get("MobilPintuKiri"))
+
+	kursi.position = Vector3(0.22, 0.08, -0.10)
+	kursi.rotation = Vector3(0, PI, 0)
+	buat_lampu_sorot(Vector3(0, 0.72, 1.68), 18.0, 3.0)
+
+	var rm: Mesh = bagian.get("RodaMobil")
+	tambah_roda("RodaFL", Vector3(0.78, 0.44, 1.04), 0.32, true, true, 56.0, rm)
+	tambah_roda("RodaFR", Vector3(-0.78, 0.44, 1.04), 0.32, true, true, 56.0, rm)
+	tambah_roda("RodaRL", Vector3(0.78, 0.44, -1.04), 0.32, false, true, 56.0, rm)
+	tambah_roda("RodaRR", Vector3(-0.78, 0.44, -1.04), 0.32, false, true, 56.0, rm)
+
+func bangun_motor(bagian: Dictionary) -> void:
+	mass = 210.0
+	angular_damp = 4.5
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3(0, -0.35, 0)
+	axis_lock_angular_x = true
+	axis_lock_angular_z = true
+
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.56, 0.72, 1.72)
+	col.shape = shape
+	col.position = Vector3(0, 0.72, 0)
+	add_child(col)
+
+	pasang_mesh(visual, bagian.get("MotorBodi"))
+	kursi.position = Vector3(0, 0.05, -0.12)
+	kursi.rotation = Vector3(0, PI, 0)
+	buat_lampu_sorot(Vector3(0, 0.88, 0.68), 14.0, 2.5)
+
+	var rm: Mesh = bagian.get("RodaMotor")
+	tambah_roda("RodaDepan", Vector3(0, 0.36, 0.62), 0.27, true, true, 75.0, rm)
+	tambah_roda("RodaBelakang", Vector3(0, 0.36, -0.58), 0.27, false, true, 75.0, rm)
 
 func pastikan_prompt_hud() -> void:
 	if prompt_layer != null and is_instance_valid(prompt_layer):
@@ -116,180 +300,33 @@ func pastikan_prompt_hud() -> void:
 	prompt_layer.add_child(prompt_label)
 	get_tree().root.call_deferred("add_child", prompt_layer)
 
-func buat_mat(hex: String, rough := 0.36, metal := 0.35, emisi := 0.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(hex)
-	m.roughness = rough
-	m.metallic = metal
-	if emisi > 0.0:
-		m.emission_enabled = true
-		m.emission = m.albedo_color
-		m.emission_energy_multiplier = emisi
-	return m
+func _on_body_entered(body: Node) -> void:
+	if not dikendarai or jeda_tabrak > 0.0:
+		return
+	if body == kurir:
+		return
+	var dv := (vel_lalu - linear_velocity).length()
+	var laju_tabrak := maxf(dv, vel_lalu.length() * 0.45)
+	if laju_tabrak > 1.25:
+		picu_tabrakan(laju_tabrak)
 
-func kotak(induk: Node3D, pos: Vector3, uk: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var b := BoxMesh.new()
-	b.size = uk
-	mi.mesh = b
-	mi.material_override = mat
-	mi.position = pos
-	mi.rotation = rot
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	induk.add_child(mi)
-	return mi
+func picu_tabrakan(laju_bentur: float) -> void:
+	jeda_tabrak = 0.26
+	var kuat := clampf((laju_bentur - 1.1) / 7.5, 0.14, 1.0)
+	audio_sfx.stream = SUARA_TABRAK
+	audio_sfx.volume_db = lerpf(-25.0, -14.5, kuat) # realistis & tidak berlebihan
+	audio_sfx.pitch_scale = lerpf(1.06, 0.88, kuat)
+	audio_sfx.play()
+	getar_kamera = maxf(getar_kamera, kuat * 0.13)
+	var joy_id: int = int(kurir.get("joy_id")) if kurir != null else -1
+	if joy_id >= 0:
+		Input.start_joy_vibration(joy_id, kuat * 0.32, kuat * 0.62, 0.16)
 
-func tambah_roda(nama: String, pos: Vector3, radius: float, lebar: float, setir: bool, traksi: bool, stiffness: float) -> void:
-	var w := VehicleWheel3D.new()
-	w.name = nama
-	w.position = pos
-	w.use_as_steering = setir
-	w.use_as_traction = traksi
-	w.wheel_radius = radius
-	w.wheel_rest_length = 0.12 if jenis == 0 else 0.09
-	w.suspension_travel = 0.16 if jenis == 0 else 0.12
-	w.suspension_stiffness = stiffness
-	w.damping_compression = 3.2
-	w.damping_relaxation = 3.8
-	w.wheel_friction_slip = 3.6
-	w.wheel_roll_influence = 0.08
-	add_child(w)
-
-	var ban := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = radius
-	cyl.bottom_radius = radius
-	cyl.height = lebar
-	cyl.radial_segments = 16
-	ban.mesh = cyl
-	ban.rotation.z = PI * 0.5
-	ban.material_override = buat_mat("181b22", 0.85, 0.05)
-	ban.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	w.add_child(ban)
-
-	var velg := MeshInstance3D.new()
-	var vc := CylinderMesh.new()
-	vc.top_radius = radius * 0.58
-	vc.bottom_radius = radius * 0.58
-	vc.height = lebar + 0.02
-	vc.radial_segments = 12
-	velg.mesh = vc
-	velg.rotation.z = PI * 0.5
-	velg.material_override = buat_mat(warna_aksen, 0.25, 0.6, 0.9)
-	velg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	w.add_child(velg)
-
-func bangun_mobil() -> void:
-	mass = 680.0
-	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(0, -0.35, 0)
-
-	var col := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.52, 0.82, 3.22)
-	col.shape = shape
-	col.position = Vector3(0, 0.78, 0)
-	add_child(col)
-
-	var m_bodi := buat_mat(warna_bodi, 0.28, 0.45)
-	var m_gelap := buat_mat("1b202b", 0.5, 0.25)
-	var m_kaca := buat_mat("223247", 0.12, 0.7)
-	var m_aksen := buat_mat(warna_aksen, 0.2, 0.2, 2.2)
-	var m_depan := buat_mat("fff2d4", 0.1, 0.0, 2.8)
-	lampu_rem_mat = buat_mat("ff2844", 0.2, 0.0, 1.2)
-
-	# Bodi cyberpunk compact hatchback (muka ke +Z)
-	kotak(visual, Vector3(0, 0.56, 0.0), Vector3(1.56, 0.48, 3.24), m_bodi)
-	kotak(visual, Vector3(0, 0.34, 0.0), Vector3(1.50, 0.14, 3.10), m_gelap)
-	kotak(visual, Vector3(0, 1.04, -0.18), Vector3(1.36, 0.50, 1.65), m_bodi)
-	kotak(visual, Vector3(0, 1.02, 0.68), Vector3(1.28, 0.44, 0.10), m_kaca, Vector3(-0.46, 0, 0))
-	kotak(visual, Vector3(0, 1.02, -1.04), Vector3(1.24, 0.40, 0.10), m_kaca, Vector3(0.42, 0, 0))
-	kotak(visual, Vector3(0, 1.03, -0.18), Vector3(1.38, 0.36, 1.32), m_kaca)
-	# Strip neon samping & lampu depan/belakang
-	for s in [-1.0, 1.0]:
-		kotak(visual, Vector3(s * 0.79, 0.48, 0.0), Vector3(0.02, 0.04, 2.45), m_aksen)
-		kotak(visual, Vector3(s * 0.54, 0.62, 1.62), Vector3(0.32, 0.10, 0.04), m_depan)
-		kotak(visual, Vector3(s * 0.54, 0.66, -1.62), Vector3(0.34, 0.10, 0.04), lampu_rem_mat)
-	kotak(visual, Vector3(0, 0.62, 1.615), Vector3(1.42, 0.03, 0.02), m_aksen)
-
-	# Pintu kiri mobil berengsel di depan (+Z) agar terbuka mulus saat naik/turun
-	pintu_kiri = Node3D.new()
-	pintu_kiri.name = "PintuKiri"
-	pintu_kiri.position = Vector3(0.77, 0.56, 0.58)
-	visual.add_child(pintu_kiri)
-	kotak(pintu_kiri, Vector3(0.02, 0.0, -0.58), Vector3(0.06, 0.48, 1.16), m_bodi)
-	kotak(pintu_kiri, Vector3(0.02, 0.42, -0.58), Vector3(0.05, 0.36, 1.02), m_kaca)
-	kotak(pintu_kiri, Vector3(0.055, -0.06, -0.58), Vector3(0.02, 0.04, 1.08), m_aksen)
-
-	kursi.position = Vector3(0.22, 0.08, -0.10)
-	kursi.rotation = Vector3(0, PI, 0)
-
-	lampu_depan = OmniLight3D.new()
-	lampu_depan.position = Vector3(0, 0.75, 2.1)
-	lampu_depan.light_color = Color("fff0d1")
-	lampu_depan.light_energy = 2.0
-	lampu_depan.omni_range = 9.0
-	lampu_depan.shadow_enabled = false
-	lampu_depan.light_volumetric_fog_energy = 0.0
-	lampu_depan.visible = false
-	add_child(lampu_depan)
-
-	# 4 roda dengan suspensi
-	tambah_roda("RodaFL", Vector3(0.76, 0.44, 1.04), 0.32, 0.22, true, true, 55.0)
-	tambah_roda("RodaFR", Vector3(-0.76, 0.44, 1.04), 0.32, 0.22, true, true, 55.0)
-	tambah_roda("RodaRL", Vector3(0.76, 0.44, -1.04), 0.32, 0.22, false, true, 55.0)
-	tambah_roda("RodaRR", Vector3(-0.76, 0.44, -1.04), 0.32, 0.22, false, true, 55.0)
-
-func bangun_motor() -> void:
-	mass = 210.0
-	angular_damp = 4.5
-	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(0, -0.35, 0)
-	# Kunci sumbu X & Z dunia agar motor 2 roda selalu tegak di segala arah hadap
-	# (kemiringan belok diberikan halus pada node Visual saja).
-	axis_lock_angular_x = true
-	axis_lock_angular_z = true
-
-	var col := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(0.56, 0.72, 1.72)
-	col.shape = shape
-	col.position = Vector3(0, 0.72, 0)
-	add_child(col)
-
-	var m_bodi := buat_mat(warna_bodi, 0.30, 0.45)
-	var m_gelap := buat_mat("1c2028", 0.55, 0.25)
-	var m_aksen := buat_mat(warna_aksen, 0.2, 0.2, 2.2)
-	var m_depan := buat_mat("fff2d4", 0.1, 0.0, 2.8)
-	lampu_rem_mat = buat_mat("ff2844", 0.2, 0.0, 1.2)
-
-	# Bodi motor listrik cyberpunk (muka ke +Z)
-	kotak(visual, Vector3(0, 0.52, 0.0), Vector3(0.38, 0.34, 1.32), m_bodi)
-	kotak(visual, Vector3(0, 0.72, -0.18), Vector3(0.32, 0.12, 0.68), m_gelap) # jok
-	kotak(visual, Vector3(0, 0.86, 0.48), Vector3(0.32, 0.42, 0.26), m_bodi, Vector3(-0.22, 0, 0)) # tameng depan
-	kotak(visual, Vector3(0, 1.04, 0.42), Vector3(0.66, 0.05, 0.06), m_gelap) # setang
-	kotak(visual, Vector3(0, 0.88, 0.62), Vector3(0.22, 0.10, 0.05), m_depan)
-	kotak(visual, Vector3(0, 0.68, -0.68), Vector3(0.22, 0.08, 0.05), lampu_rem_mat)
-	for s in [-1.0, 1.0]:
-		kotak(visual, Vector3(s * 0.20, 0.52, 0.05), Vector3(0.02, 0.04, 0.92), m_aksen)
-
-	# Posisi duduk MC tepat di atas jok hitam dengan tangan menggapai setang
-	kursi.position = Vector3(0, 0.05, -0.12)
-	kursi.rotation = Vector3(0, PI, 0)
-
-	lampu_depan = OmniLight3D.new()
-	lampu_depan.position = Vector3(0, 0.85, 1.2)
-	lampu_depan.light_color = Color("fff0d1")
-	lampu_depan.light_energy = 1.8
-	lampu_depan.omni_range = 7.5
-	lampu_depan.shadow_enabled = false
-	lampu_depan.light_volumetric_fog_energy = 0.0
-	lampu_depan.visible = false
-	add_child(lampu_depan)
-
-	# 2 roda depan & belakang dengan suspensi VehicleWheel3D tegak stabil
-	tambah_roda("RodaDepan", Vector3(0, 0.36, 0.62), 0.27, 0.14, true, true, 75.0)
-	tambah_roda("RodaBelakang", Vector3(0, 0.36, -0.58), 0.27, 0.16, false, true, 75.0)
+func bunyikan_sfx(stream: AudioStream, db: float, pitch := 1.0) -> void:
+	audio_sfx.stream = stream
+	audio_sfx.volume_db = db
+	audio_sfx.pitch_scale = pitch
+	audio_sfx.play()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not dikendarai:
@@ -300,6 +337,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _physics_process(dt: float) -> void:
 	jeda_interaksi = maxf(0.0, jeda_interaksi - dt)
+	jeda_tabrak = maxf(0.0, jeda_tabrak - dt)
+	jeda_klakson = maxf(0.0, jeda_klakson - dt)
 	if kurir == null:
 		return
 
@@ -313,18 +352,25 @@ func _physics_process(dt: float) -> void:
 
 	if transisi != Transisi.DIAM:
 		proses_transisi(dt)
+		vel_lalu = linear_velocity
 		return
 
 	if dikendarai:
+		# Deteksi benturan mendadak dari perubahan kecepatan (termasuk menabrak dinding/kendaraan lain)
+		var dv := (vel_lalu - linear_velocity).length()
+		if dv > 2.2 and jeda_tabrak <= 0.0:
+			picu_tabrakan(dv)
 		proses_mengemudi(dt)
 		if tekan_interaksi:
 			turun()
+		vel_lalu = linear_velocity
 		return
 
-	# Mode parkir: tahan rem parkir supaya tidak meluncur sendiri
+	# Mode parkir
 	engine_force = 0.0
 	brake = 18.0
 	steering = move_toward(steering, 0.0, dt * 3.0)
+	cipratan.emitting = false
 	if audio_mesin.playing:
 		audio_mesin.volume_db = move_toward(audio_mesin.volume_db, -60.0, dt * 60.0)
 		if audio_mesin.volume_db <= -59.0:
@@ -344,11 +390,13 @@ func _physics_process(dt: float) -> void:
 		pemilik_prompt = null
 		if prompt_label != null:
 			prompt_label.visible = false
+	vel_lalu = linear_velocity
 
 func naik() -> void:
 	if dikendarai or transisi != Transisi.DIAM:
 		return
 	jeda_interaksi = 0.55
+	pintu_bunyi_tutup = false
 	kurir.set("sedang_mengemudi", true)
 	if kurir_col != null:
 		kurir_col.disabled = true
@@ -365,7 +413,10 @@ func naik() -> void:
 	cam_yaw = 0.0
 	cam_pitch = -0.18
 	cam.current = true
-	lampu_depan.visible = true
+	if lampu_sorot != null:
+		lampu_sorot.visible = true
+	if jenis == 0:
+		bunyikan_sfx(SUARA_PINTU, -21.0, 1.12)
 	if not audio_mesin.playing:
 		audio_mesin.play()
 	if prompt_label != null:
@@ -376,10 +427,15 @@ func turun() -> void:
 		return
 	dikendarai = false
 	jeda_interaksi = 0.55
+	pintu_bunyi_tutup = false
 	engine_force = 0.0
 	brake = 24.0
 	visual.rotation.z = 0.0
-	lampu_depan.visible = false
+	cipratan.emitting = false
+	if lampu_sorot != null:
+		lampu_sorot.visible = false
+	if jenis == 0:
+		bunyikan_sfx(SUARA_PINTU, -21.0, 1.12)
 	var keluar := global_position + global_transform.basis.x * (1.45 if jenis == 0 else 1.05) + Vector3.UP * 0.05
 	asal_tf = kursi.global_transform
 	tujuan_tf = Transform3D(Basis(Vector3.UP, rotation.y + PI), keluar)
@@ -401,16 +457,17 @@ func proses_transisi(dt: float) -> void:
 
 	if transisi == Transisi.NAIK:
 		if jenis == 0:
-			# Pintu mobil terbuka lalu menutup setelah MC masuk kabin
 			var buka := smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.68, 1.0, u))
 			if pintu_kiri != null:
 				pintu_kiri.rotation.y = -1.08 * buka
+			if u >= 0.85 and not pintu_bunyi_tutup:
+				pintu_bunyi_tutup = true
+				bunyikan_sfx(SUARA_PINTU, -18.5, 0.94)
 			var gerak := smoothstep(0.18, 0.72, u)
 			kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
 			terapkan_pose_duduk(gerak)
 			kurir.visible = u < 0.76
 		else:
-			# MC melangkah & mengayunkan kaki naik ke jok motor
 			var tf := asal_tf.interpolate_with(tujuan_tf, s)
 			tf.origin.y += sin(s * PI) * 0.24
 			kurir.global_transform = tf
@@ -431,6 +488,9 @@ func proses_transisi(dt: float) -> void:
 			var buka := smoothstep(0.0, 0.30, u) * (1.0 - smoothstep(0.68, 1.0, u))
 			if pintu_kiri != null:
 				pintu_kiri.rotation.y = -1.08 * buka
+			if u >= 0.85 and not pintu_bunyi_tutup:
+				pintu_bunyi_tutup = true
+				bunyikan_sfx(SUARA_PINTU, -18.5, 0.94)
 			var gerak := smoothstep(0.22, 0.78, u)
 			kurir.visible = u > 0.16
 			kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
@@ -492,6 +552,7 @@ func proses_mengemudi(dt: float) -> void:
 	var gas := gas_uji
 	var belok := 0.0
 	var rem_tangan := false
+	var tekan_klakson := false
 	var joy_id: int = int(kurir.get("joy_id"))
 
 	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
@@ -504,6 +565,8 @@ func proses_mengemudi(dt: float) -> void:
 		belok -= 1.0
 	if Input.is_physical_key_pressed(KEY_SPACE):
 		rem_tangan = true
+	if Input.is_physical_key_pressed(KEY_F):
+		tekan_klakson = true
 
 	if joy_id >= 0:
 		var rt := Input.get_joy_axis(joy_id, JOY_AXIS_TRIGGER_RIGHT)
@@ -521,17 +584,22 @@ func proses_mengemudi(dt: float) -> void:
 			cam_pitch = clampf(cam_pitch - ry * 1.5 * dt, -0.65, 0.25)
 		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_A):
 			rem_tangan = true
+		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_B):
+			tekan_klakson = true
+
+	if tekan_klakson and jeda_klakson <= 0.0:
+		jeda_klakson = 0.40
+		bunyikan_sfx(SUARA_KLAKSON, -16.5, 1.0 if jenis == 0 else 1.24)
 
 	var laju_maju := linear_velocity.dot(global_transform.basis.z)
 	var laju := linear_velocity.length()
-	var batas_laju := 11.5 if jenis == 0 else 10.5
-	var daya := 1450.0 if jenis == 0 else 540.0
+	var batas_laju := 12.5 if jenis == 0 else 11.2
+	var daya := 1580.0 if jenis == 0 else 600.0
 
 	if rem_tangan:
 		engine_force = 0.0
-		brake = 30.0
+		brake = 32.0
 	elif absf(gas) > 0.05:
-		# Rem dulu bila arah gas berlawanan arah gerak
 		if gas * laju_maju < -0.6:
 			engine_force = 0.0
 			brake = 24.0
@@ -540,38 +608,48 @@ func proses_mengemudi(dt: float) -> void:
 			engine_force = gas * daya if laju < batas_laju else 0.0
 	else:
 		engine_force = 0.0
-		brake = 3.5
+		brake = 1.2 # meluncur lebih alami saat lepas gas
 
-	var sudut_maks := (0.46 if jenis == 0 else 0.52) / (1.0 + laju * 0.06)
-	steering = move_toward(steering, belok * sudut_maks, dt * 3.8)
+	var sudut_maks := (0.48 if jenis == 0 else 0.54) / (1.0 + laju * 0.065)
+	steering = move_toward(steering, belok * sudut_maks, dt * 4.2)
 	if jenis == 1:
-		visual.rotation.z = lerpf(visual.rotation.z, -steering * clampf(laju / 6.5, 0.0, 1.0) * 0.36, minf(dt * 8.0, 1.0))
+		visual.rotation.z = lerpf(visual.rotation.z, -steering * clampf(laju / 6.2, 0.0, 1.0) * 0.36, minf(dt * 8.5, 1.0))
 
-	lampu_rem_mat.emission_energy_multiplier = 3.2 if (brake > 6.0 or gas < -0.1) else 1.1
+	if lampu_rem_mat != null:
+		lampu_rem_mat.emission_energy_multiplier = 3.5 if (brake > 6.0 or gas < -0.1) else 1.2
 
-	# Kamera mengikuti kendaraan secara lembut
+	# Cipratan air di aspal basah saat melaju cukup cepat dan hujan aktif
+	var hujan_aktif := cuaca_hujan != null and cuaca_hujan.emitting
+	cipratan.emitting = hujan_aktif and laju > 2.4
+
+	# Kamera dinamis: FOV melebar halus saat ngebut + micro-shake saat benturan
+	cam.fov = lerpf(cam.fov, 68.0 + clampf(laju / batas_laju, 0.0, 1.0) * 7.0, minf(dt * 5.0, 1.0))
 	if absf(laju) > 0.5:
-		cam_yaw = lerp_angle(cam_yaw, 0.0, minf(dt * 1.6, 1.0))
+		cam_yaw = lerp_angle(cam_yaw, 0.0, minf(dt * 1.8, 1.0))
+	getar_kamera = move_toward(getar_kamera, 0.0, dt * 0.72)
+	var g_off := Vector3(
+		sin(Time.get_ticks_msec() * 0.07) * getar_kamera,
+		cos(Time.get_ticks_msec() * 0.09) * getar_kamera * 0.7,
+		0.0
+	)
+	rig_cam.position = Vector3(0, 1.55 if jenis == 0 else 1.35, 0) + g_off
 	rig_cam.rotation.y = PI + cam_yaw
 	arm_cam.rotation.x = cam_pitch
 
-	# Jaga posisi kurir tetap ikut kendaraan (di motor: duduk di kursi & ikut miring halus)
 	if jenis == 1:
 		kurir.global_transform = kursi.global_transform
 		kurir.velocity = Vector3.ZERO
 	else:
 		kurir.global_position = global_position + Vector3.UP * 0.5
 
-	# Audio mesin dinamis
 	var pitch_dasar := 0.92 if jenis == 0 else 1.28
 	audio_mesin.pitch_scale = pitch_dasar + laju * 0.095 + absf(gas) * 0.12
 	audio_mesin.volume_db = move_toward(audio_mesin.volume_db, -18.0 + minf(laju * 0.8, 6.0), dt * 40.0)
 
-	# Update HUD mengemudi
 	var kualitas := get_node_or_null("../../../Kualitas")
 	var hint: Label = kurir.get("hint")
 	if hint != null and kualitas != null:
 		var kmh := roundi(laju * 3.6)
 		var pakai_gp := bool(kurir.get("pakai_gamepad"))
-		var teks_k := "RT/LT Gas-Rem  /  LS Setir  /  A Rem Tangan  /  X Turun" if pakai_gp else "W/S Gas-Rem  /  A/D Setir  /  Spasi Rem  /  E Turun"
+		var teks_k := "RT/LT Gas-Rem  /  LS Setir  /  A Rem  /  B Klakson  /  X Turun" if pakai_gp else "W/S Gas-Rem  /  A/D Setir  /  Spasi Rem  /  F Klakson  /  E Turun"
 		hint.text = "%s  /  %d km/j  /  F3 %s" % [teks_k, kmh, kualitas.indikator]

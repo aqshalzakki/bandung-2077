@@ -74,6 +74,15 @@ Enam file OGG Vorbis (32 kHz, mono) disimpan di `assets/audio/braga/` dan diatur
 | `assets/audio/braga/langkah_1.ogg`, `langkah_2.ogg` | Langkah kaki kurir saat berjalan/berlari di Jalan Braga. | [Kenney — RPG Audio](https://kenney.nl/assets/rpg-audio) oleh Kenney (`footstep00.ogg`, `footstep02.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz. |
 | `assets/audio/braga/masak_batagor.ogg` | Suara goreng/masak batagor di gerobak Gang Pertama (audio 3D, jangkauan 12 m). | Sintesis prosedural buatan proyek (minyak mendesis, wajan, gelembung kaldu). | Loop mulus 6,0 dtk, bandpass 140–7800 Hz, mono 32 kHz. |
 | `assets/audio/braga/kota_malam.ogg` | Dengung kota malam (city night hum + klakson samar kejauhan) di seluruh peta. | Sintesis prosedural buatan proyek (tanpa aset eksternal). | Loop mulus 10,0 dtk, bandpass 38–850 Hz, mono 32 kHz. |
+| `assets/audio/braga/tabrak.ogg`, `klakson.ogg`, `pintu.ogg`, `mendarat.ogg` | SFX fisik halus: benturan bemper, klakson EV, pintu mobil, dan mendarat lompat kurir. | Sintesis prosedural buatan proyek (tanpa aset eksternal). | Mono 32 kHz OGG Vorbis, volume & pitch dinamis mengikuti kekuatan benturan. |
+
+## Model kendaraan cyberpunk (`assets/vehicles/kendaraan_cyber.glb`)
+
+Dibuat prosedural di proyek dengan [buat_kendaraan.py](assets/vehicles/buat_kendaraan.py) (Blender 5.3 headless, tanpa aset eksternal, lisensi milik proyek). Berisi 5 mesh halus (`MobilBodi`, `MobilPintuKiri`, `MotorBodi`, `RodaMobil`, `RodaMotor`, total 3.404 segitiga) dengan 6 slot material (`Bodi`, `Gelap`, `Kaca`, `Aksen`, `Depan`, `Rem`) untuk `komponen/KendaraanKendarai.tscn`.
+
+## Shader sorot kabut lampu (`material/sorot_kabut.gdshader`)
+
+Shader aditif ringan (`unshaded, blend_add, depth_draw_never`) yang menghasilkan kerucut cahaya lembut di bawah `LampuKlasik` dan `LampuJalan` dengan fade Fresnel tanpa menambah node lampu. Trotoar `Beton.tres` ikut menurunkan `roughness` saat hujan aktif di `cuaca.gd`.
 
 ## Model NPC organik (`assets/characters/npc_warga.glb`)
 

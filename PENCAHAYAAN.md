@@ -10,8 +10,8 @@ Klik resource **Malam Braga** pada properti Environment. Angka berikut adalah se
 |---|---|---|
 | Background | Color, #101D40 | Biru gelap di sela gedung. Warna latar tidak menentukan terang tembok karena sumber ambient diatur terpisah. |
 | Ambient Light | Color #A2BAFF, Energy 0.13 | Memberi cahaya dingin pada area tanpa sorot langsung. Naikkan sedikit jika detail di bayangan hilang. |
-| Tonemap | Filmic, Exposure 0.86, White 4 | Filmic memperhalus peralihan menuju putih. Exposure mengubah terang seluruh gambar. White menentukan tingkat terang yang dipetakan ke putih. |
-| Glow | Intensity 0.48, HDR Threshold 1.15 | Intensity mengatur kuatnya halo. Threshold lebih tinggi membatasi halo ke sumber yang lebih terang. |
+| Tonemap | AgX, Exposure 0.94, White 4 | AgX menjaga warna neon (cyan/magenta/emas) tetap kaya tanpa pecah putih pucat. Adjustment kontras 1.06 & saturasi 1.08. |
+| Glow | Intensity 0.54, Bloom 0.06, Screen, HDR Threshold 1.05 | Bloom bertingkat (level 1–4) memberi pendaran lembut pada neon, hologram, dan lampu jalan. |
 | SSAO | Radius 0.65, Intensity 1.25 | Menggelapkan celah dan pertemuan permukaan. Radius mengatur jangkauan dan Intensity mengatur kuatnya efek. |
 | SSR | Aktif | Menampilkan pantulan dari bagian scene yang terlihat kamera pada permukaan mengilap. Pantulan bisa hilang di tepi layar. |
 | Volumetric Fog | Density 0.009, Length 36 m | Density menambah kepekatan. Length mengatur jarak perhitungan kabut dari kamera. Fog biasa dimatikan. |

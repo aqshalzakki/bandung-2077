@@ -4,6 +4,7 @@ extends CharacterBody3D
 const Kit = preload("res://bentuk.gd")
 const START = Vector3(-0.32,0.01,11.2)
 const HEROINE = preload("res://assets/characters/heroine_game.glb")
+const SUARA_MENDARAT = preload("res://assets/audio/braga/mendarat.ogg")
 # Kecepatan alami klip (dicetak assets/characters/bangun_heroine_game.py).
 # Klip direnggangkan supaya kaki menapak pas pada kecepatan JALAN dan LARI.
 const WALK_ALAMI = 1.1044 # m/s pada durasi asli WALK_DUR
@@ -18,7 +19,10 @@ const V_LOMPAT = 3.6 # waktu di udara ~0,6 s = durasi lompat_udara
 const LAPIS_KURIR = 8 # layer visual karakter, hanya disinari lampu wajah
 var rig: Node3D
 var arm: SpringArm3D
+var cam: Camera3D
+var audio_mendarat: AudioStreamPlayer3D
 var model = Kit.new()
+var fase_ayun := 0.0
 var tree: AnimationTree
 var playback: AnimationNodeStateMachinePlayback
 var hint: Label
@@ -73,11 +77,16 @@ func _ready():
 	var ball = SphereShape3D.new()
 	ball.radius = 0.11
 	arm.shape = ball
-	var cam = Camera3D.new()
+	cam = Camera3D.new()
 	cam.fov = 66
 	cam.near = 0.035
 	arm.add_child(cam)
 	cam.current = true
+	audio_mendarat = AudioStreamPlayer3D.new()
+	audio_mendarat.stream = SUARA_MENDARAT
+	audio_mendarat.volume_db = -23.0
+	audio_mendarat.unit_size = 3.0
+	add_child(audio_mendarat)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var pads := Input.get_connected_joypads()
 	if not pads.is_empty():
@@ -268,6 +277,9 @@ func _physics_process(dt):
 			lompat = 0
 			mendarat = 0.0
 			playback.travel("lompat_mendarat")
+			if audio_mendarat != null:
+				audio_mendarat.pitch_scale = randf_range(0.95, 1.05)
+				audio_mendarat.play()
 	if playback.get_current_node() == "lompat_mendarat":
 		mendarat += dt
 	# lanjut jalan tanpa menunggu bangkit penuh; kalau diam, tunggu klip hampir habis
@@ -276,6 +288,14 @@ func _physics_process(dt):
 		model.rotation.y = lerp_angle(model.rotation.y,atan2(-dir.x,-dir.z),1-exp(-14*dt))
 	var speed = get_real_velocity().slide(Vector3.UP).length()
 	tree.set("parameters/gerak/blend_position",minf(speed,LARI))
+	if cam != null:
+		var target_fov := 66.0 + clampf((speed - JALAN) / (LARI - JALAN), 0.0, 1.0) * 4.5
+		cam.fov = lerpf(cam.fov, target_fov, minf(dt * 6.0, 1.0))
+	if di_tanah and speed > 0.25:
+		fase_ayun += dt * (9.5 if speed > 2.4 else 6.2)
+		rig.position.y = lerpf(rig.position.y, 1.48 + sin(fase_ayun) * (0.022 if speed > 2.4 else 0.012), minf(dt * 12.0, 1.0))
+	else:
+		rig.position.y = lerpf(rig.position.y, 1.48, minf(dt * 8.0, 1.0))
 	model.visible = arm.get_hit_length() > 0.62
 
 func hud():
