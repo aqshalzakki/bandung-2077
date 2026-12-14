@@ -14,7 +14,7 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - [x] P2. Buat jalan/plaza hidup dengan paving, kerb, pohon, tiang jam, bangku, huruf BRAGA, gerobak, sepeda/motor, orang dan suara.
 - [x] P3. Selesaikan cakupan Braga, Asia Afrika dan Alun-alun dari OSM, streaming, minimap, dan kredit.
 - [x] P4a. Uji dan rapikan pengendaraan mobil dan motor.
-- [ ] P4b. Periksa objek hancur, tingkat kerusakan kendaraan, dan pengaturan efek darah.
+- [x] P4b. Periksa objek hancur, tingkat kerusakan kendaraan, dan pengaturan efek darah.
 - [ ] Tulis LAPORAN_MALAM.md dan tautkan tangkapan tiap prioritas.
 
 ## P0 selesai
@@ -85,4 +85,16 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - Berikutnya uji kendaraan berangkat, berhenti, turun, dan tangkap FPS bergerak.
 - Hasil: tombol interaksi memakai tepi tekan, kamera menahan arah pandang, gas naik bertahap, mundur dibatasi, dan kendaraan mengerem sebelum memilih sisi turun yang punya lantai dan ruang kapsul. Uji headless dan render: keduanya naik, jalan, rem, turun. Motor 85,2 FPS/23,6 m, mobil 86,5 FPS/30,5 m, Sedang 1080p. Awalnya uji salah membaca tinggi root bodi sebagai tinggi roda, sekarang memeriksa kontak roda. Foto preview/malam-p4a.
 - Berikutnya P4b, hubungkan kerusakan ke game utama dan tambahkan pengaturan efek darah.
+
+
+## P4b selesai
+
+- Hubungkan komponen tiga tingkat kerusakan ke kendaraan game utama, tambahkan
+  pot/peti pecah di plaza, dan buat pengaturan efek darah yang tersimpan.
+- File sasaran: komponen/kendaraan_kendarai.gd, komponen/destructible,
+  komponen/efek_gore.gd, kualitas.gd, peta/plaza_braga.gd dan skrip uji.
+- FPS patokan bergerak 85,2 motor / 86,5 mobil. Berikutnya uji kerusakan saat
+  benturan, umur pecahan, pengaturan, dan ambil foto tahap akhir.
+- Hasil: mobil dan motor game utama melewati tiga tingkat uji; benturan pot/peti plaza memakai pool dan serpihan hilang setelah 10 detik. F6 mengatur efek darah dan membersihkan efek aktif. Uji logika tanpa menulis preferensi pengguna. Hasil render plaza 89,1 FPS, foto preview/malam-p4b/plaza-destruksi.jpg.
+- Berikutnya audit akhir 87 chunk dan laporan malam.
 

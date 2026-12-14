@@ -16,6 +16,7 @@ var indeks_genangan := 0
 var kolam_audio: Array[AudioStreamPlayer3D] = []
 var indeks_audio := 0
 var jumlah_pemicu := 0
+var kualitas: Node
 
 static func dapatkan(asal: Node) -> Node:
 	if asal == null or asal.get_tree() == null:
@@ -34,6 +35,7 @@ static func dapatkan(asal: Node) -> Node:
 
 func _ready() -> void:
 	add_to_group("efek_gore")
+	kualitas = get_parent().get_node_or_null("Kualitas")
 
 	# 4 pool GPUParticles3D semburan darah (tetesan bulat kecil halus)
 	var quad := QuadMesh.new()
@@ -117,7 +119,7 @@ func tinggi_lantai(pos: Vector3) -> float:
 func picu_tabrak_npc(pos: Vector3, vel_kendaraan: Vector3, intensitas := 0.5, berdarah := true) -> void:
 	jumlah_pemicu += 1
 	var kuat := clampf(intensitas, 0.20, 1.0)
-	if berdarah:
+	if berdarah and efek_darah_diizinkan():
 		if not kolam_partikel.is_empty():
 			var gp := kolam_partikel[indeks_partikel]
 			indeks_partikel = (indeks_partikel + 1) % kolam_partikel.size()
@@ -130,6 +132,7 @@ func picu_tabrak_npc(pos: Vector3, vel_kendaraan: Vector3, intensitas := 0.5, be
 			if pm != null:
 				pm.direction = arah
 			gp.restart()
+			gp.show()
 			gp.emitting = true
 
 		tambah_genangan(pos, lerpf(0.45, 0.85, kuat))
@@ -143,7 +146,7 @@ func picu_tabrak_npc(pos: Vector3, vel_kendaraan: Vector3, intensitas := 0.5, be
 		ap.play()
 
 func tambah_genangan(pos: Vector3, skala := 1.0) -> void:
-	if kolam_genangan.is_empty():
+	if not efek_darah_diizinkan() or kolam_genangan.is_empty():
 		return
 	var slot := kolam_genangan[indeks_genangan]
 	indeks_genangan = (indeks_genangan + 1) % kolam_genangan.size()
@@ -157,6 +160,19 @@ func tambah_genangan(pos: Vector3, skala := 1.0) -> void:
 	slot["skala_target"] = skala * randf_range(0.85, 1.25)
 	slot["umur"] = 0.0
 	slot["aktif"] = true
+
+func efek_darah_diizinkan() -> bool:
+	return kualitas == null or bool(kualitas.get("darah_aktif"))
+
+func bersihkan_darah() -> void:
+	for gp in kolam_partikel:
+		gp.emitting = false
+		gp.hide()
+		gp.restart()
+		gp.emitting = false
+	for slot in kolam_genangan:
+		slot["aktif"] = false
+		slot["node"].hide()
 
 func jumlah_genangan_aktif() -> int:
 	var n := 0

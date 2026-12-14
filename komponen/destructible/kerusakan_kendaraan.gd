@@ -4,6 +4,8 @@ extends Node
 
 const SUARA_KACA := preload("res://assets/audio/destructible/pecah_kaca.ogg")
 
+@export var kelola_sendiri := true
+
 var kend: RigidBody3D
 var hp := 100.0
 var tingkat := 0
@@ -20,7 +22,8 @@ func _ready() -> void:
 	kend = get_parent() as RigidBody3D
 	if kend == null:
 		return
-	call_deferred("_indeks_material")
+	_indeks_material()
+	set_physics_process(kelola_sendiri)
 	buat_asap_mesin()
 	sfx_kaca = AudioStreamPlayer3D.new()
 	sfx_kaca.stream = SUARA_KACA

@@ -1,12 +1,16 @@
 extends Node
 
 enum Preset { RENDAH, SEDANG, TINGGI }
+const PREFERENSI := "user://preferensi.cfg"
+const FONT_HUD := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 const NAMA := ["rendah", "sedang", "tinggi"]
 
 ## Argumen --preset=... mengesampingkan pilihan Inspector saat game dimulai.
 @export var preset_awal: Preset = Preset.SEDANG
 var aktif: Preset
 var indikator := ""
+var darah_aktif := true
+var label_setelan: Label
 var awal_sampel_usec := 0
 var jumlah_frame := 0
 
@@ -27,6 +31,9 @@ func _process(_delta: float) -> void:
 		jumlah_frame = 0
 
 func _ready() -> void:
+	var pengaturan := ConfigFile.new()
+	if pengaturan.load(PREFERENSI) == OK:
+		darah_aktif = bool(pengaturan.get_value("tampilan", "efek_darah", true))
 	var pilihan := preset_awal
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--preset="):
@@ -41,9 +48,50 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		terapkan(((aktif + 1) % NAMA.size()) as Preset)
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6:
+		atur_darah(not darah_aktif)
+		tampilkan_status_darah()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_DPAD_DOWN:
 		terapkan(((aktif + 1) % NAMA.size()) as Preset)
 		get_viewport().set_input_as_handled()
+
+func atur_darah(aktif: bool, simpan := true) -> void:
+	darah_aktif = aktif
+	if not aktif:
+		for efek in get_tree().get_nodes_in_group("efek_gore"):
+			efek.bersihkan_darah()
+	if simpan:
+		var pengaturan := ConfigFile.new()
+		pengaturan.load(PREFERENSI)
+		pengaturan.set_value("tampilan", "efek_darah", aktif)
+		var hasil := pengaturan.save(PREFERENSI)
+		if hasil != OK:
+			push_warning("Preferensi efek darah belum tersimpan: %s" % error_string(hasil))
+
+func tampilkan_status_darah() -> void:
+	if label_setelan == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 6
+		add_child(layer)
+		label_setelan = Label.new()
+		label_setelan.name = "StatusEfekDarah"
+		label_setelan.add_theme_font_override("font", FONT_HUD)
+		label_setelan.add_theme_font_size_override("font_size", 17)
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color("101829ed")
+		bg.set_corner_radius_all(7)
+		for sisi in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			bg.set_content_margin(sisi, 9.0)
+		label_setelan.add_theme_stylebox_override("normal", bg)
+		label_setelan.position = Vector2(24, 112)
+		layer.add_child(label_setelan)
+	label_setelan.text = "F6  •  Efek darah %s" % ("aktif" if darah_aktif else "mati")
+	label_setelan.show()
+	var teks := label_setelan.text
+	await get_tree().create_timer(2.8).timeout
+	if label_setelan.text == teks:
+		label_setelan.hide()
 
 func terapkan(pilihan: Preset) -> void:
 	aktif = pilihan

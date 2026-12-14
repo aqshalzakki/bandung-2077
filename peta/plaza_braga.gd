@@ -1,6 +1,7 @@
 extends "res://bentuk.gd"
 ## Plaza pejalan kaki. Titik masuk dari z negatif dan area duduk di tepi.
 
+const BENDA_RUSAK := preload("res://komponen/destructible/benda_rusak.gd")
 const LAMPU := preload("res://komponen/LampuKlasik.tscn")
 const GEROBAK := preload("res://komponen/Gerobak.tscn")
 const MOTOR := preload("res://komponen/Motor.tscn")
@@ -32,6 +33,8 @@ func _ready() -> void:
 	pasang(GEROBAK, Vector3(-2.25, 0.06, 3.05), PI * 0.5)
 	pasang(MOTOR, Vector3(2.24, 0.067, 1.05), PI / 2)
 	sepeda(Vector3(2.55, 0.065, -2.8))
+	pasang_benda_rusak("PotPlaza", Vector3(-2.56, 0.065, -3.20), 1)
+	pasang_benda_rusak("PetiPlaza", Vector3(2.55, 0.065, 3.29), 0)
 	box(-2.51, 0.52, -0.49, 0.57, 0.10, 1.42, KAYU)
 	box(-2.78, 0.79, -0.49, 0.11, 0.47, 1.42, KAYU)
 	for z in [-0.94, -0.04]:
@@ -55,6 +58,14 @@ func pasang(scene: PackedScene, lokasi: Vector3, yaw: float) -> void:
 	barang.position = lokasi
 	barang.rotation.y = yaw
 	add_child(barang)
+
+func pasang_benda_rusak(nama: String, p: Vector3, jenis: int) -> void:
+	var prop := BENDA_RUSAK.new()
+	prop.name = nama
+	prop.position = p
+	prop.jenis = jenis
+	prop.pulih_otomatis = 18.0
+	add_child(prop)
 
 func bangun_huruf() -> void:
 	var dasar := Vector3(0, 0.41, 2.0)

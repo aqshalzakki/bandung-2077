@@ -3,6 +3,7 @@ extends VehicleBody3D
 ## suspensi & roda VehicleWheel3D, animasi naik/turun, lampu sorot depan, cipratan ban,
 ## klakson, dan umpan balik tabrakan realistis (suara, getar kamera, rumble gamepad).
 
+const KERUSAKAN := preload("res://komponen/destructible/kerusakan_kendaraan.gd")
 const KIT := preload("res://bentuk.gd")
 const MODEL_KENDARAAN := preload("res://assets/vehicles/kendaraan_cyber.glb")
 const SUARA_MESIN := preload("res://assets/audio/braga/kendaraan.ogg")
@@ -60,6 +61,7 @@ var interaksi_ditahan := false
 var minta_turun := false
 var waktu_lihat := 0.0
 var waktu_pesan_turun := 0.0
+var kerusakan: Node
 var pintu_bunyi_tutup := false
 
 static var prompt_layer: CanvasLayer
@@ -449,6 +451,16 @@ func terima_hentakan_ringan(kuat: float) -> void:
 		Input.start_joy_vibration(joy_id, k * 0.22, k * 0.35, 0.10)
 
 func picu_tabrakan(laju_bentur: float) -> void:
+	if laju_bentur > 2.6 and jeda_tabrak <= 0.0:
+		if kerusakan == null:
+			kerusakan = get_node_or_null("KerusakanKendaraan")
+			if kerusakan == null:
+				kerusakan = KERUSAKAN.new()
+				kerusakan.name = "KerusakanKendaraan"
+				kerusakan.kelola_sendiri = false
+				add_child(kerusakan)
+		if not kerusakan.kelola_sendiri:
+			kerusakan.terima_rusak(clampf((laju_bentur - 2.0) * 6.5, 10.0, 42.0))
 	jeda_tabrak = 0.26
 	var kuat := clampf((laju_bentur - 1.1) / 7.5, 0.14, 1.0)
 	audio_sfx.stream = SUARA_TABRAK
@@ -860,6 +872,9 @@ func proses_mengemudi(dt: float) -> void:
 	var laju := linear_velocity.length()
 	var batas_laju := 14.5 if jenis == 0 else (13.0 if jenis == 1 else 12.8)
 	var daya := 1850.0 if jenis == 0 else (720.0 if jenis == 1 else 2250.0)
+	if kerusakan != null and kerusakan.tingkat_kerusakan() == 3:
+		daya *= 0.66
+		batas_laju *= 0.72
 
 	if rem_tangan or gas * laju_maju < -0.6:
 		gas_halus = 0.0
@@ -937,4 +952,5 @@ func proses_mengemudi(dt: float) -> void:
 		var kmh := roundi(laju * 3.6)
 		var pakai_gp := bool(kurir.get("pakai_gamepad"))
 		var teks_k := "RT/LT Gas-Rem  /  LS Setir  /  A Rem  /  B Klakson  /  Y/△ Turun" if pakai_gp else "W/S Gas-Rem  /  A/D Setir  /  Spasi Rem  /  F Klakson  /  E Turun"
-		hint.text = "%s  /  %d km/j  /  F3 %s" % [teks_k, kmh, kualitas.indikator]
+		var kondisi: String = "" if kerusakan == null else "  /  " + kerusakan.nama_kondisi()
+		hint.text = "%s  /  %d km/j%s  /  F3 %s" % [teks_k, kmh, kondisi, kualitas.indikator]

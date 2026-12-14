@@ -110,7 +110,9 @@ func hancurkan(vel_tabrak: Vector3, veh: RigidBody3D = null) -> void:
 
 	if veh != null:
 		veh.linear_velocity = vel_tabrak * 0.86
-		if veh.has_method("terima_hentakan_ringan"):
+		if veh.has_method("picu_tabrakan"):
+			veh.picu_tabrakan(minf(vel_tabrak.length() * 0.46, 5.3))
+		elif veh.has_method("terima_hentakan_ringan"):
 			veh.terima_hentakan_ringan(0.45)
 
 func pulihkan() -> void:
