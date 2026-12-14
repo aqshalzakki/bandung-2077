@@ -3,6 +3,7 @@ extends Node3D
 ## dengan streaming chunk dinamis berdasarkan posisi pemain/kamera.
 
 const PRESET := preload("res://peta/preset_osm.gd")
+const FASAD := preload("res://peta/fasad_osm.gd")
 const DETAIL := preload("res://peta/detail_osm.gd")
 const JALUR_DATA := "res://assets/peta/osm_braga_asiaafrika.json"
 
@@ -199,6 +200,7 @@ func muat_chunk(k: String) -> void:
 
 	var detail := DETAIL.new()
 	detail.name = "DetailOSM"
+	detail.fasad_baru = k == "0,0"
 	root_chunk.add_child(detail)
 	detail.mulai()
 	var tile := Rect2(cx * chunk_size, cz * chunk_size, chunk_size, chunk_size)
@@ -468,9 +470,15 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 	var pusat: Array = b.get("pusat", [0.0, 0.0])
 	var seed_bangunan := absi(hash(Vector2(pusat[0], pusat[1])))
 	var seed_val := seed_bangunan % 4
+	var gaya := seed_bangunan % 6
+	if detail.fasad_baru:
+		poly2 = FASAD.bulatkan(poly2, [0.36, 1.25, 0.0, 1.65, 0.0, 0.62][gaya])
 	tinggi = maxf(3.65, tinggi + (float(seed_bangunan % 5) - 2.0) * 0.24)
 	var palet: Array[Color] = [Color("526373"), Color("887f68"), Color("675167"), Color("516559")]
 	var warna_dinding := palet[seed_val]
+	if detail.fasad_baru:
+		warna_dinding = Color(FASAD.WARNA[gaya])
+		warna_dinding.a = (gaya + 1.0) / 7.0
 	var warna_atap := warna_dinding.lightened(0.14)
 
 	# Hitung orientasi poligon (signed area) untuk normal dinding luar
@@ -506,19 +514,38 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 			skor_terbaik = skor
 			fasad = f
 			lebar_fasad = lebar
+		if detail.fasad_baru:
+			FASAD.ornamen(detail, f, lebar, tinggi, gaya)
+			continue
 		var lis: float = [0.18, 0.35, 0.58, 0.27][seed_val]
 		detail.kotak(f, "dinding", Vector3(0, tinggi + lis * 0.19, -0.03), Vector3(lebar, lis, 0.2), warna_atap)
 		if lebar > 2.0:
 			detail.kotak(f, "dinding", Vector3(0, minf(3.52, tinggi - 0.08), 0.02),
 				Vector3(lebar, 0.11, 0.18), warna_atap.darkened(0.13))
 
-	var jumlah := clampi(ceili(lebar_fasad / 7.0), 1, 4)
-	var petak := lebar_fasad / jumlah
-	# Semua tapak yang dibangun diberi minimal satu unit fasad pada sisi yang terbaca dari jalan.
-	for i in jumlah:
-		var f := fasad.translated_local(Vector3((i + 0.5) * petak - lebar_fasad * 0.5, 0, 0))
-		var nama := str(b.get("nama", "")) if i == 0 else ""
-		detail.toko(f, maxf(0.45, petak * 0.93), seed_bangunan + i, nama)
+	var lebar_unit: Array[float] = []
+	if detail.fasad_baru:
+		lebar_unit = FASAD.lebar_toko(lebar_fasad, seed_bangunan)
+	if lebar_unit.is_empty():
+		if detail.fasad_baru:
+			# Jejak kecil diberi pintu servis, bukan toko yang meluber ke jalan.
+			detail.kotak(fasad, "dinding", Vector3(0, 1.09, 0.06), Vector3(minf(lebar_fasad * 0.7, 1.1), 2.18, 0.10), "41545e")
+			detail.kotak(fasad, "jendela", Vector3(0, 2.22, 0.13), Vector3(minf(lebar_fasad * 0.65, 0.95), 0.27, 0.05), "d8aa70")
+			detail.jumlah_toko += 1
+		else:
+			var jumlah := clampi(ceili(lebar_fasad / 7.0), 1, 4)
+			var petak := lebar_fasad / jumlah
+			for i in jumlah:
+				var f := fasad.translated_local(Vector3((i + 0.5) * petak - lebar_fasad * 0.5, 0, 0))
+				detail.toko(f, maxf(0.45, petak * 0.93), seed_bangunan + i, "")
+	else:
+		var x := -lebar_fasad * 0.5 + 0.095
+		for i in lebar_unit.size():
+			var w := lebar_unit[i]
+			var f := fasad.translated_local(Vector3(x + w * 0.5, 0, 0))
+			var nama := "KOPI SELA" if gaya == 0 and i == 0 else ""
+			detail.toko(f, w, seed_bangunan + i, nama, gaya)
+			x += w + 0.32
 
 	var idx := Geometry2D.triangulate_polygon(poly2)
 	if idx.size() >= 3:
@@ -528,7 +555,9 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 			var dekat := Geometry2D.get_closest_point_to_segment(titik, poly2[i], poly2[(i + 1) % poly2.size()])
 			jarak_tepi = minf(jarak_tepi, titik.distance_to(dekat))
 		var ukuran := minf(jarak_tepi * 1.25, 5.0)
-		if ukuran > 0.55:
+		if ukuran > 0.55 and detail.fasad_baru:
+			FASAD.atap(detail, titik, tinggi, ukuran, gaya)
+		elif ukuran > 0.55:
 			var profil: float = [0.55, 1.1, 1.85, 0.85][seed_val]
 			detail.kotak(Transform3D.IDENTITY, "dinding", Vector3(titik.x, tinggi + profil * 0.5, titik.y),
 				Vector3(ukuran, profil, ukuran * 0.7), warna_atap.darkened(0.23))

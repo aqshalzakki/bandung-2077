@@ -192,3 +192,5 @@ Seluruh aset berikut dibuat langsung di dalam proyek (tanpa aset luar berhak cip
 | `assets/peta/osm_braga_asiaafrika.json` | Data peta jalan, trotoar, jejak bangunan, dan taman area Braga–Asia Afrika–Alun-alun dalam skala meter (chunk 120×120 m). | **© OpenStreetMap contributors** (ODbL, diambil dari OpenStreetMap API v0.6 oleh `tools/ambil_osm_bandung.py`). |
 | `assets/props/pecahan_props.glb` | 3 prop destructible (`Peti`, `Pot`, `Kaca`) utuh + 6 pecahan pre-fractured per prop (total 21 mesh, 1.076 segitiga). | Dibuat prosedural oleh `assets/props/buat_pecahan.py` (Blender 5.3). |
 | `assets/audio/destructible/pecah_kayu.ogg`, `pecah_keramik.ogg`, `pecah_kaca.ogg` | Efek suara pecah sesuai material kayu, keramik/terakota, dan kaca etalase. | Sintesis prosedural Python (numpy/ffmpeg) asli proyek. |
+
+P1a memakai geometri prosedural asli untuk genteng, pilaster, lis, dan kaca patri. Foto lokal hanya menjadi rujukan visual dan tidak didistribusikan sebagai aset.

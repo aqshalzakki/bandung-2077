@@ -20,7 +20,7 @@ const JENIS = {
 	"benda": ["kotak", "kusam", true], "pot": ["pot", "kusam", true], "bola": ["bola", "kusam", true],
 	"dinding": ["kotak", "kusam", false], "tabung": ["tabung", "kusam", false],
 	"led": ["kotak", "nyala", false], "poster": ["kertas", "poster", false],
-	"interior": ["kotak", "interior", false], "daun": ["bola", "kusam", false],
+	"interior": ["kotak", "interior", false], "daun": ["bola", "kusam", false], "genteng": ["prisma", "kusam", false], "bohlam": ["bola", "nyala", false],
 	"jendela": ["kotak", "redup", false],  # jendela menyala gedung Jalan Braga
 }
 var parts := {}
@@ -239,7 +239,7 @@ func build():
 	ball.rings = 4
 	var paper := ShaderMaterial.new()
 	paper.shader = POSTER
-	var meshes := {"kotak": BoxMesh.new(), "tabung": can, "pot": pot, "bola": ball, "kertas": QuadMesh.new()}
+	var meshes := {"kotak": BoxMesh.new(), "tabung": can, "pot": pot, "bola": ball, "kertas": QuadMesh.new(), "prisma": PrismMesh.new()}
 	var mats := {"kusam": material(0.0), "nyala": material(4.0), "redup": material(0.9), "poster": paper}
 	if parts.has("interior"):
 		var ruang := ShaderMaterial.new()

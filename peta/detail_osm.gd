@@ -5,6 +5,7 @@ const PRESET := preload("res://peta/preset_osm.gd")
 const INTI := Rect2(-18, -34, 60, 67)
 const TOKO := ["KOPI", "OPTIK", "ROTI", "APOTEK", "RADIO", "BATIK", "BUKU", "WARUNG", "SERVIS", "GALERI"]
 const CAT := ["52304e", "25485b", "583f35", "35453e"]
+const NAMA_USAHA := ["KOPI SELA", "OPTIK LOKA", "ROTI RONA", "APOTEK ARA", "RADIO JEDA", "BATIK ARUN", "BUKU TEMU", "WARUNG PENDAR", "SERVIS KALA", "GALERI RUPA"]
 const KAYU := "785444"
 const BESI := "384657"
 
@@ -17,6 +18,7 @@ var lebar_ruas := PackedFloat32Array()
 var tapak_gedung: Array[PackedVector2Array] = []
 var sel_perabot := {}
 var jumlah_toko := 0
+var fasad_baru := false
 
 func mulai() -> void:
 	detail = DETAIL.instantiate()
@@ -113,8 +115,8 @@ func kabel(p: Vector3, kanan: Vector3, panjang: float) -> void:
 func kotak(f: Transform3D, jenis: String, p: Vector3, ukuran: Vector3, warna) -> void:
 	detail.piece(f, jenis, p, ukuran, warna)
 
-func toko(f: Transform3D, lebar: float, seed: int, nama: String) -> void:
-	var variasi := seed % TOKO.size()
+func toko(f: Transform3D, lebar: float, seed: int, nama: String, gaya := 0) -> void:
+	var variasi := 0 if nama == "KOPI SELA" else seed % TOKO.size()
 	var neon: String = PRESET.NEON[seed % 2]
 	var pintu := lebar * (0.30 if seed % 3 == 0 else -0.30)
 	var kaca := -pintu * 0.55
@@ -131,7 +133,19 @@ func toko(f: Transform3D, lebar: float, seed: int, nama: String) -> void:
 	kotak(f, "dinding", Vector3(0, tinggi_papan, 0.12), Vector3(lebar, 0.46, 0.22), "222638")
 	kotak(f, "led", Vector3(0, 2.67, 0.25), Vector3(lebar, 0.045, 0.04), neon)
 	detail.piece(f, "dinding", Vector3(0, 3.29, 0.45), Vector3(lebar + 0.05, 0.1, 0.84), CAT[seed % 4], Vector3(0.15, 0, 0))
-	var judul := nama.left(22) if not nama.is_empty() else "%s %02d" % [TOKO[variasi], seed % 100]
+	var judul := nama.left(22) if not nama.is_empty() else "%s %02d" % [NAMA_USAHA[variasi], seed % 100]
+	if fasad_baru:
+		if gaya in [0, 2] or variasi == 0:
+			var ukuran_patri := lebar * 0.55 / 5.0
+			for i in 5:
+				var x := kaca + (i - 2) * ukuran_patri
+				var palet := ["a47946", "e5ad55", "596977", "c78352", "a6a05f"]
+				kotak(f, "jendela", Vector3(x, 2.52, 0.145), Vector3(ukuran_patri * 0.88, 0.23, 0.032), palet[i])
+		if variasi == 0:
+			for x in [-0.23, 0.08]:
+				kotak(f, "bohlam", Vector3(lebar * float(x), 2.29, 0.145), Vector3(0.15, 0.15, 0.15), "ffdaac")
+		kotak(f, "dinding", Vector3(-lebar * 0.48, 1.55, 0.07), Vector3(0.13, 3.10, 0.15), "b9aa90")
+		kotak(f, "dinding", Vector3(lebar * 0.48, 1.55, 0.07), Vector3(0.13, 3.10, 0.15), "b9aa90")
 	var label := words(0, 0, 0, judul.to_upper(), minf(0.24, lebar / (0.65 * judul.length())), IVORY, FONT_DECO)
 	label.transform = f.translated_local(Vector3(0, tinggi_papan, 0.247))
 	label.visibility_range_end = 32.0
