@@ -40,6 +40,9 @@ func uji() -> void:
 		target = ["0,0"]
 	elif "--plaza" in args:
 		target = ["gang", "0,2", "-2,4"]
+	elif "--peta" in args:
+		target = ["0,0", "-2,4", "7,4"]
+		current_scene.get_node("MinimapHUD").atur_mode(1)
 	for k in target:
 		var titik := Vector3(-0.32, 0.0, 11.2)
 		var arah := Vector3.FORWARD

@@ -12,7 +12,7 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - [x] P1a. Buat satu blok contoh dengan enam fasad, sudut lengkung, genteng, variasi lebar/jeda dan kedai kopi fiktif.
 - [x] P1b. Terapkan generator, isi sisi/belakang/jendela dan interior, periksa tetangga, clipping, pijakan dan performa.
 - [x] P2. Buat jalan/plaza hidup dengan paving, kerb, pohon, tiang jam, bangku, huruf BRAGA, gerobak, sepeda/motor, orang dan suara.
-- [ ] P3. Selesaikan cakupan Braga, Asia Afrika dan Alun-alun dari OSM, streaming, minimap, dan kredit.
+- [x] P3. Selesaikan cakupan Braga, Asia Afrika dan Alun-alun dari OSM, streaming, minimap, dan kredit.
 - [ ] P4a. Uji dan rapikan pengendaraan mobil dan motor.
 - [ ] P4b. Periksa objek hancur, tingkat kerusakan kendaraan, dan pengaturan efek darah.
 - [ ] Tulis LAPORAN_MALAM.md dan tautkan tangkapan tiap prioritas.
@@ -62,4 +62,16 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - Patokan OSM (0,2) 101,7 FPS. Berikutnya foto dari pintu masuk taman.
 - Hasil: pola plaza dibangun dari nama taman OSM di Braga dan Alun-alun, memakai modul properti dan warga yang ada. Huruf BRAGA dibuat dari geometri asli setelah TextMesh font gagal. Warga duduk memakai model warga dan kaki berpola prosedural. Kendaraan baru di plaza berupa motor parkir, lalu lintas aktif tetap di koridor lama. Foto preview/malam-p2. Gang 65,3 FPS, Taman Braga 98,0, Alun-alun 107,1.
 - Berikutnya P3, audit data dan perbaiki minimap/kredit.
+
+
+## P3 selesai
+
+- Rapikan cakupan minimap Braga, Asia Afrika, Alun-alun dan ruas tepi dari
+  data chunk yang sama. Pulihkan kredit OSM pada panel dengan tautan lisensi.
+- Cek sambungan dari ujung Braga, pijakan di batas dan pelepasan streaming.
+- File sasaran: komponen/minimap_hud.gd, skrip audit, sumber/kredit di MATERIAL.md
+  dan perbaikan sambungan peta jika uji menemukan celah.
+- FPS patokan plaza 98,0 / 107,1. Berikutnya ukur mode peta setempat dan kota.
+- Hasil: minimap menggambar seluruh ruas dari chunk yang sama dengan dunia, mode M setempat → kota → sembunyi, kredit OSM di panel dan tautan ODbL. Uji koridor ray: Braga 275,3 m, sambungan Asia Afrika 467,9 m, Alun-alun 893,9 m tanpa celah/hambatan pusat dan 15/87 chunk aktif di akhir. Rute pintas Alun-alun memotong dua tapak bangunan sumber; uji memakai rute jalan yang mengitarinya. Foto preview/malam-p3. FPS 81,3–126,1 pada tiga sudut peta kota.
+- Berikutnya P4a, kemudi mobil/motor dan turun aman.
 

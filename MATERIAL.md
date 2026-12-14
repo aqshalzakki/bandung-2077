@@ -198,3 +198,5 @@ P1a memakai geometri prosedural asli untuk genteng, pilaster, lis, dan kaca patr
 P1b menambah adegan bar terakota dan dua siluet dalam shader interior asli, tanpa foto atau logo. Varian fasad dan nama usaha fiktif ditetapkan dari koordinat, termasuk di batas chunk.
 
 P2 memakai paving basah prosedural, jam, huruf BRAGA dan sepeda buatan proyek. Gerobak, Motor, LampuKlasik, model warga, dan obrolan CC0 menggunakan aset yang sudah tercatat.
+
+P3. Data peta lokal © OpenStreetMap contributors, [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Kredit yang dapat diklik ada di panel minimap, menuju [OpenStreetMap Copyright](https://www.openstreetmap.org/copyright). Lokasi kredit mengikuti [panduan OpenStreetMap Foundation untuk game](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines#Computer_games_and_simulations).

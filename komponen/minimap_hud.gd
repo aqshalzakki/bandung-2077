@@ -1,9 +1,8 @@
 extends CanvasLayer
 ## Minimap cyberpunk pojok kanan atas berbasis data OpenStreetMap Bandung
-## Atribusi sumber data tersimpan di MATERIAL.md; HUD tanpa footer kredit.
+## Kredit OSM ringkas dan tautan lisensi ada di dalam panel peta.
 ## Peta jalan & taman dirender ke satu tekstur ImageTexture di awal (hemat ~780 draw call).
 
-const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 const FONT_MONO := preload("res://assets/fonts/ShareTechMono-Regular.ttf")
 
 class KanvasMinimap extends Control:
@@ -17,7 +16,7 @@ class KanvasMinimap extends Control:
 	var peta_tex: ImageTexture
 	var tex_pusat := Vector2.ZERO
 	var tex_span := 1200.0
-	var tex_px := 1024
+	var tex_px := 1536
 
 	func bangkitkan_tekstur(bounds: Dictionary) -> void:
 		if bounds.is_empty():
@@ -27,7 +26,7 @@ class KanvasMinimap extends Control:
 		var bz0 := float(bounds.get("min_z", -300.0))
 		var bz1 := float(bounds.get("max_z", 760.0))
 		tex_pusat = Vector2((bx0 + bx1) * 0.5, (bz0 + bz1) * 0.5)
-		tex_span = maxf(bx1 - bx0, bz1 - bz0) * 1.08
+		tex_span = maxf(1.0, maxf(bx1 - bx0, bz1 - bz0)) * 1.08
 
 		var vp := SubViewport.new()
 		vp.size = Vector2i(tex_px, tex_px)
@@ -80,33 +79,51 @@ class KanvasMinimap extends Control:
 	func _draw() -> void:
 		var uk := size
 		var pusat := uk * 0.5
+		var pemain := Vector2(pos_pemain.x, pos_pemain.z)
+		var fokus := tex_pusat if zoom_jauh else pemain
 		draw_rect(Rect2(Vector2.ZERO, uk), Color("0c1320e2"), true)
 
-		var s := 0.28 if zoom_jauh else skala
+		var s := (uk.y - 34.0) / tex_span if zoom_jauh else skala
 		if peta_tex != null:
 			var asal := tex_pusat - Vector2(tex_span * 0.5, tex_span * 0.5)
-			var top_left_w := Vector2(pos_pemain.x, pos_pemain.z) - pusat / s
+			var top_left_w := fokus - pusat / s
 			var uv_pos := (top_left_w - asal) * (float(tex_px) / tex_span)
 			var uv_size := (uk / s) * (float(tex_px) / tex_span)
 			draw_texture_rect_region(peta_tex, Rect2(Vector2.ZERO, uk), Rect2(uv_pos, uv_size))
 
 		# Label penanda lokasi di sekitar pemain
 		var to_map := func(wx: float, wz: float) -> Vector2:
-			return pusat + Vector2(wx - pos_pemain.x, wz - pos_pemain.z) * s
+			return pusat + (Vector2(wx, wz) - fokus) * s
+		var wilayah_label: Array[Rect2] = []
 		for t in tanda:
 			var p: Array = t.get("pos", [0.0, 0.0])
 			var mp: Vector2 = to_map.call(float(p[0]), float(p[1]))
-			if Rect2(Vector2(6, 16), uk - Vector2(12, 24)).has_point(mp):
-				draw_string(FONT_MONO, mp + Vector2(4, -2), str(t.get("nama", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("ffd27d"))
+			var nama := str(t.get("nama", ""))
+			var lebar := FONT_MONO.get_string_size(nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+			var kiri := clampf(mp.x + 4.0, 6.0, uk.x - lebar - 6.0)
+			if not Rect2(Vector2(4, 17), uk - Vector2(8, 38)).has_point(mp):
+				continue
+			draw_circle(mp, 1.5, Color("ffd27d"))
+			for geser in [0.0, 13.0, -13.0]:
+				var atas: float = mp.y - 11.0 + geser
+				var label := Rect2(Vector2(kiri, atas), Vector2(lebar + 3.0, 12.0))
+				if atas < 18.0 or label.end.y > uk.y - 20.0:
+					continue
+				if wilayah_label.any(func(r: Rect2) -> bool: return r.intersects(label)):
+					continue
+				wilayah_label.append(label)
+				draw_string(FONT_MONO, Vector2(kiri, atas + 9.0), nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("ffd27d"))
+				break
 
 		# Panah pemain (menghadap arah kamera/kurir)
 		var maju := Vector2(-sin(arah_yaw), -cos(arah_yaw))
 		var kanan := Vector2(maju.y, -maju.x)
+		var panah := (pusat + (pemain - fokus) * s).clamp(Vector2(8, 23), uk - Vector2(8, 24))
 		var tri := PackedVector2Array([
-			pusat + maju * 8.5,
-			pusat - maju * 5.0 + kanan * 5.2,
-			pusat - maju * 2.5,
-			pusat - maju * 5.0 - kanan * 5.2,
+			panah + maju * 8.5,
+			panah - maju * 5.0 + kanan * 5.2,
+			panah - maju * 2.5,
+			panah - maju * 5.0 - kanan * 5.2,
 		])
 		draw_colored_polygon(tri, Color("42fff0"))
 		draw_rect(Rect2(Vector2.ZERO, uk), Color("42fff0cc"), false, 2.0)
@@ -115,15 +132,17 @@ var kanvas: KanvasMinimap
 var label_info: Label
 var peta_osm: Node
 var kurir: Node3D
-var minimap_tampil := true
+var wadah: Control
+var mode := 0
 
 func _ready() -> void:
 	layer = 5
 	peta_osm = get_node_or_null("../Peta/PetaOSM")
 	kurir = get_node_or_null("../Kurir") as Node3D
 
-	var wadah := Control.new()
+	wadah = Control.new()
 	wadah.name = "WadahMinimap"
+	wadah.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wadah.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	wadah.offset_left = -236
 	wadah.offset_top = 16
@@ -136,6 +155,7 @@ func _ready() -> void:
 	kanvas.position = Vector2.ZERO
 	kanvas.size = Vector2(220, 220)
 	kanvas.clip_contents = true
+	kanvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wadah.add_child(kanvas)
 
 	label_info = Label.new()
@@ -145,26 +165,66 @@ func _ready() -> void:
 	label_info.position = Vector2(6, 4)
 	wadah.add_child(label_info)
 
+	var bawah := ColorRect.new()
+	bawah.color = Color("0c1320f3")
+	bawah.position = Vector2(2, 201)
+	bawah.size = Vector2(216, 17)
+	bawah.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wadah.add_child(bawah)
+	var kredit := LinkButton.new()
+	kredit.name = "AtribusiPeta"
+	kredit.text = "© OpenStreetMap contributors"
+	kredit.uri = "https://www.openstreetmap.org/copyright"
+	kredit.tooltip_text = "Sumber peta dan lisensi ODbL"
+	kredit.add_theme_font_override("font", FONT_MONO)
+	kredit.add_theme_font_size_override("font_size", 10)
+	kredit.add_theme_color_override("font_color", Color("bccdde"))
+	kredit.position = Vector2(7, 201)
+	wadah.add_child(kredit)
+
 	if peta_osm != null and peta_osm.has_method("data_peta"):
 		var d: Dictionary = peta_osm.data_peta()
-		kanvas.jalan = d.get("jalan_ringkas", [])
-		kanvas.taman = d.get("taman_ringkas", [])
-		kanvas.tanda = d.get("tanda", [])
-		var bounds: Dictionary = d.get("meta", {}).get("bounds", {})
+		var bounds := siapkan_data_peta(d)
 		kanvas.call_deferred("bangkitkan_tekstur", bounds)
+
+func siapkan_data_peta(d: Dictionary) -> Dictionary:
+	var batas := Rect2()
+	var pertama := true
+	for chunk in d.get("chunks", {}).values():
+		for seg in chunk.get("jalan", []):
+			var pts := [seg.a, seg.b]
+			kanvas.jalan.append({"pts": pts, "kelas": seg.kelas, "lebar": seg.lebar})
+			for p in pts:
+				var pos := Vector2(p[0], p[1])
+				batas = Rect2(pos, Vector2.ZERO) if pertama else batas.expand(pos)
+				pertama = false
+		for taman in chunk.get("taman", []):
+			kanvas.taman.append(taman.pts)
+	var semua: Array = d.get("tanda", [])
+	for nama in ["Jalan Braga", "Jalan Asia Afrika", "Alun-Alun Kota Bandung"]:
+		for tanda in semua:
+			if tanda.nama == nama:
+				kanvas.tanda.append(tanda)
+	for tanda in semua:
+		if not kanvas.tanda.has(tanda):
+			kanvas.tanda.append(tanda)
+	if pertama:
+		return {}
+	return {"min_x": batas.position.x, "max_x": batas.end.x,
+		"min_z": batas.position.y, "max_z": batas.end.y}
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_M and event.pressed and not event.echo:
-		if not kanvas.zoom_jauh:
-			kanvas.zoom_jauh = true
-		else:
-			kanvas.zoom_jauh = false
-			minimap_tampil = not minimap_tampil
-			kanvas.visible = minimap_tampil
+		atur_mode((mode + 1) % 3)
 		get_viewport().set_input_as_handled()
 
+func atur_mode(pilihan: int) -> void:
+	mode = pilihan
+	wadah.visible = mode != 2
+	kanvas.zoom_jauh = mode == 1
+
 func _process(_dt: float) -> void:
-	if not visible or kanvas == null:
+	if not visible or kanvas == null or mode == 2:
 		return
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
@@ -174,6 +234,5 @@ func _process(_dt: float) -> void:
 		kanvas.pos_pemain = kurir.global_position
 	elif cam != null:
 		kanvas.pos_pemain = cam.global_position
-	var j_chunk := int(peta_osm.jumlah_chunk_aktif()) if peta_osm != null and peta_osm.has_method("jumlah_chunk_aktif") else 0
-	label_info.text = "BRAGA - ASIA AFRIKA  •  Chunk %d" % j_chunk
+	label_info.text = "%s  •  M" % ("BRAGA / ASIA AFRIKA" if mode == 0 else "PETA KOTA BANDUNG")
 	kanvas.queue_redraw()
