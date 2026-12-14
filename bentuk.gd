@@ -8,19 +8,20 @@ const GOLD = "ff9636"
 const MINT = "42fff0"
 const PINK = "ff365c"
 
-var meshes := {}
-var materials := {}
-var font := SystemFont.new()
+# Dibagi semua Kit dan semua komponen (komponen/*.gd mewarisi skrip ini),
+# jadi mesh, material, dan font tidak terduplikasi antar scene.
+static var meshes := {}
+static var materials := {}
+static var font: SystemFont
 
 func _init():
-	font.font_names = PackedStringArray(["Bahnschrift", "Arial", "DejaVu Sans"])
-	font.font_weight = 800
+	if font == null:
+		font = SystemFont.new()
+		font.font_names = PackedStringArray(["Bahnschrift", "Arial", "DejaVu Sans"])
+		font.font_weight = 800
 
 func group(p: Vector3, yaw := 0.0):
-	var g = get_script().new()
-	g.meshes = meshes
-	g.materials = materials
-	g.font = font
+	var g = load("res://bentuk.gd").new()  # bukan get_script(): komponen turunan akan membangun ulang dirinya
 	add_child(g)
 	g.position = p
 	g.rotation.y = yaw

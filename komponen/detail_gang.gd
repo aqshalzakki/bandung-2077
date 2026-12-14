@@ -1,12 +1,15 @@
 @tool
 extends Node3D
-# Gang details (stage 2). Repeated props are collected per kind and drawn as one
-# MultiMesh each; only the motorbike uses the Kit. Fixed seeds keep the editor
-# and the game identical. Shop frame: local x along the wall, local z out of it.
+# Props gang (tahap 2): meteran, AC, poster, stiker, tempat sampah, peti, pot, motor,
+# dan kabel menjuntai. Benda berulang dari semua toko dikumpulkan per jenis lalu
+# digambar sebagai satu MultiMesh per jenis lewat build(); motor adalah scene Motor.
+# Seed tetap menjaga editor dan game identik. Bingkai toko: x lokal sepanjang
+# tembok, z lokal keluar dari tembok.
 
 const Kit = preload("res://bentuk.gd")
 const BENDA = preload("res://material/benda.gdshader")
 const POSTER = preload("res://material/poster.gdshader")
+const MOTOR = preload("res://komponen/Motor.tscn")
 const TINTA = "1b1d26"
 const JUDUL = ["LES\nROBOTIK", "SEDOT KABEL\n24 JAM", "KOS PUTRI\n• 6G •", "SERVIS\nMATA BIONIK",
 	"JUAL CHIP\nBEKAS", "PIJAT\nSARAF", "SEWA\nEXO-RANGKA", "BIMBEL\nNEURAL"]
@@ -16,6 +19,7 @@ const JENIS = {
 	"benda": ["kotak", "kusam", true], "pot": ["pot", "kusam", true], "bola": ["bola", "kusam", true],
 	"dinding": ["kotak", "kusam", false], "tabung": ["tabung", "kusam", false],
 	"led": ["kotak", "nyala", false], "poster": ["kertas", "poster", false],
+	"jendela": ["kotak", "redup", false],  # jendela menyala gedung Jalan Braga
 }
 var parts := {}
 var rng := RandomNumberGenerator.new()
@@ -39,11 +43,11 @@ func link(f: Transform3D, kind: String, a: Vector3, b: Vector3, width: float, hu
 
 func shop(g, j: int):
 	rng.seed = 2077 + j * 131
-	var f: Transform3D = g.transform
+	var f: Transform3D = global_transform.affine_inverse() * g.global_transform
 	meter(f)
 	for y in ([6.0, 9.0] if j % 3 > 0 else [6.0]):
 		air_con(f, rng.randf_range(-1.3, 1.1), y)
-	posters(g, j)
+	posters(g, f, j)
 	if j == 3:
 		motor(g)
 	elif j != 7:  # shop 7 faces the batagor cart
@@ -75,7 +79,7 @@ func air_con(f: Transform3D, x: float, y: float):
 	link(f, "tabung", Vector3(x - 0.42, y - 0.12, 0.14), Vector3(x - 0.62, y - 0.12, 0.03), 0.04, "8a5a3c")
 	piece(f, "led", Vector3(x + 0.34, y + 0.2, 0.352), Vector3(0.022, 0.022, 0.006), "39ff8a" if rng.randf() < 0.7 else "ff5533")
 
-func posters(g, j: int):
+func posters(g, f: Transform3D, j: int):
 	# Wall poster above the meter, one or two on the shop front, then stickers.
 	var spots := [[Vector3(-2.1, 2.2, 0.006), Vector2(0.24, 0.34)]]
 	var fronts := [-0.2, 1.62]
@@ -88,7 +92,7 @@ func posters(g, j: int):
 		var pg = g.group(spots[n][0])
 		pg.rotation.z = rng.randf_range(-0.07, 0.07)
 		var layout := rng.randi_range(0, 2)
-		var at: Transform3D = g.transform * pg.transform * Transform3D(Basis.from_scale(Vector3(size.x, size.y, 1)), Vector3.ZERO)
+		var at: Transform3D = f * pg.transform * Transform3D(Basis.from_scale(Vector3(size.x, size.y, 1)), Vector3.ZERO)
 		put("poster", at, AKSEN[rng.randi() % AKSEN.size()], Color(layout, rng.randf(), rng.randf() * 0.6, 0))
 		if layout == 2:
 			pg.words(0, size.y * 0.415, 0.003, "DICARI", size.y * 0.06, "efe2c4").shaded = true
@@ -110,7 +114,7 @@ func posters(g, j: int):
 			Vector3(rng.randf_range(-2.4, -2.0), rng.randf_range(0.9, 1.22), 0.004),
 			Vector3(-1.87, rng.randf_range(0.9, 2.1), 0.127),
 			Vector3(rng.randf_range(-0.3, 1.75), rng.randf_range(0.74, 0.92), front_z)][n]
-		piece(g.transform, "poster", p, Vector3(d, d, 1), AKSEN[rng.randi() % AKSEN.size()], Vector3.ZERO, Color(3, rng.randf(), rng.randf(), 0))
+		piece(f, "poster", p, Vector3(d, d, 1), AKSEN[rng.randi() % AKSEN.size()], Vector3.ZERO, Color(3, rng.randf(), rng.randf(), 0))
 
 func bin(f: Transform3D, x: float):
 	var hue: String = ["2e5d3a", "254a7a", "a8501f", "55606b"][rng.randi() % 4]
@@ -144,47 +148,18 @@ func pots(f: Transform3D, x: float):
 			for leaf in 3:
 				piece(f, "bola", p + Vector3(0, s + 0.25, 0), Vector3(0.06, 0.62, 0.13), green, Vector3(rng.randf_range(-0.3, 0.3), leaf * 1.1, rng.randf_range(-0.3, 0.3)))
 
-# The one parked scooter, along the wall of shop 3, leaning on its side stand.
+# Satu-satunya motor, di depan toko 3, bersandar pada standar samping.
 func motor(g):
-	var m = g.group(Vector3(0.72, 0, 0.56))
+	var m = MOTOR.instantiate()
 	m.name = "Motor"
+	m.position = Vector3(0.72, 0, 0.56)
 	m.rotation.x = -0.07
-	var body := "2b7d88"
-	for x in [0.6, -0.58]:
-		m.pill(x, 0.25, 0, 0.25, 0.5, Kit.INK).scale.z = 0.42
-		m.pill(x, 0.25, 0, 0.06, 0.12, Kit.MINT, 2).scale.z = 2.2
-	m.box(-0.38, 0.3, -0.05, 0.5, 0.2, 0.14, Kit.STEEL)
-	m.box(0.08, 0.3, 0, 0.62, 0.07, 0.32, Kit.INK)
-	m.box(0.42, 0.62, 0, 0.12, 0.62, 0.34, body).rotation.z = -0.3
-	m.box(0.6, 0.52, 0, 0.36, 0.05, 0.16, body).rotation.z = -0.2
-	for z in [-0.07, 0.07]:
-		m.tube(Vector3(0.6, 0.25, z), Vector3(0.48, 0.95, z), 0.02, Kit.STEEL)
-	m.box(0.46, 1.0, 0, 0.16, 0.14, 0.22, body)
-	m.tube(Vector3(0.42, 1.06, -0.26), Vector3(0.42, 1.06, 0.26), 0.016, Kit.INK)
-	m.box(0.55, 0.98, 0, 0.04, 0.07, 0.16, Kit.IVORY, 3)
-	for z in [-0.2, 0.2]:
-		m.tube(Vector3(0.42, 1.06, z), Vector3(0.4, 1.22, z * 1.1), 0.008, Kit.STEEL)
-		m.box(0.4, 1.25, z * 1.1, 0.03, 0.06, 0.09, Kit.INK)
-	m.box(-0.38, 0.62, 0, 0.62, 0.42, 0.32, body)
-	for z in [-0.165, 0.165]:
-		m.box(-0.38, 0.58, z, 0.5, 0.025, 0.012, Kit.PINK, 2)
-	m.box(-0.3, 0.88, 0, 0.7, 0.1, 0.28, Kit.INK, 0, 0.05)
-	m.box(-0.72, 0.66, 0, 0.12, 0.18, 0.24, body)
-	m.box(-0.79, 0.7, 0, 0.02, 0.05, 0.2, "ff2a2a", 2.5)
-	m.box(-0.78, 0.44, 0, 0.02, 0.12, 0.26, Kit.INK)
-	m.words(-0.792, 0.44, 0, "D 2077 BRG", 0.05, Kit.IVORY).rotation.y = -PI / 2
-	m.tube(Vector3(-0.2, 0.28, 0.17), Vector3(-0.72, 0.36, 0.17), 0.035, Kit.STEEL)
-	# Delivery box on the rear rack.
-	m.box(-0.62, 0.95, 0, 0.36, 0.03, 0.3, Kit.STEEL)
-	m.box(-0.62, 1.15, 0, 0.44, 0.38, 0.42, "e6a23c", 0, 0.03)
-	m.words(-0.62, 1.16, 0.212, "PAKET 07", 0.075, Kit.INK)
-	m.words(-0.842, 1.16, 0, "PAKET 07", 0.06, Kit.INK).rotation.y = -PI / 2
-	m.box(-0.62, 1.32, 0.212, 0.3, 0.02, 0.006, Kit.MINT, 2)
-	m.tube(Vector3(-0.02, 0.3, -0.16), Vector3(-0.06, 0.01, -0.26), 0.014, Kit.STEEL)
+	g.add_child(m)
 	g.solid(0.72, 0.6, 0.5, 1.75, 1.2, 0.6)
 
 # Sagging cable bundles across the gang plus one loose end per bundle.
 # Loose tips stay inside |x| 1.38 so they clear the old AC units (|x| >= 1.45).
+# Dipanggil terpisah dari build(): kabel milik gang, bukan milik toko.
 func cables():
 	rng.seed = 77
 	var st := SurfaceTool.new()
@@ -263,7 +238,7 @@ func build():
 	var paper := ShaderMaterial.new()
 	paper.shader = POSTER
 	var meshes := {"kotak": BoxMesh.new(), "tabung": can, "pot": pot, "bola": ball, "kertas": QuadMesh.new()}
-	var mats := {"kusam": material(0.0), "nyala": material(4.0), "poster": paper}
+	var mats := {"kusam": material(0.0), "nyala": material(4.0), "redup": material(0.9), "poster": paper}
 	for kind in parts:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -284,4 +259,3 @@ func build():
 		if not JENIS[kind][2]:
 			body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(body)
-	cables()

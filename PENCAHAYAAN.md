@@ -20,7 +20,24 @@ Klik resource **Malam Braga** pada properti Environment. Angka berikut adalah se
 
 ## Lampu dan permukaan
 
-Pilih satu atau beberapa anak node **Lampu**. Kopi dan Buku berwarna cyan, Cuci dan Mie magenta. GerobakEtalase menerangi makanan, GerobakDepan menerangi papan dan jalan. Ketiga lampu Isi membantu mempertahankan detail dan menghasilkan bayangan.
+Pilih satu atau beberapa anak node **Lampu** di `Braga.tscn`. Kopi dan Buku berwarna cyan, Cuci dan Mie magenta. Ketiga lampu Isi membantu mempertahankan detail dan menghasilkan bayangan.
+
+Lampu yang menjadi bagian sebuah benda kini ada di scene komponennya (folder `komponen/`), jadi ikut terpasang di mana pun benda itu dipakai. Buka scene komponennya untuk mengubah lampu tersebut; perubahan berlaku untuk semua salinan.
+
+| Scene | Node | Fungsi |
+|---|---|---|
+| `Gerobak.tscn` | LampuEtalase, LampuDepan | Menerangi makanan, serta papan dan jalan di depan gerobak (dulu `Lampu/GerobakEtalase` dan `Lampu/GerobakDepan`). |
+| `RollingDoor.tscn` | Lampu (SpotLight) | Menyorot rolling door saja (cull mask lapis 3). |
+| `LampuJalan.tscn` | Lampu | Lampu jalan simpang, hangat (#FFCF99, energi 6.8, jangkauan 7.5 m). |
+| `Halte.tscn` | LampuAtap, LampuRute | Lampu atap halte dan papan rute. |
+
+Chunk gang kedua memakai `LampuJalan.tscn` yang sama: 2 lampu di gang kedua/pelataran (tanpa bayangan, Volumetric Fog Energy 0). Tanpa lampu itu bentuk polos di luar gang nyaris hitam karena ambient hanya 0.13. Mengganti lampu di `LampuJalan.tscn` mengubah keempatnya sekaligus (2 di simpang, 2 di gang kedua).
+
+Mode hidup gedung (`GedungArtDeco` grup Hidup) tidak menambah lampu: ruang di balik jendela dan etalase dihitung `material/interior.gdshader` sebagai emisi (lampu plafon palsu, cahaya meredup ke dalam ruang, bidang belakang/samping/lantai diberi terang berbeda). Warna cahaya kamar diatur `warna_jendela`, persentase jendela menyala `peluang_nyala`. Uniform `terang` (0.95) di shader mengatur terang semua ruang sekaligus. Kaca etalase (`kaca.gdshader`) memantulkan lampu nyata lewat specular dan memalsukan pantulan jalan karena SSR tidak bekerja pada benda transparan.
+
+Jalan Braga memakai `LampuKlasik.tscn`: 8 lampu dua lentera di tepi trotoar. OmniLight "Lampu": #FFD9A0, energi 2.6, jangkauan 7 m, Specular 0.3, tanpa bayangan, Volumetric Fog Energy 0, distance fade mulai 38 m sepanjang 8 m (lampu jauh dimatikan halus). Etalase toko dan jendela gedung hanya memakai emisi, tanpa node lampu. Tidak ada lampu berbayang baru di Jalan Braga.
+
+Uap panci gerobak (`UapPanci`) juga pindah dari `Cuaca.tscn` ke `Gerobak.tscn`.
 
 - **Light → Color / Energy** mengatur warna dan kekuatan sorot.
 - **Omni → Range / Attenuation** mengatur radius dalam meter dan laju pelemahan cahaya terhadap jarak.
@@ -32,7 +49,7 @@ Pilih **GangBraga → Permukaan bercahaya**. Cyan, Magenta dan Hangat mengubah w
 
 ## Gedung latar dan kabut simpang
 
-Gedung latar di persimpangan dibuat `city_blocks()` di `gang.gd` (tiga baris MultiMesh, depan gedung kira-kira di world z -28, -42 dan -56). Volumetric Fog environment hanya dihitung sejauh 36 m, jadi kepudaran baris jauh dibuat di shader, bukan di environment. Environment Malam Braga tidak perlu diubah untuk ini karena ikut menerangi gang.
+Gedung latar di persimpangan dibuat `komponen/gedung_latar.gd` (scene `GedungLatar.tscn`, tiga baris MultiMesh, depan gedung kira-kira di world z -28, -42 dan -56). Volumetric Fog environment hanya dihitung sejauh 36 m, jadi kepudaran baris jauh dibuat di shader, bukan di environment. Environment Malam Braga tidak perlu diubah untuk ini karena ikut menerangi gang.
 
 **`material/fasad_jauh.gdshader`** (unshaded, tidak menerima lampu):
 
@@ -41,12 +58,21 @@ Gedung latar di persimpangan dibuat `city_blocks()` di `gang.gd` (tiga baris Mul
 - `side_light` menggelapkan sisi samping gedung, `street_glow` membuat bagian bawah gedung sedikit lebih terang daripada atap.
 - Jendela menyala: ambang `step(0.62+0.3*haze, room)` (naikkan untuk lebih sedikit jendela), `glass` untuk warnanya, dan `(1.0-0.6*haze)` untuk meredupkan jendela di baris jauh.
 
-**`material/kabut_simpang.gdshader`** (FogVolume 84×38×55 m di belakang simpang, dipasang di `junction()`):
+**`material/kabut_simpang.gdshader`** (FogVolume 84×38×55 m di belakang simpang, dipasang di `komponen/simpang.gd`):
 
 - `near_bank` (kedalaman 22–34 m) tipis di depan baris pertama, `middle` (mulai 35 m) lebih pekat. `low` memusatkan kabut di dekat tanah.
 - `DENSITY` 0.010 dan 0.030. Kepadatan ini ditambahkan ke Volumetric Fog environment, jadi naikkan pelan-pelan.
 - `EMISSION` (0.016, 0.024, 0.042) membuat kabut bercahaya sendiri. Nilai besar membuat semua gedung tersapu biru yang sama, jadi jaga tetap kecil.
 - Kabut dimulai di kedalaman 22 m, sedangkan gang berakhir di z -15, jadi interior gang tidak terkena.
+
+## Lampu wajah karakter
+
+`kurir.gd` menambah satu `OmniLight3D` sebagai anak model kurir, di depan wajah (posisi lokal `0, 1.52, -0.6`). Lampu ini ikut berputar bersama karakter.
+
+- `light_cull_mask = 8`: hanya menyinari mesh karakter, yang diberi `layers = 2 | 8`. Gang, hujan, dan uap (layer 1 dan 2) tidak terkena.
+- Tanpa bayangan, `omni_range` 1,4 m, energi 0,55, warna `ffe6d2`, specular 0,15.
+- Tujuannya agar wajah tetap terbaca di bagian gang yang gelap. Kalau terlalu terang di dekat neon, turunkan `light_energy`. Kalau wajah tenggelam, naikkan sampai sekitar 0,8.
+- Layer 2 tetap dipakai supaya karakter tidak masuk ke tangkapan ReflectionProbe (`cull_mask = 1`).
 
 ## Cek keseimbangan
 

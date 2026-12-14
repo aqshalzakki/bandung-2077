@@ -1,0 +1,222 @@
+@tool
+extends "res://bentuk.gd"
+## Gedung art deco Jalan Braga: badan krem, lantai dasar berisi Etalase, pilaster
+## tegak, jendela per lantai (sebagian menyala), mahkota bertingkat dengan nama
+## gedung, dan strip neon di poros tengah. Asal node di tengah bawah muka gedung,
+## muka ke z+, badan sedalam `dalam` ke z-.
+##
+## Gambar murah: badan dan mahkota = beberapa mesh Kit; jendela, pilaster, lis,
+## dan props trotoar dikumpulkan ke satu DetailGang milik gedung ini (satu
+## MultiMesh per jenis). LOD lewat visibility range: rincian fasad hilang di atas
+## 40 m dan props di atas 30 m; badan, mahkota, jendela, dan neon selalu tampil.
+
+const ETALASE = preload("res://komponen/Etalase.tscn")
+const DETAIL = preload("res://komponen/DetailGang.tscn")
+const JAUH_FASAD := 40.0
+const JAUH_PROPS := 30.0
+
+@export var lebar := 8.0
+@export var tinggi := 13.0
+@export var dalam := 3.0
+@export var warna := "d8ccb0"
+@export var aksen := "8a6a3c"
+@export var neon := MINT
+@export var nama := "GEDUNG"
+@export var tahun := "1928"
+## 0 menara tengah bertingkat, 1 garis mendatar (streamline), 2 dua menara samping.
+@export_range(0, 2) var gaya := 0
+@export var toko: PackedStringArray = ["TOKO"]
+@export var nomor_acak := 1
+@export_group("Hidup")
+## Mode hidup: jendela dan etalase interior mapping, balkon, AC berkipas, uap,
+## neon berkedip. Tanpa lampu tambahan.
+@export var hidup := false
+## Jenis ruang tiap etalase: 0 warung, 1 buku, 2 apotek, 3 roti, 4 kamar, 5 butik.
+@export var ruang_toko: PackedInt32Array = [3, 5]
+## Warna cahaya kamar di jendela atas (dipilih acak per jendela).
+@export var warna_jendela: PackedStringArray = ["ffd9a8", "ffe9c9", "bfe3ff", "ffb3c8", "c8ffd9", "ffc27a"]
+@export_range(0.0, 1.0) var peluang_nyala := 0.62
+@export var jumlah_balkon := 2
+@export var jumlah_ac := 3
+
+static var mat_jendela: ShaderMaterial
+var jendela_hidup := []
+
+func _ready():
+	var d = DETAIL.instantiate()
+	add_child(d)
+	d.rng.seed = nomor_acak
+	var f := Transform3D.IDENTITY
+	var tua := Color(warna).darkened(0.18).to_html(false)
+	var muda := Color(warna).lightened(0.12).to_html(false)
+	var badan = box(0, tinggi / 2, -dalam / 2, lebar, tinggi, dalam, warna, 0, 0.02)
+	badan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Lantai dasar: plin, etalase di antara pilaster, lis atas.
+	d.piece(f, "dinding", Vector3(0, 0.25, 0.05), Vector3(lebar, 0.5, 0.1), "4a463f")
+	var n: int = maxi(1, floori(lebar / 3.6))
+	var slot := lebar / n
+	for i in n + 1:
+		d.piece(f, "dinding", Vector3(-lebar / 2 + i * slot, 2.1, 0.09), Vector3(0.42, 4.2, 0.18), tua)
+	for i in n:
+		var e = ETALASE.instantiate()
+		e.lebar = slot - 0.55
+		e.nama = toko[i % toko.size()]
+		e.jenis = (nomor_acak + i) % 4
+		e.cahaya = ["d99a55", "cfa877", "e08f4a", "c9a36a"][(nomor_acak + i) % 4]
+		e.kanopi = ["7a2f2f", "2f5a4a", "34406e", "6e5a2a"][(nomor_acak * 3 + i) % 4]
+		e.position = Vector3(-lebar / 2 + (i + 0.5) * slot, 0, 0)
+		if hidup:
+			e.hidup = true
+			e.ruang = ruang_toko[i % ruang_toko.size()] if ruang_toko.size() > 0 else 0
+			e.acak = fposmod(nomor_acak * 0.37 + i * 0.29, 1.0)
+			e.orang_lewat = i % 2 == 0
+		add_child(e)
+	d.piece(f, "dinding", Vector3(0, 4.35, 0.14), Vector3(lebar + 0.1, 0.3, 0.28), aksen)
+	# Lantai atas.
+	var atas := tinggi - 1.2
+	var lantai: int = maxi(1, floori((atas - 4.7) / 3.2))
+	var teluk: int = maxi(2, roundi(lebar / 2.2))
+	var tb := lebar / teluk
+	for l in lantai:
+		var y := 4.7 + l * 3.2 + 1.55
+		for b in teluk:
+			var x := -lebar / 2 + (b + 0.5) * tb
+			if hidup:
+				jendela_hidup.append([Transform3D(Basis.from_scale(Vector3(tb * 0.56, 1.8, 0.06)), Vector3(x, y, 0.03)), l, b])
+			var acak: float = d.rng.randf()
+			if hidup:
+				pass
+			elif acak < 0.38:
+				d.piece(f, "jendela", Vector3(x, y, 0.03), Vector3(tb * 0.56, 1.8, 0.06), "ffcf8a" if acak > 0.08 else "9fd8ff")
+			else:
+				d.piece(f, "dinding", Vector3(x, y, 0.03), Vector3(tb * 0.56, 1.8, 0.06), "1a2030")
+			d.piece(f, "dinding", Vector3(x, y - 1.02, 0.07), Vector3(tb * 0.66, 0.12, 0.14), aksen)
+			d.piece(f, "dinding", Vector3(x, y + 1.08, 0.05), Vector3(tb * 0.4, 0.22, 0.1), muda)
+		if gaya == 1:
+			d.piece(f, "dinding", Vector3(0, 4.7 + l * 3.2 + 0.1, 0.1), Vector3(lebar, 0.14, 0.2), muda)
+	for b in teluk + 1:
+		var x := -lebar / 2 + b * tb
+		var naik := 0.9 if gaya == 0 and absf(x) < tb * 0.6 else 0.0
+		d.piece(f, "dinding", Vector3(x, (4.5 + atas + naik) / 2, 0.12), Vector3(0.28, atas - 4.5 + naik, 0.24), muda)
+	d.piece(f, "dinding", Vector3(0, tinggi - 0.6, 0.06), Vector3(lebar, 1.2, 0.12), muda)
+	d.piece(f, "dinding", Vector3(0, tinggi - 1.25, 0.12), Vector3(lebar + 0.06, 0.14, 0.24), aksen)
+	# Mahkota (siluet, selalu tampil) dan nama gedung.
+	if gaya == 2:
+		for s in [-1, 1]:
+			box(s * (lebar / 2 - 0.9), tinggi + 1.0, -0.6, 1.6, 2.0, 1.4, warna, 0, 0.02)
+			box(s * (lebar / 2 - 0.9), tinggi + 2.25, -0.6, 1.0, 0.5, 1.0, muda, 0, 0.02)
+		box(0, tinggi + 0.35, -0.3, lebar - 3.6, 0.7, 0.8, muda, 0, 0.02)
+	else:
+		box(0, tinggi + 0.5, -0.6, lebar * 0.5, 1.0, 1.4, warna, 0, 0.02)
+		box(0, tinggi + 1.3, -0.6, lebar * 0.32, 0.6, 1.1, muda, 0, 0.02)
+		box(0, tinggi + 1.85, -0.6, lebar * 0.16, 0.5, 0.8, warna, 0, 0.02)
+		if gaya == 0:
+			pill(0, tinggi + 2.8, -0.6, 0.04, 1.6, STEEL)
+	words(0, tinggi + 0.5, 0.11, nama, 0.36, INK)
+	var plakat = words(0, tinggi - 0.6, 0.13, tahun, 0.3, aksen)
+	plakat.visibility_range_end = JAUH_FASAD
+	# Strip neon di poros tengah (cyberpunk di atas art deco).
+	var strip
+	if gaya != 1:
+		strip = box(0, (4.6 + atas) / 2, 0.26, 0.06, atas - 4.6, 0.04, neon, 2.4)
+	else:
+		strip = box(0, tinggi - 1.4, 0.26, lebar * 0.8, 0.05, 0.04, neon, 2.4)
+	if hidup:
+		var kedip := ShaderMaterial.new()
+		kedip.shader = preload("res://material/neon_kedip.gdshader")
+		kedip.set_shader_parameter("warna", Color(neon))
+		kedip.set_shader_parameter("fase", nomor_acak * 0.37)
+		strip.material_override = kedip
+		hidupkan(d, f, lantai, teluk, tb)
+	# Props trotoar menempel di muka gedung, di depan pilaster (bukan di depan etalase).
+	for i in range(1, n):
+		if d.rng.randf() < 0.6:
+			[d.bin, d.pots][d.rng.randi() % 2].call(f, -lebar / 2 + i * slot)
+			solid(-lebar / 2 + i * slot, 0.45, 0.3, 0.9, 0.9, 0.5)
+	d.build()
+	for m in d.get_children():
+		if m is MultiMeshInstance3D:
+			match m.name:
+				"Jendela":
+					pass
+				"Dinding":
+					m.visibility_range_end = JAUH_FASAD
+				_:
+					m.visibility_range_end = JAUH_PROPS
+			m.visibility_range_end_margin = 2.0
+
+const AC_KIPAS = preload("res://komponen/AcKipas.tscn")
+const UAP = preload("res://komponen/Uap.tscn")
+
+func hidupkan(d, f: Transform3D, lantai: int, teluk: int, tb: float):
+	var r := RandomNumberGenerator.new()
+	r.seed = nomor_acak * 7919
+	# Jendela atas: ruang acak, warna cahaya acak, sebagian gelap, sebagian ada orang lewat.
+	if mat_jendela == null:
+		mat_jendela = ShaderMaterial.new()
+		mat_jendela.shader = preload("res://material/interior.gdshader")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = BoxMesh.new()
+	mm.instance_count = jendela_hidup.size()
+	for i in jendela_hidup.size():
+		var nyala := r.randf() < peluang_nyala
+		var jenis := 4 if r.randf() < 0.45 else r.randi_range(0, 5)
+		mm.set_instance_transform(i, jendela_hidup[i][0])
+		mm.set_instance_color(i, Color(warna_jendela[r.randi() % warna_jendela.size()]))
+		mm.set_instance_custom_data(i, Color(jenis, r.randf(), 1.0 if nyala else 0.0, 1.0 if nyala and r.randf() < 0.3 else 0.0))
+	var kaca := MultiMeshInstance3D.new()
+	kaca.name = "JendelaHidup"
+	kaca.multimesh = mm
+	kaca.material_override = mat_jendela
+	kaca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(kaca)
+	# Balkon di beberapa jendela: lantai, pagar, pot tanaman, jemuran.
+	var dipakai := {}
+	for n in jumlah_balkon:
+		var l := r.randi_range(0, lantai - 1)
+		var b := r.randi_range(0, teluk - 1)
+		if dipakai.has(Vector2i(l, b)):
+			continue
+		dipakai[Vector2i(l, b)] = true
+		var x := -lebar / 2 + (b + 0.5) * tb
+		var y := 4.7 + l * 3.2 + 0.6
+		var w := tb * 0.85
+		d.piece(f, "benda", Vector3(x, y, 0.38), Vector3(w, 0.12, 0.7), aksen)
+		d.piece(f, "dinding", Vector3(x, y + 0.9, 0.7), Vector3(w, 0.04, 0.04), "2a2f36")
+		var tiang := int(w / 0.18)
+		for k in tiang + 1:
+			d.piece(f, "dinding", Vector3(x - w / 2 + k * w / tiang, y + 0.48, 0.7), Vector3(0.025, 0.84, 0.025), "2a2f36")
+		for k in 3:
+			var px := x - w / 2 + 0.2 + k * 0.22
+			d.piece(f, "pot", Vector3(px, y + 0.16, 0.5), Vector3(0.18, 0.2, 0.18), ["8a4a2c", "6b6f73", "3c5a7a"][r.randi() % 3])
+			d.piece(f, "bola", Vector3(px, y + 0.38, 0.5), Vector3(0.26, 0.3, 0.26), ["2f6b3a", "3d7d2f", "2a5a44"][r.randi() % 3])
+		# Jemuran: dua tiang, tali, dan pakaian tergantung.
+		var kiri := x + 0.05
+		var kanan := x + w / 2 - 0.08
+		for px in [kiri, kanan]:
+			d.link(f, "tabung", Vector3(px, y + 0.06, 0.62), Vector3(px, y + 1.45, 0.62), 0.025, "3a3f47")
+		d.link(f, "tabung", Vector3(kiri, y + 1.42, 0.62), Vector3(kanan, y + 1.42, 0.62), 0.008, "d9d4c8")
+		for k in int((kanan - kiri) / 0.3):
+			var tinggi_kain := r.randf_range(0.3, 0.55)
+			d.piece(f, "dinding", Vector3(kiri + 0.17 + k * 0.3, y + 1.42 - tinggi_kain / 2, 0.62), Vector3(0.24, tinggi_kain, 0.012),
+				["e8433a", "f2f2ea", "3a7be8", "f2c230", "2fb36a", "e86ab2"][r.randi() % 6], Vector3(0, r.randf_range(-0.2, 0.2), 0))
+	# AC dengan kipas berputar di bidang dinding antar lantai.
+	for n in jumlah_ac:
+		var ac = AC_KIPAS.instantiate()
+		var l := r.randi_range(0, maxi(0, lantai - 2))
+		ac.position = Vector3(-lebar / 2 + (r.randi_range(0, teluk - 1) + 0.5) * tb + r.randf_range(-0.3, 0.3), 4.7 + l * 3.2 + 3.15, 0.0)
+		ac.putaran = r.randf_range(7.0, 12.0)
+		add_child(ac)
+	# Uap: dari pipa di atap dan dari lubang saluran di trotoar.
+	box(lebar / 2 - 1.0, tinggi + 0.5, -1.2, 0.22, 1.0, 0.22, STEEL)
+	var uap_atap = UAP.instantiate()
+	uap_atap.position = Vector3(lebar / 2 - 1.0, tinggi + 1.05, -1.2)
+	add_child(uap_atap)
+	d.piece(f, "dinding", Vector3(-lebar * 0.25, 0.085, 1.3), Vector3(0.6, 0.01, 0.6), "15181c")
+	var uap_jalan = UAP.instantiate()
+	uap_jalan.position = Vector3(-lebar * 0.25, 0.1, 1.3)
+	uap_jalan.amount = 14
+	add_child(uap_jalan)

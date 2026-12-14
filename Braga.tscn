@@ -1,10 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://gang.gd" id="1"]
 [ext_resource type="Script" path="res://kurir.gd" id="2"]
 
 [ext_resource type="Script" path="res://kualitas.gd" id="3"]
 [ext_resource type="PackedScene" path="res://Cuaca.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://peta/ChunkSimpang.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://peta/ChunkJalanBraga.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://peta/ChunkGangKedua.tscn" id="7"]
+
+[sub_resource type="BoxShape3D" id="Pengaman"]
+size = Vector3(60, 1, 70)
 
 [sub_resource type="Environment" id="Environment_malam"]
 resource_name = "Malam Braga"
@@ -96,24 +102,6 @@ light_volumetric_fog_energy = 0.64
 omni_range = 4.2
 shadow_enabled = false
 
-[node name="GerobakEtalase" type="OmniLight3D" parent="Lampu"]
-position = Vector3(0.99, 1.53, 9.24)
-light_color = Color(1, 0.8549, 0.63137, 1)
-light_energy = 0.85
-light_specular = 0.24
-light_volumetric_fog_energy = 0.64
-omni_range = 1.7
-shadow_enabled = false
-
-[node name="GerobakDepan" type="OmniLight3D" parent="Lampu"]
-position = Vector3(0.85, 1.65, 9.96)
-light_color = Color(1, 0.67843, 0.33725, 1)
-light_energy = 2.1
-light_specular = 0.24
-light_volumetric_fog_energy = 0.64
-omni_range = 3
-shadow_enabled = false
-
 [node name="GerbangBraga" type="OmniLight3D" parent="Lampu"]
 position = Vector3(0, 2, -13.6)
 light_color = Color(0.1451, 0.86667, 1, 1)
@@ -188,3 +176,16 @@ cull_mask = 1
 intensity = 0.66
 blend_distance = 1.0
 
+[node name="Peta" type="Node3D" parent="."]
+
+[node name="ChunkSimpang" parent="Peta" instance=ExtResource("5")]
+
+[node name="ChunkJalanBraga" parent="Peta" instance=ExtResource("6")]
+
+[node name="ChunkGangKedua" parent="Peta" instance=ExtResource("7")]
+
+[node name="LantaiPengaman" type="StaticBody3D" parent="Peta"]
+position = Vector3(11, -1.5, 2)
+
+[node name="Bentuk" type="CollisionShape3D" parent="Peta/LantaiPengaman"]
+shape = SubResource("Pengaman")

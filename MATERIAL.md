@@ -28,14 +28,41 @@ Pada salinan proyek baru tanpa cache impor, jalankan Godot dengan `--headless --
 
 ## Detail gang (tahap 2)
 
-`detail_gang.gd` menaruh benda kecil di gang lewat kode: meteran listrik, AC, poster, stiker, tempat sampah, peti, pot, kabel menjuntai, dan satu motor. Tidak ada tekstur atau aset luar.
+`komponen/detail_gang.gd` (scene `DetailGang.tscn`) menaruh benda kecil di gang lewat kode: meteran listrik, AC, poster, stiker, tempat sampah, peti, pot, kabel menjuntai, dan satu motor. Tidak ada tekstur atau aset luar.
 
 | Resource | Pemakaian | Sumber |
 |---|---|---|
 | material/benda.gdshader | Benda berulang (MultiMesh) dan kabel. Warna diambil dari instance color atau vertex color, lalu dikonversi sRGB ke linear. Uniform `nyala` memberi emisi (dipakai LED kecil, tanpa node lampu). `kasar` mengatur roughness. | Dibuat di proyek. |
 | material/poster.gdshader | Poster dan stiker prosedural pada QuadMesh MultiMesh. `INSTANCE_CUSTOM.x` memilih layout (0 acara, 1 garis, 2 "dicari" dengan sobekan nomor, 3 stiker bulat), `.y` seed variasi, `.z` warna kertas. Instance color menjadi warna aksen. Judul poster memakai Label3D. | Dibuat di proyek. Semua judul fiktif, bukan merek nyata. |
 
-Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") dibangun dengan Kit di depan toko 3.
+Sejak dekorasi Jalan Braga, `benda.gdshader` juga dipakai gedung art deco: jenis `jendela` (material `redup`, `nyala` 0.9) untuk jendela menyala, `dinding` untuk pilaster, lis, kerb, saluran air, dan marka jalan, `benda` untuk bangku.
+
+Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `komponen/detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") adalah scene `komponen/Motor.tscn` di depan toko 3.
+
+## Jalan Braga (dekorasi chunk)
+
+Tidak ada tekstur atau aset baru. Jalan memakai `material/Aspal.tres` (genangan basah ikut tombol hujan), trotoar memakai `material/Beton.tres`. Gedung, etalase, dan lampu klasik memakai warna Kit (`bentuk.gd`) dan `benda.gdshader`. Panel etalase adalah material Kit beremisi 0.32 (cahaya ruang dalam tanpa lampu). Nama gedung dan toko fiktif.
+
+## Jalan Braga lebih hidup
+
+| Resource | Pemakaian | Sumber |
+|---|---|---|
+| material/interior.gdshader | Interior mapping prosedural (warung, toko buku, apotek, roti, kamar, butik) untuk jendela (MultiMesh: INSTANCE_CUSTOM x jenis, y seed, z nyala, w orang lewat; instance color = warna cahaya) dan etalase (instance uniform `info_ruang`, `warna_cahaya`). Mesh wajib BoxMesh satuan yang diskalakan. | Dibuat di proyek, tanpa tekstur. |
+| material/kaca.gdshader | Kaca etalase transparan, fresnel, pantulan jalan palsu. | Dibuat di proyek. |
+| material/neon_kedip.gdshader | Neon berdenyut halus dan sesekali padam sekejap (`warna`, `energi`, `fase`). | Dibuat di proyek. |
+
+## Karakter wanita (tahap 4)
+
+> **Tidak dipakai lagi.** Diganti heroine (lihat bagian "Karakter heroine"). File `karakter/` masih ada di disk dan belum dihapus.
+
+| Resource | Pemakaian | Sumber |
+|---|---|---|
+| karakter/wanita.glb | Karakter pemain: satu mesh berkulit (±13.500 segitiga, 8 material), rangka 23 tulang, animasi `idle` (2 s) dan `walk` (1 s). Dipasang di `kurir.gd`. | Dibuat di proyek dengan `karakter/build_karakter.py` (Blender 5.3, skrip prosedural). Tidak memakai aset luar. Rujukan bentuknya turnaround milik user. |
+| karakter/wanita_renda.png | Motif renda di gaun, digambar prosedural oleh skrip yang sama. Gaun tetap opaque dan dua sisi. | Diekstrak Godot dari GLB. |
+
+Untuk mengubah model, sunting `karakter/build_karakter.py` lalu jalankan:
+`blender -b --factory-startup --python karakter/build_karakter.py -- karakter/wanita.glb <folder_render>`.
+Skrip menulis ulang GLB dan merender 4 tampak (`rest_*`, `walk_*`) ke folder render. Konstanta `LANGKAH` (1,8 m/s) di `kurir.gd` adalah kecepatan saat `walk` diputar 1x. Ubah konstanta itu jika panjang langkah di skrip diubah.
 
 ## Karakter heroine (Meshy, CC BY 4.0)
 
@@ -58,3 +85,23 @@ Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di 
 
 Renda, kelim, jari, dan rambut tidak diubah. Cara menjalankan ulang:
 `blender -b --factory-startup --python assets/characters/tahap2_heroine.py -- assets/characters/heroine.glb assets/characters/heroine_mixamo.fbx <folder_tekstur> <folder_render>`.
+
+### Rig dan animasi heroine (Mixamo)
+
+| Resource | Pemakaian | Sumber |
+|---|---|---|
+| assets/characters/idle.fbx | Rig + skin hasil auto-rig, dan animasi idle (251 frame). | Adobe Mixamo (auto-rigger + animasi). Mesh-nya tetap turunan Meshy, CC BY 4.0. |
+| assets/characters/walk.fbx, run.fbx, jump.fbx | Animasi tanpa skin. Walk tidak in place (root motion dibuang di skrip). Jump memuat kenaikan hips (dibuang, fisika game yang mengangkat badan). | Adobe Mixamo. |
+| assets/characters/heroine_game.glb | Aset yang dipakai game (`kurir.gd`). Satu mesh 28.002 segitiga, rig Mixamo 41 tulang, material warna dasar + `heroine_orm_1k.png` (G roughness, B metallic), culling satu sisi. Animasi: `idle`, `walk`, `run`, `lompat_awal` (frame 9–16), `lompat_udara` (16–34), `lompat_mendarat` (34–50). | Dibuat oleh `assets/characters/bangun_heroine_game.py` dari file di atas. |
+
+**Lisensi Mixamo.** Menurut FAQ Adobe, karakter dan animasi Mixamo boleh dipakai bebas royalti untuk proyek pribadi, komersial, dan nirlaba, dan kredit ke Adobe tidak wajib. Yang dilarang adalah mendistribusikan file mentah karakter/animasi Mixamo sebagai aset tersendiri, serta memakainya untuk melatih model AI. Jika repo ini dibuat publik, file FBX mentah dari Mixamo (`idle.fbx`, `walk.fbx`, `run.fbx`, `jump.fbx`) sebaiknya tidak ikut dipublikasikan. Cek ulang ketentuan terbaru Adobe sebelum rilis. Atribusi Meshy (CC BY 4.0) tetap wajib.
+
+**Perubahan di `bangun_heroine_game.py`:**
+- retarget walk/run/jump: file "Without Skin" memakai rest pose T, sedangkan rig idle pose ikat A. Kunci rotasi lokalnya tidak bisa dipakai langsung, karena lengan jadi menyilang. Orientasi tiap tulang di ruang armature disalin per frame. Dicek: posisi sendi sama dengan sumber (selisih 0,0 cm).
+- walk: drift maju hips dihapus (in place), ayunan tetap. Kecepatan alami 1,104 m/s.
+- run: sudah in place. Kecepatan alami dari kaki tumpu 4,95 m/s.
+- jump: hips tidak boleh naik di atas posisi berdiri, lalu dipecah jadi 3 klip.
+- bobot rok: vertex gaun (dideteksi dari warna ungu di tekstur) antara pinggang dan kelim dialihkan ke Hips, dengan pengaruh paha 30–60% (lebih besar di depan) supaya rok tidak terbelah mengikuti tiap paha. Vertex lengan dan tangan tidak disentuh.
+- material diganti: warna dasar + ORM 1K.
+
+Jalankan ulang: `blender -b --factory-startup --python assets/characters/bangun_heroine_game.py -- assets/characters [folder_render]`. Skrip mencetak kecepatan alami walk dan run. Jika berubah, salin ke konstanta `WALK_ALAMI` dan `RUN_ALAMI` di `kurir.gd`.

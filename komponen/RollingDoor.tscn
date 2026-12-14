@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://komponen/rolling_door.gd" id="1"]
+
+[node name="RollingDoor" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Lampu" type="SpotLight3D" parent="."]
+position = Vector3(0, 2.13, 0.23)
+rotation = Vector3(-1.4311699866353502, 0, 0)
+light_color = Color(1, 0.854902, 0.666667, 1)
+light_energy = 1.25
+light_specular = 0.18
+light_volumetric_fog_energy = 0.0
+light_cull_mask = 4
+spot_range = 1.85
+spot_angle = 51.0

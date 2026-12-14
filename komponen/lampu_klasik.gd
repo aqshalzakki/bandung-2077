@@ -1,0 +1,26 @@
+@tool
+extends "res://bentuk.gd"
+## Lampu jalan klasik: tiang besi hijau tua beralur, lengan dua lentera bola.
+## Sumber cahayanya node "Lampu" di LampuKlasik.tscn (tanpa bayangan, fade jarak).
+## Lengan sepanjang x lokal. LOD: ornamen kecil hilang di atas 40 m.
+
+const BESI := "1e332b"
+
+func _ready():
+	solid(0, 1.8, 0, 0.3, 3.6, 0.3)
+	box(0, 0.3, 0, 0.42, 0.6, 0.42, BESI, 0, 0.06)
+	tube(Vector3(0, 0.6, 0), Vector3(0, 3.75, 0), 0.06, BESI)
+	box(0, 3.78, 0, 1.12, 0.07, 0.07, BESI)
+	for s in [-1, 1]:
+		box(s * 0.52, 3.66, 0, 0.26, 0.08, 0.26, BESI)
+		pill(s * 0.52, 3.45, 0, 0.13, 0.36, "ffe2a8", 3)
+		jauh(box(s * 0.52, 3.24, 0, 0.12, 0.06, 0.12, BESI))
+		jauh(tube(Vector3(s * 0.08, 3.3, 0), Vector3(s * 0.45, 3.76, 0), 0.018, BESI))
+	jauh(box(0, 0.72, 0, 0.22, 0.12, 0.22, BESI))
+	jauh(box(0, 2.6, 0, 0.17, 0.1, 0.17, BESI))
+	jauh(pill(0, 3.98, 0, 0.05, 0.36, BESI))
+
+func jauh(node: GeometryInstance3D) -> GeometryInstance3D:
+	node.visibility_range_end = 40.0
+	node.visibility_range_end_margin = 2.0
+	return node

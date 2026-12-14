@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "C:\\Users\\devso\\.local\\bin\\blender-mcp.exe",
+      "args": [],
+      "env": {
+        "BLENDER_PATH": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe"
+      }
+    }
+  }
+}

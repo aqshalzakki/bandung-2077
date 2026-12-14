@@ -3,19 +3,50 @@ extends CharacterBody3D
 
 const Kit = preload("res://bentuk.gd")
 const START = Vector3(-0.32,0.01,11.2)
+const HEROINE = preload("res://assets/characters/heroine_game.glb")
+# Kecepatan alami klip (dicetak assets/characters/bangun_heroine_game.py).
+# Klip direnggangkan supaya kaki menapak pas pada kecepatan JALAN dan LARI.
+const WALK_ALAMI = 1.1044 # m/s pada durasi asli WALK_DUR
+const WALK_DUR = 1.1667
+const RUN_ALAMI = 4.95
+const RUN_DUR = 0.6333
+const JALAN = 1.3
+const LARI = 4.2
+const GRAVITASI = 12.0
+const ANCANG = 0.2333 # durasi lompat_awal, impuls diberikan di akhirnya
+const V_LOMPAT = 3.6 # waktu di udara ~0,6 s = durasi lompat_udara
+const LAPIS_KURIR = 8 # layer visual karakter, hanya disinari lampu wajah
 var rig: Node3D
 var arm: SpringArm3D
 var model = Kit.new()
-var phase := 0.0
-var boots := []
+var tree: AnimationTree
+var playback: AnimationNodeStateMachinePlayback
 var hint: Label
+var lompat := 0 # 0 di tanah, 1 ancang-ancang, 2 di udara
+var lepas := false
+var ancang := 0.0
+var udara := 0.0
+var mendarat := 0.0
+var spasi_lalu := false
+var bangkit := false # dibaca advance_expression: keluar dari lompat_mendarat
+const MENDARAT = 0.5333 # durasi klip lompat_mendarat
 
 func _ready():
 	add_child(model)
 	costume()
 	# Exclude moving geometry from static reflection captures.
 	for part in model.find_children("*","VisualInstance3D",true,false):
-		part.layers = 2
+		part.layers = 2 | LAPIS_KURIR
+	# Lampu isi wajah: hanya menyinari karakter (cull mask), tanpa bayangan.
+	var wajah = OmniLight3D.new()
+	wajah.position = Vector3(0,1.52,-0.6)
+	wajah.omni_range = 1.4
+	wajah.light_energy = 0.55
+	wajah.light_color = Color("ffe6d2")
+	wajah.light_specular = 0.15
+	wajah.shadow_enabled = false
+	wajah.light_cull_mask = LAPIS_KURIR
+	model.add_child(wajah)
 	if Engine.is_editor_hint():
 		return
 	var collider = CollisionShape3D.new()
@@ -46,28 +77,60 @@ func _ready():
 	hud()
 
 func costume():
-	var m = model
-	m.shadow(1.25,0.95)
-	m.pill(0,0.82,0,0.31,1.22,"e4dbc6")
-	m.pill(0,1.16,-0.07,0.31,0.62,m.INK).scale = Vector3(1,0.52,1)
-	m.pill(0,0.93,0,0.35,0.7,"fa542a").scale.y = 0.27
-	m.box(0,0.65,0.27,0.52,0.49,0.22,m.INK,0,0.09)
-	m.box(0,0.67,0.37,0.43,0.39,0.1,"fa632a",0.28)
-	m.words(0,0.71,0.425,"07",0.19)
-	m.box(0,0.56,0.425,0.25,0.018,0.02,m.MINT,2)
-	m.tube(Vector3(-0.19,1.28,0),Vector3(-0.19,1.51,0),0.014,m.INK)
-	m.pill(-0.19,1.51,0,0.032,0.064,m.GOLD,3)
-	for s in [-1,1]:
-		m.pill(s*0.104,1.17,-0.362,0.024,0.094,m.MINT,2)
-		m.box(s*0.304,1.15,0,0.11,0.23,0.21,m.STEEL,0,0.05)
-		m.box(s*0.36,1.15,0,0.018,0.12,0.06,m.MINT,1)
-		m.pill(s*0.325,0.64,0,0.083,0.36,m.STEEL)
-		m.pill(s*0.325,0.49,0,0.09,0.18,m.INK)
-		var boot = m.group(Vector3(s*0.14,0,0))
-		boot.pill(0,0.22,0,0.084,0.34,m.STEEL)
-		boot.box(0,0.086,-0.03,0.2,0.17,0.28,m.INK,0,0.07)
-		boot.box(0,0.07,0.099,0.12,0.025,0.022,m.GOLD,1)
-		boots.append(boot)
+	model.shadow(1.25,0.95)
+	var badan = HEROINE.instantiate()
+	badan.rotation.y = PI # GLB menghadap +Z, kurir maju ke -Z
+	model.add_child(badan)
+	var player: AnimationPlayer = badan.get_node("AnimationPlayer")
+	for n in player.get_animation_list():
+		player.get_animation(n).loop_mode = Animation.LOOP_NONE if n.begins_with("lompat") else Animation.LOOP_LINEAR
+	tree = AnimationTree.new()
+	tree.tree_root = mesin_animasi()
+	badan.add_child(tree)
+	tree.anim_player = NodePath("../AnimationPlayer")
+	tree.advance_expression_base_node = tree.get_path_to(self)
+	tree.active = not Engine.is_editor_hint()
+	playback = tree.get("parameters/playback")
+
+func klip(nama: String, loop: bool, durasi := 0.0) -> AnimationNodeAnimation:
+	var a = AnimationNodeAnimation.new()
+	a.animation = nama
+	if durasi > 0: # direnggangkan ke durasi baru (irama langkah)
+		a.use_custom_timeline = true
+		a.timeline_length = durasi
+		a.stretch_time_scale = true
+		a.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	return a
+
+func mesin_animasi() -> AnimationNodeStateMachine:
+	var gerak = AnimationNodeBlendSpace1D.new()
+	gerak.min_space = 0.0
+	gerak.max_space = LARI
+	gerak.add_blend_point(klip("idle",true),0.0,-1,"idle")
+	gerak.add_blend_point(klip("walk",true,WALK_DUR*WALK_ALAMI/JALAN),JALAN,-1,"walk")
+	gerak.add_blend_point(klip("run",true,RUN_DUR*RUN_ALAMI/LARI),LARI,-1,"run")
+	var sm = AnimationNodeStateMachine.new()
+	sm.add_node("gerak",gerak)
+	for n in ["lompat_awal","lompat_udara","lompat_mendarat"]:
+		sm.add_node(n,klip(n,false))
+	var sambung = func(a,b,fade,otomatis,syarat := ""):
+		var t = AnimationNodeStateMachineTransition.new()
+		t.xfade_time = fade
+		if otomatis:
+			t.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_AUTO
+			if syarat.is_empty():
+				t.switch_mode = AnimationNodeStateMachineTransition.SWITCH_MODE_AT_END
+			else:
+				t.advance_expression = syarat
+		sm.add_transition(a,b,t)
+	sambung.call("Start","gerak",0.0,true)
+	sambung.call("gerak","lompat_awal",0.1,false)
+	sambung.call("lompat_awal","lompat_udara",0.06,true)
+	sambung.call("gerak","lompat_udara",0.2,false) # jatuh tanpa melompat
+	sambung.call("lompat_udara","lompat_mendarat",0.05,false)
+	sambung.call("lompat_mendarat","gerak",0.25,true,"bangkit")
+	sambung.call("lompat_mendarat","lompat_awal",0.1,false)
+	return sm
 
 func _unhandled_input(e):
 	if Engine.is_editor_hint():
@@ -94,23 +157,53 @@ func _physics_process(dt):
 		return
 	var captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var kualitas = get_parent().get_node("Kualitas")
-	var controls := "WASD   Jalan     /     Mouse   Kamera     /     R   Ulang     /     Esc   Kursor" if captured else "Klik kiri untuk melanjutkan"
+	var controls := "WASD   Jalan     /     Shift   Lari     /     Spasi   Lompat     /     Mouse   Kamera     /     R   Ulang     /     Esc   Kursor" if captured else "Klik kiri untuk melanjutkan"
 	hint.text = "%s     /     F3   %s" % [controls, kualitas.indikator]
 	var dir = Vector3.ZERO
+	var lari = false
+	var spasi = false
 	if captured:
 		dir = rig.basis * Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP)).normalized()
-	velocity.x = move_toward(velocity.x,dir.x*2.8,dt*16)
-	velocity.z = move_toward(velocity.z,dir.z*2.8,dt*16)
-	velocity.y -= 12*dt
+		lari = Input.is_physical_key_pressed(KEY_SHIFT)
+		spasi = Input.is_physical_key_pressed(KEY_SPACE)
+	var laju = LARI if lari else JALAN
+	velocity.x = move_toward(velocity.x,dir.x*laju,dt*16)
+	velocity.z = move_toward(velocity.z,dir.z*laju,dt*16)
+	velocity.y -= GRAVITASI*dt
+	# Lompat: ancang-ancang (klip lompat_awal), impuls di akhir ancang-ancang.
+	if spasi and not spasi_lalu and is_on_floor() and lompat == 0:
+		lompat = 1
+		ancang = ANCANG
+		playback.travel("lompat_awal")
+	spasi_lalu = spasi
+	if lompat == 1:
+		ancang -= dt
+		if ancang <= 0:
+			velocity.y = V_LOMPAT
+			lompat = 2
+			lepas = false
 	move_and_slide()
+	var di_tanah = is_on_floor()
+	udara = 0.0 if di_tanah else udara + dt
+	if lompat == 0 and udara > 0.2: # jatuh dari pinggiran
+		lompat = 2
+		lepas = true
+		playback.travel("lompat_udara")
+	if lompat == 2:
+		if not di_tanah:
+			lepas = true
+		elif lepas:
+			lompat = 0
+			mendarat = 0.0
+			playback.travel("lompat_mendarat")
+	if playback.get_current_node() == "lompat_mendarat":
+		mendarat += dt
+	# lanjut jalan tanpa menunggu bangkit penuh; kalau diam, tunggu klip hampir habis
+	bangkit = mendarat > MENDARAT - 0.25 or (dir.length_squared() > 0 and mendarat > 0.12)
 	if dir.length_squared() > 0:
 		model.rotation.y = lerp_angle(model.rotation.y,atan2(-dir.x,-dir.z),1-exp(-14*dt))
 	var speed = get_real_velocity().slide(Vector3.UP).length()
-	phase += speed*dt*6
-	for i in 2:
-		var t = phase + PI*i
-		boots[i].position.z = sin(t)*0.054*speed
-		boots[i].position.y = maxf(0,-cos(t))*0.028*speed
+	tree.set("parameters/gerak/blend_position",minf(speed,LARI))
 	model.visible = arm.get_hit_length() > 0.62
 
 func hud():
