@@ -43,9 +43,11 @@ void fragment(){
 	float edge = max(fwidth(basin),0.014);
 	float water = smoothstep(-edge,edge,genangan-basin);
 	vec3 stone = texture(warna,uv).rgb;
-	ALBEDO = mix(stone*0.68,stone*0.12,water);
-	ROUGHNESS = mix(0.26+0.42*texture(kasar,uv).r,kekasaran_air,water);
-	SPECULAR = mix(0.48,0.88,water);
+	ALBEDO = mix(stone*0.56,stone*0.09,water);
+	ROUGHNESS = mix(0.24+0.40*texture(kasar,uv).r,kekasaran_air,water);
+	SPECULAR = mix(0.52,0.92,water);
+	CLEARCOAT = mix(0.18,0.92,water);
+	CLEARCOAT_ROUGHNESS = mix(0.32,0.035,water);
 	vec2 chips = texture(relief,uv).rg*2.0-1.0;
 	vec2 ripple = vec2(noise2(p*14.0),noise2(p*vec2(8.0,34.0)))-0.5;
 	vec2 water_slope = ripple*riak;

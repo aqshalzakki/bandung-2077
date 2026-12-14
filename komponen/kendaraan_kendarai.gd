@@ -3,11 +3,13 @@ extends VehicleBody3D
 ## suspensi & roda VehicleWheel3D, animasi naik/turun, lampu sorot depan, cipratan ban,
 ## klakson, dan umpan balik tabrakan realistis (suara, getar kamera, rumble gamepad).
 
+const KIT := preload("res://bentuk.gd")
 const MODEL_KENDARAAN := preload("res://assets/vehicles/kendaraan_cyber.glb")
 const SUARA_MESIN := preload("res://assets/audio/braga/kendaraan.ogg")
 const SUARA_TABRAK := preload("res://assets/audio/braga/tabrak.ogg")
 const SUARA_KLAKSON := preload("res://assets/audio/braga/klakson.ogg")
 const SUARA_PINTU := preload("res://assets/audio/braga/pintu.ogg")
+const SUARA_REM := preload("res://assets/audio/braga/rem_basah.ogg")
 const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 
 @export_enum("Mobil Listrik", "Motor Listrik") var jenis := 0
@@ -27,6 +29,8 @@ var audio_sfx := AudioStreamPlayer3D.new()
 var lampu_rem_mat: StandardMaterial3D
 var lampu_sorot: SpotLight3D
 var cipratan: GPUParticles3D
+var percikan: GPUParticles3D
+var jeda_rem_sfx := 0.0
 var kurir: CharacterBody3D
 var kurir_col: CollisionShape3D
 var kurir_skel: Skeleton3D
@@ -114,6 +118,10 @@ func _ready() -> void:
 	add_child(audio_sfx)
 
 	buat_cipratan_ban()
+	buat_percikan_tabrak()
+	var bayangan := KIT.new()
+	add_child(bayangan)
+	bayangan.shadow(2.15 if jenis == 0 else 0.92, 3.95 if jenis == 0 else 2.05)
 	pastikan_prompt_hud()
 
 func ekstrak_mesh() -> Dictionary:
@@ -221,6 +229,36 @@ func buat_cipratan_ban() -> void:
 	cipratan.draw_pass_1 = q
 	add_child(cipratan)
 
+func buat_percikan_tabrak() -> void:
+	percikan = GPUParticles3D.new()
+	percikan.name = "PercikanTabrak"
+	percikan.position = Vector3(0, 0.55, 1.35 if jenis == 0 else 0.72)
+	percikan.amount = 10
+	percikan.lifetime = 0.28
+	percikan.one_shot = true
+	percikan.explosiveness = 0.92
+	percikan.emitting = false
+	percikan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3(0, 0.6, 0.3)
+	pm.spread = 80.0
+	pm.initial_velocity_min = 2.5
+	pm.initial_velocity_max = 5.5
+	pm.gravity = Vector3(0, -11.0, 0)
+	percikan.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.055, 0.055)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = Color("ffcf66")
+	sm.emission_enabled = true
+	sm.emission = Color("ff9e33")
+	sm.emission_energy_multiplier = 4.0
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	q.material = sm
+	percikan.draw_pass_1 = q
+	add_child(percikan)
+
 func bangun_mobil(bagian: Dictionary) -> void:
 	mass = 680.0
 	angular_damp = 1.8
@@ -318,6 +356,9 @@ func picu_tabrakan(laju_bentur: float) -> void:
 	audio_sfx.pitch_scale = lerpf(1.06, 0.88, kuat)
 	audio_sfx.play()
 	getar_kamera = maxf(getar_kamera, kuat * 0.13)
+	if laju_bentur > 3.2 and percikan != null:
+		percikan.restart()
+		percikan.emitting = true
 	var joy_id: int = int(kurir.get("joy_id")) if kurir != null else -1
 	if joy_id >= 0:
 		Input.start_joy_vibration(joy_id, kuat * 0.32, kuat * 0.62, 0.16)
@@ -339,6 +380,7 @@ func _physics_process(dt: float) -> void:
 	jeda_interaksi = maxf(0.0, jeda_interaksi - dt)
 	jeda_tabrak = maxf(0.0, jeda_tabrak - dt)
 	jeda_klakson = maxf(0.0, jeda_klakson - dt)
+	jeda_rem_sfx = maxf(0.0, jeda_rem_sfx - dt)
 	if kurir == null:
 		return
 
@@ -614,6 +656,16 @@ func proses_mengemudi(dt: float) -> void:
 	steering = move_toward(steering, belok * sudut_maks, dt * 4.2)
 	if jenis == 1:
 		visual.rotation.z = lerpf(visual.rotation.z, -steering * clampf(laju / 6.2, 0.0, 1.0) * 0.36, minf(dt * 8.5, 1.0))
+	else:
+		# Body-roll & pitch halus pada mobil saat belok, akselerasi, dan pengereman
+		var target_roll := steering * clampf(laju / 9.0, 0.0, 1.0) * 0.065
+		var target_pitch := 0.028 if (rem_tangan or brake > 10.0) and laju > 2.0 else (-0.018 * gas if laju < 8.0 else 0.0)
+		visual.rotation.z = lerpf(visual.rotation.z, target_roll, minf(dt * 6.0, 1.0))
+		visual.rotation.x = lerpf(visual.rotation.x, target_pitch, minf(dt * 6.0, 1.0))
+
+	if (rem_tangan or brake > 16.0) and laju > 3.2 and jeda_rem_sfx <= 0.0:
+		jeda_rem_sfx = 0.55
+		bunyikan_sfx(SUARA_REM, -22.0, randf_range(0.95, 1.06))
 
 	if lampu_rem_mat != null:
 		lampu_rem_mat.emission_energy_multiplier = 3.5 if (brake > 6.0 or gas < -0.1) else 1.2

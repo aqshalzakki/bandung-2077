@@ -82,6 +82,12 @@ Gedung latar di persimpangan dibuat `komponen/gedung_latar.gd` (scene `GedungLat
 - Tujuannya agar wajah tetap terbaca di bagian gang yang gelap. Kalau terlalu terang di dekat neon, turunkan `light_energy`. Kalau wajah tenggelam, naikkan sampai sekitar 0,8.
 - Layer 2 tetap dipakai supaya karakter tidak masuk ke tangkapan ReflectionProbe (`cull_mask = 1`).
 
+## Langit malam, tonemap, dan sorot kabut (v2 Visual)
+
+- **Langit malam prosedural (`material/langit_malam.gdshader`)**: dipasang di `WorldEnvironment` (`background_mode = 2`, `Sky` dengan `process_mode = 2` incremental & `radiance_size = 1`). Menghasilkan gradien biru malam gelap ke pendar kota di horizon serta awan hujan bergerak pelan (hanya dihitung pada pass layar `!AT_CUBEMAP_PASS` agar cubemap refleksi tetap ringan).
+- **Tonemap AgX + bloom multi-level**: `tonemap_mode = 4` (AgX) di `Braga.tscn` menjaga sorot neon tetap jenuh tanpa kliping putih kasar, dipadukan dengan `glow_levels` halus.
+- **Sorot kabut lampu jalan (`material/sorot_kabut.gdshader`)**: kerucut cahaya aditif berbasis Fresnel di `LampuKlasik` dan `LampuJalan` untuk efek udara lembap hujan tanpa biaya volumetric tambahan.
+
 ## Cek keseimbangan
 
 Mulai di gerobak, jalan ke tengah, lalu lihat kembali dari gerbang. Cek keterbacaan BATAGOR, detail nomor pintu, dan siluet kurir. Jika hanya pantulan yang silau, turunkan Specular lampu terdekat. Jika hanya halo terlalu besar, kurangi Glow Intensity. Jika bayangan terlalu gelap, coba Ambient Energy 0.16. Gunakan Exposure jika seluruh gambar perlu dikoreksi.

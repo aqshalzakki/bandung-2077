@@ -3,7 +3,8 @@ extends Node3D
 ## Dua kendaraan berbagi putaran tetap di aspal Jalan Braga. Kendaraan berjalan
 ## di sebelah kiri sesuai arah perjalanan dan mendahulukan kurir.
 
-const DETAIL = preload("res://komponen/DetailGang.tscn")
+const MODEL_KENDARAAN = preload("res://assets/vehicles/kendaraan_cyber.glb")
+const MODEL_NPC = preload("res://assets/characters/npc_warga.glb")
 const KIT = preload("res://bentuk.gd")
 
 const X_TENGAH := 18.0
@@ -30,11 +31,17 @@ class Kendaraan extends AnimatableBody3D:
 	var jarak: float
 	var laju := 0.0
 	var ukuran: Vector3
+	var roda: Array[Node3D] = []
+	var radius_roda := 0.32
+	var mat_rem: StandardMaterial3D
 
 var kendaraan: Array[Kendaraan] = []
 var kurir: Node3D
+var bagian_mesh: Dictionary = {}
+var bagian_npc: Dictionary = {}
 
 func _ready() -> void:
+	ekstrak_aset()
 	var angkot := buat_kendaraan("AngkotListrik", 8.0, Vector3(1.72, 1.92, 3.48))
 	var motor := buat_kendaraan("MotorLintas", 24.5, Vector3(0.72, 1.65, 1.86))
 	var angkot2 := buat_kendaraan("AngkotDago", 41.0, Vector3(1.72, 1.92, 3.48))
@@ -47,6 +54,20 @@ func _ready() -> void:
 	bentuk_angkot(angkot3, Color("4a8f64"), "05  CIROYOM")
 	kurir = get_node_or_null(jalur_kurir) as Node3D
 	set_physics_process(not Engine.is_editor_hint())
+
+func ekstrak_aset() -> void:
+	var src := MODEL_KENDARAAN.instantiate()
+	for nama in ["AngkotBodi", "MotorBodi", "RodaMobil", "RodaMotor"]:
+		var n := src.find_child(nama, true, false) as MeshInstance3D
+		if n != null and n.mesh != null:
+			bagian_mesh[nama] = n.mesh
+	src.free()
+	var nsrc := MODEL_NPC.instantiate()
+	for nama in ["Badan", "Kepala"]:
+		var n := nsrc.find_child(nama, true, false) as MeshInstance3D
+		if n != null and n.mesh != null:
+			bagian_npc[nama] = n.mesh
+	nsrc.free()
 
 func buat_kendaraan(nama: String, awal: float, ukuran: Vector3) -> Kendaraan:
 	var badan := Kendaraan.new()
@@ -74,11 +95,18 @@ func _physics_process(delta: float) -> void:
 			jarak_aman = minf(jarak_aman, jarak_sebelum_kurir(badan, pemain))
 		var laju_tujuan := minf(LAJU_MAKS, sqrt(2.0 * REM * jarak_aman))
 		var percepatan := REM if laju_tujuan < badan.laju else GAS
+		var mengerem := laju_tujuan < badan.laju - 0.15 or badan.laju < 0.25
 		badan.laju = move_toward(badan.laju, laju_tujuan, percepatan * delta)
 		var langkah := minf(badan.laju * delta, jarak_aman)
 		badan.laju = langkah / delta
 		badan.jarak = fposmod(badan.jarak + langkah, PANJANG_RUTE)
 		badan.transform = transformasi_rute(badan.jarak)
+		if badan.laju > 0.02:
+			var d_rot := badan.laju * delta / badan.radius_roda
+			for r in badan.roda:
+				r.rotation.x += d_rot
+		if badan.mat_rem != null:
+			badan.mat_rem.emission_energy_multiplier = 3.8 if mengerem else 1.2
 
 func jarak_kendaraan_di_depan(badan: Kendaraan) -> float:
 	var jarak_aman := PANJANG_RUTE
@@ -124,66 +152,76 @@ func putaran(z: float, sudut: float) -> Transform3D:
 	var titik := Vector3(X_TENGAH + RADIUS * cos(sudut), 0.0, z + RADIUS * sin(sudut))
 	return Transform3D(Basis(Vector3.UP, -sudut), titik)
 
+func pasang_bodi(induk: Kendaraan, mesh: Mesh, warna: Color, aksen: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if mesh != null:
+		for i in mesh.get_surface_count():
+			var m := mesh.surface_get_material(i)
+			if m == null:
+				continue
+			var dup := m.duplicate() as StandardMaterial3D
+			if dup == null:
+				continue
+			if m.resource_name == "Bodi":
+				dup.albedo_color = warna
+				dup.roughness = 0.24
+				dup.metallic = 0.45
+			elif m.resource_name == "Aksen":
+				dup.albedo_color = aksen
+				dup.emission_enabled = true
+				dup.emission = aksen
+				dup.emission_energy_multiplier = 2.0
+			elif m.resource_name == "Rem":
+				if induk.mat_rem == null:
+					induk.mat_rem = dup
+				dup = induk.mat_rem
+			mi.set_surface_override_material(i, dup)
+	induk.add_child(mi)
+	return mi
+
 func bentuk_angkot(angkot: Kendaraan, warna: Color = warna_angkot, label_trayek: String = trayek) -> void:
-	var d = DETAIL.instantiate()
-	angkot.add_child(d)
-	var f := Transform3D.IDENTITY
-	var karet := "171924"
-	var kaca := "233749"
-	var krem := "d4d3be"
-	d.piece(f, "dinding", Vector3(0, 0.58, 0.0), Vector3(1.57, 0.67, 3.28), warna)
-	d.piece(f, "dinding", Vector3(0, 1.24, -0.06), Vector3(1.53, 0.82, 3.11), kaca)
-	d.piece(f, "dinding", Vector3(0, 1.74, -0.16), Vector3(1.55, 0.24, 2.93), krem)
-	d.piece(f, "dinding", Vector3(0, 1.55, 1.24), Vector3(1.54, 0.21, 0.31), krem, Vector3(0.27, 0, 0))
-	d.piece(f, "dinding", Vector3(0, 0.91, 1.40), Vector3(1.56, 0.25, 0.53), warna)
-	d.piece(f, "dinding", Vector3(0, 1.25, 1.54), Vector3(1.45, 0.50, 0.06), kaca, Vector3(-0.34, 0, 0))
-	d.piece(f, "dinding", Vector3(0, 1.27, -1.63), Vector3(1.42, 0.53, 0.07), kaca)
-	for sisi in [-1, 1]:
-		for z in [-1.07, 1.02]:
-			d.piece(f, "tabung", Vector3(sisi * 0.727, 0.28, z), Vector3(0.56, 0.21, 0.56), karet, Vector3(0, 0, PI * 0.5))
-			d.piece(f, "tabung", Vector3(sisi * 0.836, 0.28, z), Vector3(0.29, 0.022, 0.29), "68798c", Vector3(0, 0, PI * 0.5))
-		for z in [-1.53, -0.76, 0.14, 0.99, 1.4]:
-			d.piece(f, "dinding", Vector3(sisi * 0.77, 1.26, z), Vector3(0.026, 0.63, 0.085), krem)
-		d.piece(f, "dinding", Vector3(sisi * 0.793, 0.84, 0), Vector3(0.02, 0.085, 3.20), krem)
-		d.piece(f, "led", Vector3(sisi * 0.785, 0.92, -0.75), Vector3(0.022, 0.026, 1.2), "71edca")
-		d.piece(f, "led", Vector3(sisi * 0.53, 0.70, 1.665), Vector3(0.33, 0.115, 0.018), "e3f4fd")
-		d.piece(f, "led", Vector3(sisi * 0.59, 0.68, -1.657), Vector3(0.23, 0.095, 0.026), "ff4d5f")
-		d.piece(f, "dinding", Vector3(0, 0.37, sisi * 1.63), Vector3(1.61, 0.13, 0.16), karet)
-	d.piece(f, "dinding", Vector3(0, 1.56, 1.49), Vector3(0.72, 0.19, 0.055), "1f3037")
-	d.piece(f, "dinding", Vector3(0.42, 1.36, -1.03), Vector3(0.57, 0.42, 0.06), "426d79")
-	d.piece(f, "dinding", Vector3(0, 0.55, -1.66), Vector3(0.62, 0.14, 0.05), "d2b34f")
+	angkot.radius_roda = 0.32
+	pasang_bodi(angkot, bagian_mesh.get("AngkotBodi"), warna, Color("42fff0"))
+	var rm: Mesh = bagian_mesh.get("RodaMobil")
+	for sx in [-0.76, 0.76]:
+		for sz in [-1.06, 1.06]:
+			var r := pasang_bodi(angkot, rm, warna, Color("42fff0"))
+			r.position = Vector3(sx, 0.32, sz)
+			angkot.roda.append(r)
 	var papan := KIT.new()
 	angkot.add_child(papan)
-	papan.words(0, 1.55, 1.521, label_trayek, 0.11, "aeffdb", papan.FONT_MONO)
+	papan.shadow(2.2, 4.1)
+	papan.words(0, 1.62, 1.62, label_trayek, 0.11, "aeffdb", papan.FONT_MONO)
 	for sisi in [-1, 1]:
-		papan.words(sisi * 0.812, 0.71, -0.51, "ANGKOT  LISTRIK", 0.104, "e5efdd").rotation.y = sisi * PI / 2
-	d.build()
-	for mesh: MultiMeshInstance3D in d.get_children():
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		papan.words(sisi * 0.84, 0.74, -0.45, "ANGKOT  LISTRIK", 0.104, "e5efdd").rotation.y = sisi * PI / 2
 
 func bentuk_motor(motor: Kendaraan, warna: Color = warna_motor, jaket: String = "638570") -> void:
-	var d = DETAIL.instantiate()
-	motor.add_child(d)
-	var f := Transform3D.IDENTITY
-	var gelap := "252034"
-	for z in [-0.62, 0.63]:
-		d.piece(f, "tabung", Vector3(0, 0.25, z), Vector3(0.50, 0.16, 0.50), gelap, Vector3(0, 0, PI * 0.5))
-		d.piece(f, "tabung", Vector3(0, 0.25, z), Vector3(0.25, 0.18, 0.25), "66768a", Vector3(0, 0, PI * 0.5))
-	d.piece(f, "dinding", Vector3(0, 0.43, -0.18), Vector3(0.37, 0.23, 1.02), warna)
-	d.piece(f, "dinding", Vector3(0, 0.65, 0.39), Vector3(0.33, 0.53, 0.22), warna, Vector3(-0.20, 0, 0))
-	d.piece(f, "dinding", Vector3(0, 0.63, -0.23), Vector3(0.33, 0.12, 0.64), gelap)
-	d.piece(f, "dinding", Vector3(0, 0.92, 0.40), Vector3(0.61, 0.043, 0.048), gelap)
-	d.piece(f, "led", Vector3(0, 0.73, 0.585), Vector3(0.19, 0.08, 0.022), "f2dfa7")
-	d.piece(f, "led", Vector3(0, 0.53, -0.71), Vector3(0.17, 0.048, 0.02), "fa4c7c")
-	d.piece(f, "bola", Vector3(0, 1.45, 0.17), Vector3(0.31, 0.32, 0.31), "bcd6ce")
-	d.piece(f, "bola", Vector3(0, 1.45, 0.29), Vector3(0.27, 0.17, 0.15), "24384b")
-	d.piece(f, "bola", Vector3(0, 1.11, -0.055), Vector3(0.46, 0.64, 0.31), jaket, Vector3(0.40, 0, 0))
-	d.piece(f, "bola", Vector3(0, 0.755, -0.22), Vector3(0.33, 0.27, 0.28), gelap)
-	for sisi in [-1, 1]:
-		var x: float = sisi * 0.22
-		d.link(f, "tabung", Vector3(x, 1.21, 0.06), Vector3(x * 1.25, 0.925, 0.40), 0.11, jaket)
-		d.link(f, "tabung", Vector3(x * 0.72, 0.76, -0.22), Vector3(x, 0.65, 0.16), 0.13, gelap)
-		d.link(f, "tabung", Vector3(x, 0.65, 0.16), Vector3(x, 0.41, 0.085), 0.105, gelap)
-	d.build()
-	for mesh: MultiMeshInstance3D in d.get_children():
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	motor.radius_roda = 0.27
+	pasang_bodi(motor, bagian_mesh.get("MotorBodi"), warna, Color("ff9636"))
+	var rm: Mesh = bagian_mesh.get("RodaMotor")
+	for sz in [-0.58, 0.62]:
+		var r := pasang_bodi(motor, rm, warna, Color("ff9636"))
+		r.position = Vector3(0, 0.27, sz)
+		motor.roda.append(r)
+	var kit := KIT.new()
+	motor.add_child(kit)
+	kit.shadow(0.95, 2.05)
+	var mat_org := StandardMaterial3D.new()
+	mat_org.albedo_color = Color(jaket)
+	mat_org.roughness = 0.78
+	var mat_helm := StandardMaterial3D.new()
+	mat_helm.albedo_color = Color("cfd8dc")
+	mat_helm.roughness = 0.25
+	mat_helm.metallic = 0.35
+	for pair in [["Badan", mat_org], ["Kepala", mat_helm]]:
+		var m: Mesh = bagian_npc.get(pair[0])
+		if m != null:
+			var mi := MeshInstance3D.new()
+			mi.mesh = m
+			mi.material_override = pair[1]
+			mi.position = Vector3(0, -0.05, -0.15)
+			mi.rotation.x = 0.20
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			motor.add_child(mi)

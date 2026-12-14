@@ -8,14 +8,23 @@
 [ext_resource type="PackedScene" path="res://peta/ChunkSimpang.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://peta/ChunkJalanBraga.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://peta/ChunkGangKedua.tscn" id="7"]
+[ext_resource type="Shader" path="res://material/langit_malam.gdshader" id="8"]
+
+[sub_resource type="ShaderMaterial" id="Mat_langit"]
+shader = ExtResource("8")
+
+[sub_resource type="Sky" id="Langit_malam"]
+sky_material = SubResource("Mat_langit")
+process_mode = 2
+radiance_size = 1
 
 [sub_resource type="BoxShape3D" id="Pengaman"]
 size = Vector3(60, 1, 70)
 
 [sub_resource type="Environment" id="Environment_malam"]
 resource_name = "Malam Braga"
-background_mode = 1
-background_color = Color(0.06275, 0.11373, 0.25098, 1)
+background_mode = 2
+sky = SubResource("Langit_malam")
 ambient_light_source = 2
 ambient_light_color = Color(0.63529, 0.72941, 1, 1)
 ambient_light_energy = 0.13

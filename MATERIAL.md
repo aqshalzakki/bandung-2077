@@ -153,3 +153,17 @@ Renda, kelim, jari, dan rambut tidak diubah. Cara menjalankan ulang:
 - material diganti: warna dasar + ORM 1K.
 
 Jalankan ulang: `blender -b --factory-startup --python assets/characters/bangun_heroine_game.py -- assets/characters [folder_render]`. Skrip mencetak kecepatan alami walk dan run. Jika berubah, salin ke konstanta `WALK_ALAMI` dan `RUN_ALAMI` di `kurir.gd`.
+
+## Aset prosedural tambahan (NPC, kendaraan, shader, dan SFX)
+
+Seluruh aset berikut dibuat langsung di dalam proyek (tanpa aset luar berhak cipta, bebas pakai/CC0):
+
+| Resource | Pemakaian | Sumber |
+|---|---|---|
+| `assets/characters/npc_warga.glb` | Model NPC organik (1.784 segitiga) untuk pejalan kaki Braga, Gang Pertama, pengunjung kafe, dan pengendara motor lalu lintas. | Dibuat prosedural oleh `assets/characters/buat_npc.py` (Blender 5.3). |
+| `assets/vehicles/kendaraan_cyber.glb` | 6 mesh kendaraan beveled cyberpunk (`MobilBodi`, `PintuKiri`, `AngkotBodi`, `MotorBodi`, `RodaMobil`, `RodaMotor`, total 4.548 segitiga) untuk kendaraan yang bisa dikendarai maupun 5 kendaraan lalu lintas aktif. | Dibuat prosedural oleh `assets/vehicles/buat_kendaraan.py` (Blender 5.3). |
+| `material/langit_malam.gdshader` | Shader langit malam Bandung 2077 dengan awan hujan bergerak & pendar kota (`!AT_CUBEMAP_PASS` agar ringan). | Shader asli proyek. |
+| `material/sorot_kabut.gdshader` | Kerucut cahaya aditif Fresnel untuk lampu jalan dan lampu klasik. | Shader asli proyek. |
+| `basah.gdshader` | Diperkaya `CLEARCOAT` dan penggelapan basah agar pantulan neon di aspal lebih dalam. | Shader asli proyek. |
+| `assets/audio/braga/rem_basah.ogg` | Efek suara decit ban rem di aspal basah saat mengerem kencang. | Sintesis prosedural Python (numpy/scipy/ffmpeg) asli proyek. |
+| `assets/audio/braga/tabrak.ogg`, `klakson.ogg`, `pintu.ogg`, `mendarat.ogg`, `masak_batagor.ogg`, `kota_malam.ogg` | Efek suara benturan lembut, klakson, pintu mobil, pendaratan lompat, penggorengan batagor, dan atmosfer malam kota. | Sintesis prosedural Python asli proyek. |
