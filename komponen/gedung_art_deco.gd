@@ -94,6 +94,7 @@ func _ready():
 			e.orang_lewat = i % 2 == 0
 		if detail_toko:
 			e.neon = neon_toko[i] if i < neon_toko.size() else neon
+			e.neon_berkedip = i == 0
 			e.papan_loket = papan_loket[i] if i < papan_loket.size() else ""
 			if i < cahaya_toko.size():
 				e.cahaya = cahaya_toko[i]

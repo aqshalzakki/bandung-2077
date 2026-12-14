@@ -38,7 +38,9 @@ const GEDUNG_HIDUP := 13
 
 func _ready():
 	# Jalan dan trotoar.
-	lantai(14, 22, -15, 30.5, 0.0, "262b34").material_override = ASPAL
+	var jalan := lantai(14, 22, -15, 30.5, 0.0, "262b34") as MeshInstance3D
+	jalan.material_override = ASPAL
+	jalan.set_instance_shader_parameter("pengali_riak_lokal", 1.55)
 	for x0 in [12.0, 22.0]:
 		lantai(x0, x0 + 2, -15, 30.5, 0.08, "6b6760").material_override = BETON
 	var marka = DETAIL.instantiate()

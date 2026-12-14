@@ -21,6 +21,7 @@ const DETAIL = preload("res://komponen/DetailGang.tscn")
 @export var orang_lewat := false
 @export_range(0.0, 1.0) var acak := 0.5
 @export var neon := ""
+@export var neon_berkedip := false
 @export_multiline var papan_loket := ""
 
 static var mat_ruang: ShaderMaterial
@@ -91,6 +92,13 @@ func bangun_hidup():
 		kaca.set_instance_shader_parameter("warna_neon", Color(neon))
 		var strip := box(0, 2.85, 0.458, lebar - 0.16, 0.033, 0.018, neon, 2.8, 0.005)
 		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if neon_berkedip:
+			var kedip := ShaderMaterial.new()
+			kedip.shader = preload("res://material/neon_kedip.gdshader")
+			kedip.set_shader_parameter("warna", Color(neon))
+			kedip.set_shader_parameter("energi", 2.8)
+			kedip.set_shader_parameter("fase", acak * 6.0)
+			strip.material_override = kedip
 	box(0, 3.1, 0.25, lebar, 0.45, 0.42, "141821")
 	box(0, 3.45, 0.75, lebar + 0.1, 0.06, 0.9, kanopi).rotation.x = 0.18
 	jauh(words(0, 3.1, 0.465, nama, 0.2, IVORY))

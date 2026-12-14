@@ -57,6 +57,8 @@ De Zon, Rialto, Bank Dagang dan Apotek Santosa memakai tekstur beton dan logam P
 
 Mesin dan teko Kopi Djawa, meja loket, dan terminal bank memakai geometri prosedural proyek. Uap tipis Jalan Braga memakai shader `uap.gdshader` melalui scene partikel tersendiri.
 
+Aspal Jalan Braga memakai parameter instance `pengali_riak_lokal = 1.55` pada `basah.gdshader`. Tombol H tetap mengatur hujan melalui material aspal bersama. Nilai pengali default 1.0 dipakai oleh permukaan lain. Drone, kucing, dan hologram halte memakai mesh dan shader prosedural proyek.
+
 ## Karakter wanita (tahap 4)
 
 > **Tidak dipakai lagi.** Diganti heroine (lihat bagian "Karakter heroine"). File `karakter/` masih ada di disk dan belum dihapus.

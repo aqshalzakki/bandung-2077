@@ -423,6 +423,9 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
    motor pada dua lajur kiri jalan. Keduanya mengurangi laju saat kurir
    menutup lintasan, lalu melanjutkan setelah jalur bebas. Grup
    `kendaraan_braga` menyediakan posisi dan `laju` tiap kendaraan.
+4. `peta/suasana_braga.gd` memuat drone patroli, hologram info angkot,
+   dan kucing trotoar Rialto. Etalase tertentu memakai neon berkedip dan
+   riak hujan Jalan Braga diperkuat lewat parameter instance aspal.
 
 ## Cara menjalankan dan mengecek
 

@@ -7,6 +7,7 @@ uniform float genangan : hint_range(0.0, 1.0) = 0.63;
 uniform float kekasaran_air : hint_range(0.01, 0.5) = 0.022;
 uniform float riak : hint_range(0.0, 0.05) = 0.005;
 uniform bool hujan_aktif = true;
+instance uniform float pengali_riak_lokal : hint_range(0.0, 2.0) = 1.0;
 varying vec2 street;
 
 float hash2(vec2 p){
@@ -51,7 +52,7 @@ void fragment(){
 	if (hujan_aktif && water > 0.0){
 		vec2 cells = street*2.7;
 		vec2 rings = rain_rings(cells,TIME)+0.65*rain_rings(cells+0.51,TIME+1.7);
-		water_slope += rings*0.13*(1.0-smoothstep(0.03,0.16,length(fwidth(cells))));
+		water_slope += rings*(0.13*pengali_riak_lokal)*(1.0-smoothstep(0.03,0.16,length(fwidth(cells))));
 	}
 	vec2 slope = mix(chips*0.58,water_slope,water);
 	// World X and -Z are the axes of the OpenGL normal map.

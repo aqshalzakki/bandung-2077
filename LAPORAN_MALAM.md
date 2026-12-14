@@ -53,3 +53,18 @@ Branch lokal `malam/braga-hidup`, mulai dari `3329542`. Uji render memakai Godot
 | Simpang | 113,7 | 8,79 |
 | Dekat angkot | 83,2 | 12,03 |
 | Dekat motor | 84,0 | 11,91 |
+
+## 4. Suasana Jalan Braga
+
+- Drone berpatroli di atas lajur. Hologram di atas Kopi Djawa memberi arah angkot. Kucing berjalan dan berhenti di trotoar dekat Rialto. Neon etalase berkedip dengan fase masing-masing dan tetes hujan membuat riak Jalan Braga lebih jelas.
+- Screenshot [drone, hologram, dan kucing](preview/malam-04-suasana.png).
+- Uji manual dengan F5. Lihat ke atas Kopi Djawa untuk papan angkot, lalu lihat trotoar depan Rialto. Tekan H dua kali untuk membandingkan genangan saat hujan mati dan menyala.
+- Uji headless mengamati drone bergerak 37,47 m pada ketinggian 5,85–6,35 m, dan kucing 5,43 m di ruas depan Rialto. Lima etalase awal punya material kedip. Pengali riak terbaca 1,55 di Braga dan tetap 1,0 di luar Braga. Putaran dan 10 pembatas lolos.
+- Pesan cache shader sandbox muncul saat startup. Kurir menutupi sebagian kecil siluet kucing pada screenshot.
+
+| Titik | FPS | ms/frame |
+|---|---:|---:|
+| Spawn | 66,9 | 14,95 |
+| Braga dari utara | 84,1 | 11,89 |
+| Braga dari selatan | 83,6 | 11,96 |
+| Simpang | 116,8 | 8,56 |

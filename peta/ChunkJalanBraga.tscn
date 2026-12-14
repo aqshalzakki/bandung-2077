@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://komponen/GedungArtDeco.tscn" id="2"]
 [ext_resource type="Script" path="res://peta/pejalan_braga.gd" id="3"]
 [ext_resource type="PackedScene" path="res://komponen/LaluLintasBraga.tscn" id="4"]
+[ext_resource type="Script" path="res://peta/suasana_braga.gd" id="5"]
 
 [node name="ChunkJalanBraga" type="Node3D"]
 script = ExtResource("1")
@@ -12,6 +13,9 @@ script = ExtResource("1")
 script = ExtResource("3")
 
 [node name="LaluLintasBraga" parent="." instance=ExtResource("4")]
+
+[node name="SuasanaBraga" type="Node3D" parent="."]
+script = ExtResource("5")
 
 [node name="TokoDeZon" parent="." instance=ExtResource("2")]
 position = Vector3(12, 0, 11.5)
