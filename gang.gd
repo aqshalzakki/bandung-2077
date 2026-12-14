@@ -13,6 +13,7 @@ const BATA = preload("res://material/Bata.tres")
 const BETON = preload("res://material/Beton.tres")
 const LOGAM = preload("res://material/Logam.tres")
 var k = Kit.new()
+var detail = preload("res://detail_gang.gd").new()
 
 
 @export_group("Permukaan bercahaya")
@@ -53,6 +54,8 @@ func update_palette():
 
 func _ready():
 	add_child(k)
+	detail.name = "Detail"
+	add_child(detail)
 	street()
 	for s in [-1,1]:
 		k.solid(s*2.25,5,0,0.5,10,30)
@@ -70,6 +73,7 @@ func _ready():
 	signboard(-1,-9.8,"MIE",P)
 	for z in [8,1,-6,-12]:
 		wires(z)
+	detail.build()
 	update_palette()
 
 func street():
@@ -147,6 +151,7 @@ func shop(g,j):
 	g.box(-1,3.38,0.32,1.1,0.58,0.42,"858799")
 	for n in 7:
 		g.box(-1,3.18+n*0.063,0.53,0.93,0.032,0.04,I)
+	detail.shop(g,j)
 
 func rolling_door(g, index: int):
 	var names := ["BUBUT CIKAPUNDUNG", "GELOMBANG BRAGA", "RACIK PRIANGAN", "RUPA CIBADAK"]

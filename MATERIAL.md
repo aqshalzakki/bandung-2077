@@ -25,3 +25,14 @@ Pada salinan proyek baru tanpa cache impor, jalankan Godot dengan `--headless --
 ## Gedung latar dan kabut simpang
 
 `material/fasad_jauh.gdshader` (fasad gedung latar, jendela prosedural) dan `material/kabut_simpang.gdshader` (FogVolume simpang) tidak memakai tekstur. Cara menyetelnya ada di PENCAHAYAAN.md, bagian "Gedung latar dan kabut simpang".
+
+## Detail gang (tahap 2)
+
+`detail_gang.gd` menaruh benda kecil di gang lewat kode: meteran listrik, AC, poster, stiker, tempat sampah, peti, pot, kabel menjuntai, dan satu motor. Tidak ada tekstur atau aset luar.
+
+| Resource | Pemakaian | Sumber |
+|---|---|---|
+| material/benda.gdshader | Benda berulang (MultiMesh) dan kabel. Warna diambil dari instance color atau vertex color, lalu dikonversi sRGB ke linear. Uniform `nyala` memberi emisi (dipakai LED kecil, tanpa node lampu). `kasar` mengatur roughness. | Dibuat di proyek. |
+| material/poster.gdshader | Poster dan stiker prosedural pada QuadMesh MultiMesh. `INSTANCE_CUSTOM.x` memilih layout (0 acara, 1 garis, 2 "dicari" dengan sobekan nomor, 3 stiker bulat), `.y` seed variasi, `.z` warna kertas. Instance color menjadi warna aksen. Judul poster memakai Label3D. | Dibuat di proyek. Semua judul fiktif, bukan merek nyata. |
+
+Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") dibangun dengan Kit di depan toko 3.
