@@ -38,6 +38,8 @@ func uji() -> void:
 		target = ["gang", "0,0"]
 	elif "--atap" in args:
 		target = ["0,0"]
+	elif "--plaza" in args:
+		target = ["gang", "0,2", "-2,4"]
 	for k in target:
 		var titik := Vector3(-0.32, 0.0, 11.2)
 		var arah := Vector3.FORWARD
@@ -62,6 +64,12 @@ func uji() -> void:
 					var pusat: Array = data.gedung[0].pusat
 					titik = Vector3(pusat[0], 0, pusat[1] + 30)
 					arah = Vector3.FORWARD
+		if "--plaza" in args and k == "0,2":
+			titik = Vector3(99.5, 0.22, 258.3)
+			arah = Vector3.BACK
+		elif "--plaza" in args and k == "-2,4":
+			titik = Vector3(-209.3, 0.22, 475.0)
+			arah = Vector3.BACK
 		kurir.global_position = titik + arah * 3.2
 		kurir.rotation.y = atan2(-arah.x, -arah.z)
 		kamera.global_position = titik + Vector3.UP * (2.35 if k != "gang" else 1.65)

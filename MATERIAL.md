@@ -196,3 +196,5 @@ Seluruh aset berikut dibuat langsung di dalam proyek (tanpa aset luar berhak cip
 P1a memakai geometri prosedural asli untuk genteng, pilaster, lis, dan kaca patri. Foto lokal hanya menjadi rujukan visual dan tidak didistribusikan sebagai aset.
 
 P1b menambah adegan bar terakota dan dua siluet dalam shader interior asli, tanpa foto atau logo. Varian fasad dan nama usaha fiktif ditetapkan dari koordinat, termasuk di batas chunk.
+
+P2 memakai paving basah prosedural, jam, huruf BRAGA dan sepeda buatan proyek. Gerobak, Motor, LampuKlasik, model warga, dan obrolan CC0 menggunakan aset yang sudah tercatat.

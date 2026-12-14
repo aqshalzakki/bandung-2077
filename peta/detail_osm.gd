@@ -86,7 +86,7 @@ func tanam(p: Vector3) -> void:
 	for offset in [Vector3(0, 3, 0), Vector3(-0.68, 2.62, 0.2), Vector3(0.60, 2.7, -0.26)]:
 		kotak(Transform3D.IDENTITY, "daun", p + offset, Vector3(1.65, 1.4, 1.55), "326049")
 
-func hijaukan_taman(pts: Array) -> void:
+func hijaukan_taman(pts: Array, ruang_plaza := Rect2()) -> void:
 	if pts.size() < 3:
 		return
 	var poly := PackedVector2Array()
@@ -99,7 +99,7 @@ func hijaukan_taman(pts: Array) -> void:
 		for z in range(3, floori(area.size.y), 8):
 			var titik := area.position + Vector2(x, z)
 			var posisi := Vector3(titik.x, 0.035, titik.y)
-			if Geometry2D.is_point_in_polygon(titik, poly) and aman(posisi):
+			if not ruang_plaza.has_point(titik) and Geometry2D.is_point_in_polygon(titik, poly) and aman(posisi):
 				tanam(posisi)
 
 func kabel(p: Vector3, kanan: Vector3, panjang: float) -> void:

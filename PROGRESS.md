@@ -11,7 +11,7 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - [x] P0. Uji satu blok untuk cahaya hangat, neon, pantulan dan kabut. Terapkan preset ke generator dan cek kurir serta motor.
 - [x] P1a. Buat satu blok contoh dengan enam fasad, sudut lengkung, genteng, variasi lebar/jeda dan kedai kopi fiktif.
 - [x] P1b. Terapkan generator, isi sisi/belakang/jendela dan interior, periksa tetangga, clipping, pijakan dan performa.
-- [ ] P2. Buat jalan/plaza hidup dengan paving, kerb, pohon, tiang jam, bangku, huruf BRAGA, gerobak, sepeda/motor, orang dan suara.
+- [x] P2. Buat jalan/plaza hidup dengan paving, kerb, pohon, tiang jam, bangku, huruf BRAGA, gerobak, sepeda/motor, orang dan suara.
 - [ ] P3. Selesaikan cakupan Braga, Asia Afrika dan Alun-alun dari OSM, streaming, minimap, dan kredit.
 - [ ] P4a. Uji dan rapikan pengendaraan mobil dan motor.
 - [ ] P4b. Periksa objek hancur, tingkat kerusakan kendaraan, dan pengaturan efek darah.
@@ -50,4 +50,16 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - FPS patokan pilot 80,3. Berikutnya cek semua chunk dan satu foto blok.
 - Hasil: 87 chunk dirakit, 1.298 tapak, 2.335 muka toko/pintu servis, keenam profil muncul. Nama usaha utama diganti fiktif. Kaca kopi menampilkan bar terakota dan siluet di dua kedalaman. Uji headless uji_fasad_osm.gd gagal=0. Foto preview/malam-p1. Gang 65,8 FPS, OSM contoh akhir 78,9 FPS, sudut atap 99,4 FPS. Pemindaian headless menjamin cakupan generator. Pemeriksaan benturan visual menyeluruh terhadap seluruh tapak sumber belum terotomasi.
 - Berikutnya P2, plaza contoh di Taman Braga (0,2).
+
+
+## P2 selesai
+
+- Plaza contoh Taman Braga: paving basah, kerb hitam putih, jam, huruf BRAGA,
+  bangku, pohon, sepeda, gerobak, motor, dua pejalan dan pengunjung duduk.
+- File sasaran: peta/plaza_braga.gd, peta/peta_osm.gd, material/paving_braga.gdshader,
+  MATERIAL.md, PENCAHAYAAN.md, dan skrip audit. Terapkan pola ke Alun-alun
+  setelah ruang plaza Taman Braga dan performanya lolos.
+- Patokan OSM (0,2) 101,7 FPS. Berikutnya foto dari pintu masuk taman.
+- Hasil: pola plaza dibangun dari nama taman OSM di Braga dan Alun-alun, memakai modul properti dan warga yang ada. Huruf BRAGA dibuat dari geometri asli setelah TextMesh font gagal. Warga duduk memakai model warga dan kaki berpola prosedural. Kendaraan baru di plaza berupa motor parkir, lalu lintas aktif tetap di koridor lama. Foto preview/malam-p2. Gang 65,3 FPS, Taman Braga 98,0, Alun-alun 107,1.
+- Berikutnya P3, audit data dan perbaiki minimap/kredit.
 

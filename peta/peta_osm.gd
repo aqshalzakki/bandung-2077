@@ -3,6 +3,7 @@ extends Node3D
 ## dengan streaming chunk dinamis berdasarkan posisi pemain/kamera.
 
 const PRESET := preload("res://peta/preset_osm.gd")
+const PLAZA := preload("res://peta/plaza_braga.gd")
 const FASAD := preload("res://peta/fasad_osm.gd")
 const DETAIL := preload("res://peta/detail_osm.gd")
 const JALUR_DATA := "res://assets/peta/osm_braga_asiaafrika.json"
@@ -252,7 +253,22 @@ func muat_chunk(k: String) -> void:
 		for pk in taman_list:
 			var pts: Array = pk.get("pts", [])
 			tambah_poligon_datar(st_t, pts, 0.032, Color("2e6e48"))
-			detail.hijaukan_taman(pts)
+			var nama_taman := str(pk.get("nama", ""))
+			if nama_taman in ["Taman Braga", "Alun-Alun Kota Bandung"]:
+				var plaza := PLAZA.new()
+				var braga := nama_taman == "Taman Braga"
+				plaza.name = "PlazaBraga" if braga else "PlazaAlunAlun"
+				plaza.judul = "BRAGA" if braga else "ALUN-ALUN"
+				var pusat: Array = pk.pusat
+				plaza.position = Vector3(pusat[0], 0.035, float(pusat[1]) + 1.41)
+				root_chunk.add_child(plaza)
+				var ruang := Vector2(plaza.position.x, plaza.position.z)
+				if not braga:
+					detail.hijaukan_taman(pts, Rect2(ruang - Vector2(4.6, 9.0), Vector2(9.2, 13.8)))
+				for offset in [Vector3(2.65, 0, 5.0), Vector3(-2.35, 0, 5.6)]:
+					detail.tanam(plaza.position + offset)
+			else:
+				detail.hijaukan_taman(pts)
 		var mesh_t := st_t.commit()
 		if mesh_t != null and mesh_t.get_surface_count() > 0:
 			var mi_t := MeshInstance3D.new()
