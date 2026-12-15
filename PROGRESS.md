@@ -263,3 +263,36 @@ tiga detik per titik diam dan empat detik untuk lari.
   Log dan screenshot ada di `preview/tahap3-fasad/`.
 - Berhenti untuk review sebelum menerapkan relief ke ruas Braga lain.
   Kredit OSM masih antre.
+
+## Perluasan Jalan Braga dan kecepatan kendaraan (lolos uji headless)
+
+- `peta/ChunkJalanBraga.tscn` mengaktifkan relief pada semua 11 gedung.
+  `peta/blok_cyber_braga.gd` memakai ulang generator di utara dan
+  selatan untuk tujuh papan neon, empat kabel lintas jalan dan dua
+  hologram. Jembatan dan drone tetap terpusat di blok tengah. Kabut,
+  langit dan pantulan basah sekarang mengikuti ruas z −15 sampai 30,5.
+  Catatan aset dan pencahayaan ada di `MATERIAL.md` dan `PENCAHAYAAN.md`.
+- `komponen/kendaraan_kendarai.gd` menaikkan daya mesin dan batas
+  kecepatan horizontal tipe kendaraan yang dikendarai. Gas melemah
+  mendekati batas, fisika membatasi laju total horizontal, dan HUD
+  menampilkan laju aktual serta batas tipe kendaraan. Mobil, motor,
+  dan angkot mengaktifkan deteksi tabrakan kontinu. Kendaraan NPC
+  pada rute pendek memakai kecepatan lalu lintas semula.
+
+| Kendaraan yang dikendarai | Batas lama (km/j) | Batas baru (km/j) | Gas penuh di lintasan uji (km/j) |
+| --- | ---: | ---: | ---: |
+| Motor | 46,8 | 64,8 | 61,1 |
+| Mobil | 52,2 | 61,2 | 58,4 |
+| Angkot | 46,1 | 53,3 | 50,8 |
+
+- `uji_kendarai_osm.gd` lolos untuk `--lintas`, `--lintas-cepat`, dan
+  `--batas-laju`. Uji cepat mulai pada 93% batas dan menyeberangi z 120;
+  uji lurus memeriksa batas setelah dorongan tambahan serta rem dan
+  turun dari laju tinggi. `uji_p6.gd` menemukan 23/23 etalase hidup dan
+  kedua trotoar terhubung penuh 44,60 m. `uji_gameplay_osm.gd` lolos
+  untuk kerusakan kendaraan, benda plaza, dan pengaturan efek.
+- Semua tes berjalan dengan `--headless --fixed-fps 60`. Angka 60 di
+  perintah adalah laju simulasi uji. FPS GPU Sedang 1080p, lonjakan
+  render, dan screenshot perlu dicek saat boleh membuka game.
+- Berikutnya review visual dan performa. Pemindahan atribusi OSM ke
+  Kredit masih antre.

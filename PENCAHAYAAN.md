@@ -120,16 +120,17 @@ Plaza OSM memakai LampuKlasik lokal dan cahaya gerobak dari modul asli, dengan p
 
 Koreksi performa akhir: preset Sedang memakai 80 langkah SSR pada environment bersama. Rendah 48 dan Tinggi 128. Pantulan aspal tetap aktif.
 
-## Blok contoh cyberpunk Jalan Braga
+## Ruas cyberpunk Jalan Braga
 
-Di sekitar z 0–15 m, langit yang dilihat kamera bergradasi ke biru tua
+Di sekitar z −15 sampai 30,5 m, langit yang dilihat kamera bergradasi ke biru tua
 dengan pendar ungu dan cyan di horizon. Posisi kamera mengatur transisinya
 dan pewarnaan ini hanya berjalan pada pass layar. Environment dan cubemap
 tetap dipakai bersama dengan gang pertama.
 
-`peta/blok_cyber_braga.gd` memasang satu FogVolume yang memudar dari
-ungu di sisi barat ke cyan di sisi timur. Dua SpotLight tanpa bayangan
-menyorot aspal dan bagian depan toko, lalu redup pada jarak 23–30 m.
-Papan neon, layar, dan hologram mengandalkan material bercahaya.
+`peta/blok_cyber_braga.gd` memasang satu FogVolume sepanjang ruas yang
+memudar dari ungu di sisi barat ke cyan di sisi timur. Dua SpotLight
+tanpa bayangan di blok tengah menyorot aspal dan bagian depan toko,
+lalu redup pada jarak 23–30 m. Papan neon dan hologram di utara dan
+selatan mengandalkan material bercahaya dan lampu jalan yang sudah ada.
 `pantulan_blok_cyber` pada mesh aspal memperlebar lapisan air dan menurunkan
-roughness secara bertahap di z −1 sampai 16 m.
+roughness dengan transisi di kedua ujung Jalan Braga.

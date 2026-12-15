@@ -209,3 +209,5 @@ memakai kembali modul dan aset Jalan Braga yang sudah ada.
 Fasad Art Deco blok contoh menggunakan geometri asli proyek dari Kit dan
 `DetailGang` untuk lis, sudut membulat, ceruk jendela, balkon, dan genteng.
 Pintu kaca memakai material kaca etalase yang sudah digunakan di Jalan Braga.
+Ruas utara dan selatan memakai ulang modul relief, neon, kabel, hologram,
+dan varian aspal yang sama, dengan teks papan fiktif.

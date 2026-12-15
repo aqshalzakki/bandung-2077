@@ -56,11 +56,11 @@ void sky() {
 	col += vec3(0.11, 0.05, 0.14) * glow_kota * 0.55;
 	col += vec3(0.028, 0.095, 0.13) * glow_kota * (0.5 + 0.5 * cos(dir.z * 3.0)) * 0.40;
 
-	// Gradasi sekitar blok contoh, hanya untuk langit yang dilihat kamera.
+	// Gradasi sekitar Jalan Braga, hanya untuk langit yang dilihat kamera.
 	// Probe dan cahaya ambient memakai langit bersama yang sama seperti sebelumnya.
 	if (!AT_CUBEMAP_PASS) {
 		float blok = (1.0 - smoothstep(4.6, 6.3, abs(POSITION.x - 18.0)))
-			* smoothstep(-5.0, -1.0, POSITION.z) * (1.0 - smoothstep(15.0, 20.0, POSITION.z));
+			* smoothstep(-18.0, -12.0, POSITION.z) * (1.0 - smoothstep(27.0, 34.0, POSITION.z));
 		vec3 malam = col * 0.18;
 		vec3 bias = mix(vec3(0.045, 0.007, 0.082), vec3(0.004, 0.036, 0.058), smoothstep(-0.6, 0.7, dir.x));
 		malam += bias * (0.18 + 0.82 * glow_kota);

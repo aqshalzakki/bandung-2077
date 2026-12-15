@@ -12,6 +12,8 @@ const SUARA_KLAKSON := preload("res://assets/audio/braga/klakson.ogg")
 const SUARA_PINTU := preload("res://assets/audio/braga/pintu.ogg")
 const SUARA_REM := preload("res://assets/audio/braga/rem_basah.ogg")
 const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
+const BATAS_MAJU := [17.0, 18.0, 14.8] # m/s, urutan jenis kendaraan
+const DAYA_MOTOR := [2050.0, 900.0, 2350.0]
 
 @export_enum("Mobil Listrik", "Motor Listrik", "Angkot Listrik") var jenis := 0
 @export var warna_bodi := "2a6d85"
@@ -97,6 +99,7 @@ static func daftarkan_bajak(kend: Node) -> void:
 			lama.queue_free()
 
 func _ready() -> void:
+	continuous_cd = true
 	collision_layer = 1
 	collision_mask = 1
 	contact_monitor = true
@@ -560,6 +563,22 @@ func _physics_process(dt: float) -> void:
 		atur_prompt(self, "", false)
 	vel_lalu = linear_velocity
 
+func batas_kecepatan() -> float:
+	var batas: float = BATAS_MAJU[jenis]
+	if kerusakan != null and kerusakan.tingkat_kerusakan() == 3:
+		batas *= 0.72
+	return batas
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if not dikendarai:
+		return
+	var v := state.linear_velocity
+	var datar := Vector2(v.x, v.z)
+	var batas: float = BATAS_MAJU[jenis]
+	if datar.length_squared() > batas * batas:
+		datar = datar.limit_length(batas)
+		state.linear_velocity = Vector3(datar.x, v.y, datar.y)
+
 func naik() -> void:
 	if dikendarai or transisi != Transisi.DIAM:
 		return
@@ -870,11 +889,10 @@ func proses_mengemudi(dt: float) -> void:
 	belok = clampf(belok, -1.0, 1.0)
 	var laju_maju := linear_velocity.dot(global_transform.basis.z)
 	var laju := linear_velocity.length()
-	var batas_laju := 14.5 if jenis == 0 else (13.0 if jenis == 1 else 12.8)
-	var daya := 1850.0 if jenis == 0 else (720.0 if jenis == 1 else 2250.0)
+	var batas_laju := batas_kecepatan()
+	var daya: float = DAYA_MOTOR[jenis]
 	if kerusakan != null and kerusakan.tingkat_kerusakan() == 3:
 		daya *= 0.66
-		batas_laju *= 0.72
 
 	if rem_tangan or gas * laju_maju < -0.6:
 		gas_halus = 0.0
@@ -949,8 +967,9 @@ func proses_mengemudi(dt: float) -> void:
 		kualitas = get_parent().get_node_or_null("Kualitas")
 	var hint: Label = kurir.get("hint")
 	if hint != null and kualitas != null:
-		var kmh := roundi(laju * 3.6)
+		var kmh := roundi(Vector2(linear_velocity.x, linear_velocity.z).length() * 3.6)
+		var kmh_maks := roundi(BATAS_MAJU[jenis] * 3.6)
 		var pakai_gp := bool(kurir.get("pakai_gamepad"))
 		var teks_k := "RT/LT Gas-Rem  /  LS Setir  /  A Rem  /  B Klakson  /  Y/△ Turun" if pakai_gp else "W/S Gas-Rem  /  A/D Setir  /  Spasi Rem  /  F Klakson  /  E Turun"
 		var kondisi: String = "" if kerusakan == null else "  /  " + kerusakan.nama_kondisi()
-		hint.text = "%s  /  %d km/j%s  /  F3 %s" % [teks_k, kmh, kondisi, kualitas.indikator]
+		hint.text = "%s  /  %d km/j · maks %d%s  /  F3 %s" % [teks_k, kmh, kmh_maks, kondisi, kualitas.indikator]

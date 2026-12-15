@@ -1,5 +1,7 @@
 extends SceneTree
 
+const KENDARAAN := preload("res://komponen/KendaraanKendarai.tscn")
+
 var gagal := 0
 var ada_render := DisplayServer.get_name() != "headless"
 
@@ -19,8 +21,14 @@ func uji() -> void:
 	await process_frame
 	await process_frame
 	var kurir = current_scene.get_node("Kurir")
+	if "--batas-laju" in OS.get_cmdline_user_args():
+		await uji_batas_laju(kurir)
+		print("HASIL gagal=", gagal)
+		quit(mini(gagal, 1))
+		return
 	var kamera: Camera3D = get_root().get_camera_3d()
-	var lintas := "--lintas" in OS.get_cmdline_user_args()
+	var lintas_cepat := "--lintas-cepat" in OS.get_cmdline_user_args()
+	var lintas := lintas_cepat or "--lintas" in OS.get_cmdline_user_args()
 	var asal := Vector3(44.93, 0.53, 110.0) if lintas else Vector3(36.3, 0.53, 78.0)
 	var arah := Vector3(48.05 - 34.32, 0, 121.57 - 70.71).normalized()
 	for nama in ["MotorBraga", "MobilBraga"]:
@@ -36,8 +44,11 @@ func uji() -> void:
 		await tunggu(48)
 		cek(kendaraan.dikendarai and root.get_camera_3d() == kendaraan.cam, nama + " naik dan pakai kamera kendaraan")
 		var p: Vector3 = kendaraan.global_position
-		kendaraan.gas_uji = 0.78
-		await tunggu(48)
+		kendaraan.gas_uji = 1.0 if lintas_cepat else 0.78
+		if lintas_cepat:
+			kendaraan.linear_velocity = arah * kendaraan.batas_kecepatan() * 0.93
+		else:
+			await tunggu(48)
 		var awal := Time.get_ticks_usec()
 		var frame := 0
 		if ada_render:
@@ -58,7 +69,7 @@ func uji() -> void:
 			var prefix := "lintas-" if lintas else ""
 			root.get_texture().get_image().save_jpg("res://preview/malam-p4a/%s%s.jpg" % [prefix, nama], 0.86)
 		else:
-			await tunggu(145)
+			await tunggu(76 if lintas_cepat else 145)
 		var jarak: float = p.distance_to(kendaraan.global_position)
 		var menyentuh := false
 		for roda in kendaraan.find_children("*", "VehicleWheel3D", true, false):
@@ -74,3 +85,45 @@ func uji() -> void:
 		cek(kurir.global_position.y >= -0.08, nama + " turun di permukaan")
 	print("HASIL gagal=", gagal)
 	quit(mini(gagal, 1))
+
+func uji_batas_laju(kurir: CharacterBody3D) -> void:
+	var asal := Vector3(2000, 0, 0)
+	var lantai := StaticBody3D.new()
+	var bentuk := BoxShape3D.new()
+	bentuk.size = Vector3(44, 1, 700)
+	var tabrak := CollisionShape3D.new()
+	tabrak.shape = bentuk
+	lantai.add_child(tabrak)
+	current_scene.add_child(lantai)
+	lantai.position = asal + Vector3(0, -0.5, 220)
+	var nama_kendaraan := ["Mobil", "Motor", "Angkot"]
+	for jenis in nama_kendaraan.size():
+		var kendaraan = KENDARAAN.instantiate()
+		kendaraan.jenis = jenis
+		kendaraan.position = asal + Vector3.UP * 0.6
+		current_scene.add_child(kendaraan)
+		kurir.global_position = asal + Vector3(1.4, 0.05, 0)
+		await tunggu(35)
+		kendaraan.naik()
+		await tunggu(50)
+		var batas: float = kendaraan.batas_kecepatan()
+		kendaraan.gas_uji = 1.0
+		var puncak := 0.0
+		for i in 600:
+			await physics_frame
+			puncak = maxf(puncak, laju_datar(kendaraan))
+		cek(puncak >= batas * 0.88 and puncak <= batas + 0.14,
+			"%s gas penuh %.1f km/j dengan batas %.1f km/j" % [nama_kendaraan[jenis], puncak * 3.6, batas * 3.6])
+		# Impuls horizontal mewakili dorongan yang bisa melewati batas daya mesin.
+		kendaraan.linear_velocity = Vector3(0, 0, batas + 5.0)
+		await tunggu(5)
+		cek(laju_datar(kendaraan) <= batas + 0.14, nama_kendaraan[jenis] + " kembali ke batas setelah didorong")
+		kendaraan.gas_uji = 0.0
+		kendaraan.turun()
+		await tunggu(260)
+		cek(not kendaraan.dikendarai and laju_datar(kendaraan) < 0.6, nama_kendaraan[jenis] + " berhenti dan turun dari laju tinggi")
+		kendaraan.queue_free()
+		await process_frame
+
+func laju_datar(kendaraan: VehicleBody3D) -> float:
+	return Vector2(kendaraan.linear_velocity.x, kendaraan.linear_velocity.z).length()
