@@ -96,6 +96,7 @@ var lapisan_efek: Node3D
 var sfx_tembak: AudioStreamPlayer
 var sfx_mekanis: AudioStreamPlayer
 var sfx_dash: AudioStreamPlayer
+var sfx_hit: AudioStreamPlayer
 var sfx_impak: AudioStreamPlayer3D
 
 func _ready() -> void:
@@ -293,6 +294,7 @@ func siapkan_audio() -> void:
 	sfx_tembak = _buat_pemutar_2d("SfxTembak", -1.5)
 	sfx_mekanis = _buat_pemutar_2d("SfxMekanis", -3.0)
 	sfx_dash = _buat_pemutar_2d("SfxDash", -5.0)
+	sfx_hit = _buat_pemutar_2d("SfxHitmarker", -4.5)
 	sfx_impak = _buat_pemutar_3d("SfxImpak", -5.5)
 	sfx_impak.top_level = true
 
@@ -452,7 +454,8 @@ func lakukan_raycast_tembakan() -> void:
 			sfx_impak.play()
 		if sasaran != null and sasaran.has_method("terima_tembakan"):
 			sasaran.call("terima_tembakan", float(senjata_aktif["damage"]), titik_akhir, normal, arah_laras)
-			picu_hitmarker(false)
+			if not sasaran.is_in_group("musuh_cyber"):
+				picu_hitmarker(false)
 		elif sasaran != null and sasaran.has_method("terima_hentakan_ringan"):
 			sasaran.call("terima_hentakan_ringan", 0.22)
 			picu_hitmarker(false)
@@ -461,8 +464,12 @@ func lakukan_raycast_tembakan() -> void:
 	tembakan_dilepas.emit(titik_akhir, normal, kena, sasaran)
 
 func picu_hitmarker(kritis := false) -> void:
-	hitmarker_sisa = 0.16
+	hitmarker_sisa = 0.22 if kritis else 0.16
 	hitmarker_krit = kritis
+	if sfx_hit != null and cache_sfx.has("kosong"):
+		sfx_hit.stream = cache_sfx["kosong"]
+		sfx_hit.pitch_scale = 2.25 if kritis else 1.55
+		sfx_hit.play()
 
 func munculkan_tracer(asal: Vector3, tujuan: Vector3) -> void:
 	var item := pool_tracer[idx_tracer]

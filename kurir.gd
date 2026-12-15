@@ -5,6 +5,7 @@ const Kit = preload("res://bentuk.gd")
 const START = Vector3(-0.32,0.01,11.2)
 const HEROINE = preload("res://assets/characters/heroine_game.glb")
 const SUARA_MENDARAT = preload("res://assets/audio/braga/mendarat.ogg")
+const SUARA_KENA = preload("res://assets/audio/braga/tabrak_npc.ogg")
 const SISTEM_TEMBAK = preload("res://komponen/sistem_tembak.gd")
 # Kecepatan alami klip (dicetak assets/characters/bangun_heroine_game.py).
 # Klip direnggangkan supaya kaki menapak pas pada kecepatan JALAN dan LARI.
@@ -40,6 +41,11 @@ var sedang_mengemudi := false
 var sistem_tembak: Node3D
 var baru_tangkap_kursor := false
 var dash_input_lalu := false
+var hp_maks := 100.0
+var hp := 100.0
+var medkit := 2
+var kebal_sisa := 0.0
+var audio_kena: AudioStreamPlayer
 const MENDARAT = 0.5333 # durasi klip lompat_mendarat
 const DEADZONE_GERAK = 0.18
 const DEADZONE_KAMERA = 0.15
@@ -91,6 +97,10 @@ func _ready():
 	audio_mendarat.volume_db = -23.0
 	audio_mendarat.unit_size = 3.0
 	add_child(audio_mendarat)
+	audio_kena = AudioStreamPlayer.new()
+	audio_kena.stream = SUARA_KENA
+	audio_kena.volume_db = -11.0
+	add_child(audio_kena)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var pads := Input.get_connected_joypads()
 	if not pads.is_empty():
@@ -192,6 +202,8 @@ func _unhandled_input(e):
 			sistem_tembak.call("minta_reload")
 		elif e.button_index == JOY_BUTTON_B and not sedang_mengemudi and sistem_tembak != null:
 			sistem_tembak.call("minta_dash", _arah_gerak_aktual())
+		elif e.button_index == JOY_BUTTON_DPAD_RIGHT and not sedang_mengemudi:
+			pakai_medkit()
 		return
 	if e is InputEventJoypadMotion and absf(e.axis_value) > 0.22:
 		joy_id = e.device
@@ -226,8 +238,57 @@ func _unhandled_input(e):
 			sistem_tembak.call("minta_reload")
 		elif e.keycode == KEY_Q and sistem_tembak != null:
 			sistem_tembak.call("aktifkan_siaga")
+		elif e.keycode == KEY_V:
+			pakai_medkit()
 		elif e.keycode == KEY_F8:
 			reset_posisi()
+
+func _sinkron_hud_hp() -> void:
+	for h in get_tree().get_nodes_in_group("hud_cyber"):
+		if h.has_method("atur_kesehatan"):
+			h.call("atur_kesehatan", roundi(hp))
+		if h.has_method("atur_medkit"):
+			h.call("atur_medkit", medkit)
+
+func terima_damage(jumlah: float, _sumber := Vector3.ZERO) -> void:
+	if sedang_mengemudi or kebal_sisa > 0.0 or jumlah <= 0.0:
+		return
+	if sistem_tembak != null and bool(sistem_tembak.get("sedang_dash")):
+		return # Kebal singkat (i-frame) saat Dash
+	hp = maxf(0.0, hp - jumlah)
+	kebal_sisa = 0.32
+	if audio_kena != null:
+		audio_kena.pitch_scale = randf_range(0.92, 1.08)
+		audio_kena.play()
+	if arm != null:
+		arm.rotation.x = clampf(arm.rotation.x + randf_range(-0.025, 0.025), -0.95, 0.39)
+	_sinkron_hud_hp()
+	for h in get_tree().get_nodes_in_group("hud_cyber"):
+		if h.has_method("kilas_luka"):
+			h.call("kilas_luka")
+	if hp <= 0.0:
+		pulih_di_gang()
+
+func pakai_medkit() -> bool:
+	if sedang_mengemudi or medkit <= 0 or hp >= hp_maks:
+		return false
+	medkit -= 1
+	hp = minf(hp_maks, hp + 45.0)
+	_sinkron_hud_hp()
+	for h in get_tree().get_nodes_in_group("hud_cyber"):
+		if h.has_method("kilas_pulih"):
+			h.call("kilas_pulih")
+	return true
+
+func pulih_di_gang() -> void:
+	reset_posisi()
+	hp = hp_maks
+	medkit = maxi(medkit, 2)
+	kebal_sisa = 1.5
+	_sinkron_hud_hp()
+	for h in get_tree().get_nodes_in_group("hud_cyber"):
+		if h.has_method("tampilkan_dialog"):
+			h.call("tampilkan_dialog", "SISTEM MEDIS", "Kesehatan kritis. Dipulihkan di pos aman Gang Braga.", Color("FF3B8D"), 3.2)
 
 func _arah_gerak_aktual() -> Vector3:
 	var d := Vector3.ZERO
@@ -251,6 +312,8 @@ func _physics_process(dt):
 		if sistem_tembak != null:
 			sistem_tembak.call("perbarui_fisika", dt, false, false, 0.0)
 		return
+	if kebal_sisa > 0.0:
+		kebal_sisa = maxf(0.0, kebal_sisa - dt)
 	var controls: String
 	if pakai_gamepad:
 		controls = "LS Gerak · RB Lari · LT Bidik · RT Tembak · X Reload · B Dash · A Lompat"

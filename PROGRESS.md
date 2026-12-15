@@ -729,3 +729,26 @@ berhenti untuk persetujuan, lalu AFK. Tidak ada izin commit/push.
 - Screenshot verifikasi: `preview/shooter-tahap-1/` (`bidik.png`, `tembak.png`,
   `reload.png`, `samping_pose.png`). Belum commit/push; berhenti untuk review
   pengguna sebelum lanjut Tahap 2 (Musuh, HP & Damage Juice).
+
+## Shooter RPG Tahap 2 — Musuh Geng Cyber, Drone, HP & Damage Juice (siap dicek)
+
+- Modul musuh `komponen/musuh_cyber.gd` dengan 3 arketipe: **Geng Penembak**
+  (HP 75, strafe + proyektil plasma merah), **Geng Rusher** (HP 65, kejar cepat +
+  serangan jarak dekat baton neon), dan **Drone Keamanan** (HP 55, terbang orbit +
+  proyektil). Semuanya mendukung **headshot/crit 1,75×**, *hit-flash*, *stagger*,
+  *telegraph* serangan singkat (memberi jendela Dash), health bar 3D, animasi
+  tumbang, dan sinyal `tumbang` siap untuk loot drop Tahap 3.
+- `kurir.gd` dan `ui/hud_cyber.gd` menambah HP pemain (`100`), kekebalan singkat
+  (*i-frame*) saat Dash, **Medkit (`V` / D-Pad Kanan, +45 HP, stok awal x2)**,
+  kilas layar merah/hijau, *floating damage numbers* (`CRIT!` emas), hitmarker
+  audio & visual X, serta respawn aman di Gang Braga saat HP habis.
+- `komponen/zona_konflik_braga.gd` dipasang pada `Braga.tscn` di koridor Jalan
+  Braga (2 Penembak, 1 Rusher, 1 Drone) agar Gang Braga awal tetap aman.
+- Uji otomatis `preview/.uji-malam/uji_combat_tahap2.gd` pada Godot 4.8
+  Forward+, preset Sedang, 1920×1080 (RTX 3050 Laptop): `UJI_COMBAT_TAHAP2
+  gagal=0`.
+- FPS rata-rata (Sedang 1080p): awal gang **74,2 FPS** (13,47 ms) · zona konflik
+  Braga **83,2 FPS** (12,02 ms).
+- Screenshot verifikasi: `preview/combat-tahap-2/skuad_braga.png` dan
+  `tembak_crit.png`. Belum commit/push; berhenti untuk review pengguna sebelum
+  Tahap 3 (Sistem Loot RPG, Inventori & Auto-Save).

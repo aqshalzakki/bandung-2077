@@ -98,8 +98,12 @@ var lbl_waktu: Label
 
 var panel_hp: MarginContainer
 var lbl_hp_nilai: Label
+var lbl_medkit: Label
 var bar_hp: BarSegmen
 var kesehatan := 100
+var kilas_layar: ColorRect
+var sisa_kilas := 0.0
+var daftar_dmg_popup: Array[Dictionary] = []
 
 var panel_kecepatan: MarginContainer
 var lbl_kecepatan: Label
@@ -156,6 +160,7 @@ func _ready() -> void:
 	bangun_kecepatan()
 	bangun_senjata()
 	bangun_crosshair()
+	bangun_kilas_layar()
 	bangun_petunjuk()
 	bangun_debug()
 	bangun_dialog()
@@ -234,6 +239,12 @@ func bangun_kesehatan() -> void:
 	bar_hp.rasio = 1.0
 	bar_hp.warna_isi = TEMA.CYAN
 	vbox.add_child(bar_hp)
+
+	lbl_medkit = Label.new()
+	lbl_medkit.theme_type_variation = &"DataKecil"
+	lbl_medkit.add_theme_color_override("font_color", Color("39E58C"))
+	lbl_medkit.text = "MEDKIT [V]  x2"
+	vbox.add_child(lbl_medkit)
 
 func bangun_kecepatan() -> void:
 	panel_kecepatan = PANEL.new()
@@ -367,6 +378,46 @@ func bangun_crosshair() -> void:
 	crosshair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_ui.add_child(crosshair)
+
+func bangun_kilas_layar() -> void:
+	kilas_layar = ColorRect.new()
+	kilas_layar.name = "KilasLayar"
+	kilas_layar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	kilas_layar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kilas_layar.color = Color(1.0, 0.12, 0.28, 0.0)
+	root_ui.add_child(kilas_layar)
+
+func atur_medkit(jumlah: int) -> void:
+	if lbl_medkit != null:
+		lbl_medkit.text = "MEDKIT [V]  x%d" % maxi(0, jumlah)
+		lbl_medkit.add_theme_color_override("font_color", Color("39E58C") if jumlah > 0 else TEMA.TEKS_REDUP)
+
+func kilas_luka() -> void:
+	if kilas_layar != null:
+		kilas_layar.color = Color(1.0, 0.12, 0.28, 0.28)
+		sisa_kilas = 0.28
+
+func kilas_pulih() -> void:
+	if kilas_layar != null:
+		kilas_layar.color = Color(0.10, 0.95, 0.72, 0.20)
+		sisa_kilas = 0.25
+
+func tampilkan_damage(pos_dunia: Vector3, nilai: int, kritis := false) -> void:
+	var lbl := Label.new()
+	lbl.theme_type_variation = &"JudulCyber" if kritis else &"DataKecil"
+	lbl.text = ("%d CRIT!" % nilai) if kritis else ("%d" % nilai)
+	lbl.add_theme_color_override("font_color", Color("FFD166") if kritis else Color("FFFFFF"))
+	lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.08, 0.95))
+	lbl.add_theme_constant_override("outline_size", 4 if kritis else 3)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ui.add_child(lbl)
+	daftar_dmg_popup.append({
+		"lbl": lbl,
+		"pos": pos_dunia + Vector3(randf_range(-0.18, 0.18), 0.0, randf_range(-0.18, 0.18)),
+		"sisa": 0.78 if kritis else 0.58,
+		"dur": 0.78 if kritis else 0.58,
+		"naik": 0.95 if kritis else 0.72,
+	})
 
 func bangun_petunjuk() -> void:
 	panel_petunjuk = PANEL.new()
@@ -566,6 +617,7 @@ func _process(dt: float) -> void:
 
 	perbarui_kecepatan(mengemudi)
 	perbarui_senjata(mengemudi)
+	perbarui_popup_damage(dt)
 	perbarui_petunjuk_timer(dt)
 
 	if panel_dialog.visible and sisa_dialog > 0.0:
@@ -649,6 +701,31 @@ func perbarui_senjata(mengemudi: bool) -> void:
 	crosshair.rasio_reload = float(info["rasio_reload"])
 	crosshair.hitmarker = bool(info["hitmarker"])
 	crosshair.hitmarker_krit = bool(info["hitmarker_krit"])
+
+func perbarui_popup_damage(dt: float) -> void:
+	if sisa_kilas > 0.0 and kilas_layar != null:
+		sisa_kilas = maxf(0.0, sisa_kilas - dt)
+		kilas_layar.color.a = clampf(sisa_kilas / 0.28, 0.0, 1.0) * 0.28
+	var cam := get_viewport().get_camera_3d()
+	for i in range(daftar_dmg_popup.size() - 1, -1, -1):
+		var item: Dictionary = daftar_dmg_popup[i]
+		var lbl := item["lbl"] as Label
+		var sisa := float(item["sisa"]) - dt
+		item["sisa"] = sisa
+		if sisa <= 0.0 or not is_instance_valid(lbl):
+			if is_instance_valid(lbl):
+				lbl.queue_free()
+			daftar_dmg_popup.remove_at(i)
+			continue
+		var pos_w: Vector3 = (item["pos"] as Vector3) + Vector3(0.0, float(item["naik"]) * dt, 0.0)
+		item["pos"] = pos_w
+		if cam != null and not cam.is_position_behind(pos_w):
+			lbl.visible = true
+			var layar := cam.unproject_position(pos_w)
+			lbl.position = layar - lbl.size * 0.5
+			lbl.modulate.a = clampf(sisa / (float(item["dur"]) * 0.45), 0.0, 1.0)
+		else:
+			lbl.visible = false
 
 func perbarui_petunjuk_timer(dt: float) -> void:
 	if panel_dialog.visible:
