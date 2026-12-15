@@ -752,3 +752,9 @@ berhenti untuk persetujuan, lalu AFK. Tidak ada izin commit/push.
 - Screenshot verifikasi: `preview/combat-tahap-2/skuad_braga.png` dan
   `tembak_crit.png`. Belum commit/push; berhenti untuk review pengguna sebelum
   Tahap 3 (Sistem Loot RPG, Inventori & Auto-Save).
+
+### Catatan Sumber Audio Senjata (15 Desember 2026)
+
+- Rujukan utama tambahan untuk SFX senjata (pistol, SMG, shotgun, reload,
+  mekanik): `https://github.com/buddingmonkey/FreeFirearmsSFXLibrary` (CC0,
+  dapat diambil per berkas untuk Tahap 3 dan seterusnya).

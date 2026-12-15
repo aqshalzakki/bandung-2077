@@ -351,3 +351,10 @@ ter-normalisasi (-3 dB peak). Hash SHA-256 dan parameter filter tercatat di
 - `pistol_mag_keluar.ogg`, `pistol_mag_masuk.ogg`, `impak_peluru.ogg` — *clipload1.wav*, *clipload2.wav*, *singlebullet1.wav* dari [Gun Reload Sound Effects](https://opengameart.org/content/gun-reload-sound-effects) oleh **BMacZero** (CC0-1.0).
 - `pistol_kokang.ogg` — *gunreload1.wav* dari [Gun Reload Sounds](https://opengameart.org/content/gun-reload-sounds) oleh **SpringySpringo** (CC0-1.0).
 - `dash.ogg` — *whoosh2_0.wav* dari [Air Whoosh](https://opengameart.org/content/air-whoosh) oleh **pyranostudios** (CC0-1.0).
+
+### Sumber Rujukan Audio Senjata Tambahan (CC0)
+
+- **Free Firearms SFX Library (GitHub mirror):**
+  `https://github.com/buddingmonkey/FreeFirearmsSFXLibrary` — rujukan resmi
+  untuk kebutuhan SFX senjata api tambahan (pistol, SMG, shotgun, reload,
+  selongsong, mekanik) berlisensi CC0 pada tahap-tahap berikutnya.
