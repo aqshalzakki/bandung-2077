@@ -219,7 +219,8 @@ class DesainKendaraan:
         ]
         for side in [-1,1]:
             x=side*.32
-            pieces.extend([
+            # Jok coupe rendah dan maju agar kepala di bawah atap dan setir terjangkau.
+            kursi=[
                 (box((.47,.59,.12),(x,.35,.49),rot=(.06,0,0),bevel=.035),9),
                 (box((.38,.43,.025),(x,.31,.56),rot=(.06,0,0),bevel=.015),1),
                 (box((.46,.13,.44),(x,.65,.79),rot=(-.14,0,0),bevel=.03),9),
@@ -227,13 +228,17 @@ class DesainKendaraan:
                 (box((.25,.12,.16),(x,.70,1.065),rot=(-.14,0,0),bevel=.023),9),
                 (tube((x-.07,.68,.96),(x-.07,.70,1.03),.012,8),8),
                 (tube((x+.07,.68,.96),(x+.07,.70,1.03),.012,8),8),
-                (box((.07,.04,.18),(x,-.26,.44),rot=(-.15,0,0),bevel=.006),7),
+            ]
+            pieces.extend([(offset(fn,Vector((0,-.15,-.13))),mat) for fn,mat in kursi])
+            pieces.extend([
                 (box((.16,.015,.04),(side*.46,-.321,.745),bevel=.006),1),
             ])
             for i in range(4):
                 pieces.append((box((.004,.018,.025),(side*.46-.045+i*.03,-.308,.745),bevel=.001),8))
         for i in range(7):
             pieces.append((box((.018,.008,.010+i*.003),(.22+i*.028,-.304,.84),bevel=.001),3))
+        for x in [.225,.415]:
+            pieces.append((box((.07,.04,.18),(x,-.52,.44),rot=(-.15,0,0),bevel=.006),7))
         return self.finish("MobilInterior",pieces)
 
     def setir(self):
@@ -243,6 +248,7 @@ class DesainKendaraan:
             ring_x(.153,.027,thickness=.023,segments=28)(bm)
             bmesh.ops.transform(bm,verts=list(bm.verts),matrix=rot)
         pieces=[(ring,9),(self.box((.11,.05,.09),(0,0,0),bevel=.015),1),
+                (self.cyl(.024,.32,(0,-.16,0),rot=(math.pi/2,0,0),segs=12,bevel=.003),1),
                 (self.box((.035,.012,.012),(0,-.03,.01),bevel=.002),3)]
         for a in [0,math.pi,math.pi*1.5]:
             pieces.append((tube((0,0,0),(.135*math.cos(a),0,.135*math.sin(a)),.017,8),8))

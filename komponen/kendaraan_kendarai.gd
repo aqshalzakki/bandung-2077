@@ -68,6 +68,8 @@ var kerusakan: Node
 var pintu_bunyi_tutup := false
 var indeks_pose: Dictionary = {}
 var sisi_naik := 1.0
+var pose_mobil_asal: Array[Quaternion] = []
+var pose_mobil_duduk: Array[Quaternion] = []
 
 static var prompt_layer: CanvasLayer
 static var prompt_label: Label
@@ -354,7 +356,7 @@ func bangun_mobil(bagian: Dictionary) -> void:
 	interior.visibility_range_end_margin = 3.0
 	setir_mobil = Node3D.new()
 	setir_mobil.name = "PorosSetir"
-	setir_mobil.position = Vector3(0.31, 0.78, 0.24)
+	setir_mobil.position = Vector3(0.31, 0.84, 0.08)
 	setir_mobil.rotation.x = -0.22
 	visual.add_child(setir_mobil)
 	var mesh_setir := pasang_mesh(setir_mobil, bagian.get("MobilSetir"))
@@ -366,7 +368,8 @@ func bangun_mobil(bagian: Dictionary) -> void:
 	visual.add_child(pintu_kiri)
 	pasang_mesh(pintu_kiri, bagian.get("MobilPintuKiri"))
 
-	kursi.position = Vector3(0.22, 0.08, -0.10)
+	# Root karakter di bawah bantalan: panggul rig berada 0,865 m dari root.
+	kursi.position = Vector3(0.32, -0.365, -0.28)
 	kursi.rotation = Vector3(0, PI, 0)
 	buat_lampu_sorot(Vector3(0, 0.72, 1.68), 18.0, 3.0)
 
@@ -532,8 +535,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		cam_pitch = clampf(cam_pitch - e.screen_relative.y * 0.0022, -0.65, 0.25)
 
 func _process(_dt: float) -> void:
-	if dikendarai and jenis == 1 and transisi == Transisi.DIAM and kurir != null:
-		kursi.position.z = -0.14 + minf(absf(sudut_stang) * 0.20, 0.135)
+	if dikendarai and jenis <= 1 and transisi == Transisi.DIAM and kurir != null:
+		if jenis == 1:
+			kursi.position.z = -0.14 + minf(absf(sudut_stang) * 0.20, 0.135)
 		kurir.global_transform = kursi.global_transform
 		kurir.velocity = Vector3.ZERO
 		terapkan_pose_duduk(1.0, clampf(sudut_stang / 0.55, -1.0, 1.0), clampf(-visual.rotation.z / 0.40, -1.0, 1.0))
@@ -636,7 +640,9 @@ func naik() -> void:
 		kursi.position.z = -0.14
 	sisi_naik = 1.0 if to_local(asal_tf.origin).x >= 0.0 else -1.0
 	tujuan_tf = kursi.global_transform
-	dur_transisi = 0.68 if jenis == 0 else (0.90 if jenis == 1 else 0.55)
+	if jenis == 0:
+		siapkan_pose_mobil()
+	dur_transisi = 0.90 if jenis <= 1 else 0.55
 	t_transisi = 0.0
 	transisi = Transisi.NAIK
 	cam_yaw = 0.0
@@ -690,7 +696,10 @@ func turun() -> void:
 	if kurir.tree != null:
 		kurir.tree.active = false
 	sisi_naik = 1.0 if to_local(keluar).x >= 0.0 else -1.0
-	dur_transisi = 0.58 if jenis == 0 else (0.82 if jenis == 1 else 0.55)
+	if jenis == 0 and kurir_skel != null and pose_mobil_duduk.size() == kurir_skel.get_bone_count():
+		for i in kurir_skel.get_bone_count():
+			pose_mobil_duduk[i] = kurir_skel.get_bone_pose_rotation(i)
+	dur_transisi = 0.82 if jenis <= 1 else 0.55
 	t_transisi = 0.0
 	transisi = Transisi.TURUN
 
@@ -725,16 +734,19 @@ func proses_transisi(dt: float) -> void:
 
 	if transisi == Transisi.NAIK:
 		if jenis != 1:
-			var buka := smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.68, 1.0, u))
+			var buka := smoothstep(0.0, 0.30, u) * (1.0 - smoothstep(0.82 if jenis == 0 else 0.68, 1.0, u))
 			if pintu_kiri != null:
 				pintu_kiri.rotation.y = -1.08 * buka
 			if u >= 0.85 and not pintu_bunyi_tutup:
 				pintu_bunyi_tutup = true
 				bunyikan_sfx(SUARA_PINTU, -18.5, 0.94)
-			var gerak := smoothstep(0.18, 0.72, u)
-			kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
-			terapkan_pose_duduk(gerak)
-			kurir.visible = u < 0.76
+			if jenis == 0:
+				pose_transisi_mobil(u, true)
+			else:
+				var gerak := smoothstep(0.18, 0.72, u)
+				kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
+				terapkan_pose_duduk(gerak)
+			kurir.visible = jenis == 0 or u < 0.76
 		else:
 			pose_transisi_motor(u, true)
 		if u >= 1.0:
@@ -742,7 +754,7 @@ func proses_transisi(dt: float) -> void:
 			dikendarai = true
 			if pintu_kiri != null:
 				pintu_kiri.rotation.y = 0.0
-			if jenis != 1:
+			if jenis == 2:
 				kurir.visible = false
 				kurir.process_mode = Node.PROCESS_MODE_DISABLED
 			else:
@@ -756,10 +768,13 @@ func proses_transisi(dt: float) -> void:
 			if u >= 0.85 and not pintu_bunyi_tutup:
 				pintu_bunyi_tutup = true
 				bunyikan_sfx(SUARA_PINTU, -18.5, 0.94)
-			var gerak := smoothstep(0.22, 0.78, u)
-			kurir.visible = u > 0.16
-			kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
-			terapkan_pose_duduk(1.0 - gerak)
+			kurir.visible = jenis == 0 or u > 0.16
+			if jenis == 0:
+				pose_transisi_mobil(u, false)
+			else:
+				var gerak := smoothstep(0.22, 0.78, u)
+				kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
+				terapkan_pose_duduk(1.0 - gerak)
 		else:
 			pose_transisi_motor(u, false)
 		if u >= 1.0:
@@ -787,6 +802,36 @@ func indeks_tulang(nama: String) -> int:
 	if not indeks_pose.has(nama):
 		indeks_pose[nama] = kurir_skel.find_bone(nama)
 	return int(indeks_pose[nama])
+
+func siapkan_pose_mobil() -> void:
+	if kurir_skel == null:
+		return
+	pose_mobil_asal.clear()
+	pose_mobil_duduk.clear()
+	for i in kurir_skel.get_bone_count():
+		pose_mobil_asal.append(kurir_skel.get_bone_pose_rotation(i))
+	var tf := kurir.global_transform
+	kurir.global_transform = kursi.global_transform
+	terapkan_pose_duduk(1.0)
+	for i in kurir_skel.get_bone_count():
+		pose_mobil_duduk.append(kurir_skel.get_bone_pose_rotation(i))
+		kurir_skel.set_bone_pose_rotation(i, pose_mobil_asal[i])
+	kurir.global_transform = tf
+
+func pose_transisi_mobil(u: float, masuk: bool) -> void:
+	var t := u if masuk else 1.0 - u
+	var luar := asal_tf if masuk else tujuan_tf
+	var duduk := kursi.global_transform
+	# Merendah di luar bukaan, baru bergeser ke dalam setelah kepala muat.
+	var samping := visual.to_global(Vector3(sisi_naik * 1.02, kursi.position.y, kursi.position.z))
+	var rendahkan := smoothstep(0.08, 0.43, t)
+	var geser := smoothstep(0.43, 0.80, t)
+	var posisi := luar.origin.lerp(samping, rendahkan).lerp(duduk.origin, geser)
+	kurir.global_transform = Transform3D(luar.basis.slerp(duduk.basis, rendahkan), posisi)
+	if kurir_skel != null and not pose_mobil_duduk.is_empty():
+		var bobot := smoothstep(0.05, 0.43, t)
+		for i in kurir_skel.get_bone_count():
+			kurir_skel.set_bone_pose_rotation(i, pose_mobil_asal[i].slerp(pose_mobil_duduk[i], bobot))
 
 func pose_transisi_motor(u: float, naik_motor: bool) -> void:
 	var t := u if naik_motor else 1.0 - u
@@ -925,12 +970,41 @@ func tangan_motor(nama: String, sisi: float, bobot: float) -> void:
 	kurir_skel.set_bone_pose_rotation(hand, kurir_skel.get_bone_pose_rotation(hand).slerp(lokal.get_rotation_quaternion(), bobot))
 	putar_tulang("mixamorig_"+nama+"HandIndex1", Vector3(0.65 * bobot, 0, 0))
 
+func pose_pengemudi_mobil(w: float) -> void:
+	putar_tulang("mixamorig_Spine", Vector3(-0.06, 0, 0) * w)
+	putar_tulang("mixamorig_Spine1", Vector3(-0.03, 0, 0) * w)
+	putar_tulang("mixamorig_Head", Vector3(0.06, 0, 0) * w)
+	for info in [["Left", 1.0], ["Right", -1.0]]:
+		var nama: String = info[0]
+		var sisi: float = info[1]
+		var kutub_kaki := (kurir_skel.global_basis.inverse() * visual.global_basis * Vector3(sisi * 0.15, 1, 0.2)).normalized()
+		var kaki := visual.to_global(Vector3(0.32 + sisi * 0.095, 0.46, 0.40))
+		arahkan_lengan_ke_grip("mixamorig_"+nama+"UpLeg", "mixamorig_"+nama+"Leg", "mixamorig_"+nama+"Foot", kaki, w, kutub_kaki)
+		arahkan_ujung("mixamorig_"+nama+"Foot", "mixamorig_"+nama+"ToeBase", visual.global_basis * Vector3(0, -0.2, 1), w)
+		# Posisi pukul 9 dan 3 berputar bersama poros setir; telapak mengitari rim.
+		var arah := (setir_mobil.global_basis * Vector3(-sisi * 0.25, -0.15, 1)).normalized()
+		var grip := setir_mobil.to_global(Vector3(sisi * 0.145, 0.045, 0))
+		var target := grip - arah * 0.055
+		var kutub := (kurir_skel.global_basis.inverse() * visual.global_basis * Vector3(sisi, -0.7, -0.2)).normalized()
+		arahkan_lengan_ke_grip("mixamorig_"+nama+"Arm", "mixamorig_"+nama+"ForeArm", "mixamorig_"+nama+"Hand", target, w, kutub)
+		var hand := indeks_tulang("mixamorig_"+nama+"Hand")
+		if hand >= 0:
+			var x := setir_mobil.global_basis.y.cross(arah).normalized()
+			var basis_target := (kurir_skel.global_basis.inverse() * Basis(x, arah, x.cross(arah))).orthonormalized()
+			var induk := kurir_skel.get_bone_parent(hand)
+			var lokal := kurir_skel.get_bone_global_pose(induk).basis.inverse() * basis_target
+			kurir_skel.set_bone_pose_rotation(hand, kurir_skel.get_bone_pose_rotation(hand).slerp(lokal.get_rotation_quaternion(), w))
+		putar_tulang("mixamorig_"+nama+"HandIndex1", Vector3(0.7 * w, 0, 0))
+
 func terapkan_pose_duduk(bobot := 1.0, belok := 0.0, miring := 0.0) -> void:
 	if kurir_skel == null:
 		return
 	kurir_skel.reset_bone_poses()
 	var w := clampf(bobot, 0.0, 1.0)
 	if w <= 0.001:
+		return
+	if jenis == 0 and setir_mobil != null:
+		pose_pengemudi_mobil(w)
 		return
 	putar_tulang("mixamorig_Spine", Vector3(0.42 + absf(belok)*.08 if jenis == 1 else 0.16, 0.0 if jenis == 1 else belok * 0.10, -miring * 0.12) * w)
 	putar_tulang("mixamorig_Spine1", Vector3(0.30 + absf(belok)*.04 if jenis == 1 else 0.14, 0.0 if jenis == 1 else belok * 0.10, -miring * 0.10) * w)
@@ -1064,7 +1138,7 @@ func proses_mengemudi(dt: float) -> void:
 	rig_cam.rotation.y = PI + cam_yaw
 	arm_cam.rotation.x = cam_pitch
 
-	if jenis == 1:
+	if jenis <= 1:
 		kurir.global_transform = kursi.global_transform
 		kurir.velocity = Vector3.ZERO
 		terapkan_pose_duduk(1.0, clampf(sudut_stang / 0.55, -1.0, 1.0), clampf(-visual.rotation.z / 0.40, -1.0, 1.0))

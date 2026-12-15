@@ -1,0 +1,68 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+Preset grafis sedang
+OK Transisi naik selesai
+OK Pengemudi terlihat
+OK Rig aktif di dalam mobil
+OK Collision jalan dan animasi jalan dinonaktifkan saat duduk
+POSE_MOBIL 0.0 Hips (0.320436, 0.500494, -0.30198)
+POSE_MOBIL 0.0 Head (0.320436, 1.027263, -0.346455)
+POSE_MOBIL 0.0 LeftHand (0.468199, 0.880122, 0.016922)
+POSE_MOBIL 0.0 RightHand (0.151796, 0.880122, 0.016922)
+POSE_MOBIL 0.0 LeftLeg (0.427704, 0.575312, 0.064586)
+POSE_MOBIL 0.0 RightLeg (0.212637, 0.576009, 0.064844)
+POSE_MOBIL 0.0 LeftFoot (0.414999, 0.46, 0.4)
+POSE_MOBIL 0.0 RightFoot (0.225, 0.46, 0.4)
+OK Panggul di atas bantalan jok
+OK Kepala di bawah atap kabin (ruang rambut 0,15 m)
+GALAT_SETIR 0.0 Left meter=0.00000190734863
+OK Tangan mengikuti rim setir
+OK Kaki di ruang pedal
+OK Lutut di bawah setir dan di dalam ruang pengemudi
+GALAT_SETIR 0.0 Right meter=0.00000190734863
+OK Tangan mengikuti rim setir
+OK Kaki di ruang pedal
+OK Lutut di bawah setir dan di dalam ruang pengemudi
+POSE_MOBIL -0.768 Hips (0.320436, 0.500494, -0.30198)
+POSE_MOBIL -0.768 Head (0.320436, 1.027263, -0.346455)
+POSE_MOBIL -0.768 LeftHand (0.460556, 0.758373, 0.044147)
+POSE_MOBIL -0.768 RightHand (0.232969, 0.972878, -0.003819)
+POSE_MOBIL -0.768 LeftLeg (0.427704, 0.575312, 0.064586)
+POSE_MOBIL -0.768 RightLeg (0.212637, 0.576009, 0.064844)
+POSE_MOBIL -0.768 LeftFoot (0.414999, 0.46, 0.4)
+POSE_MOBIL -0.768 RightFoot (0.225, 0.46, 0.4)
+OK Panggul di atas bantalan jok
+OK Kepala di bawah atap kabin (ruang rambut 0,15 m)
+GALAT_SETIR -0.768 Left meter=0.00000190827973
+OK Tangan mengikuti rim setir
+OK Kaki di ruang pedal
+OK Lutut di bawah setir dan di dalam ruang pengemudi
+GALAT_SETIR -0.768 Right meter=0.00000011920929
+OK Tangan mengikuti rim setir
+OK Kaki di ruang pedal
+OK Lutut di bawah setir dan di dalam ruang pengemudi
+POSE_MOBIL 0.768 Hips (0.320438, 0.500494, -0.30198)
+POSE_MOBIL 0.768 Head (0.320435, 1.027263, -0.346455)
+POSE_MOBIL 0.768 LeftHand (0.387032, 0.972878, -0.00382)
+POSE_MOBIL 0.768 RightHand (0.159441, 0.758372, 0.044148)
+POSE_MOBIL 0.768 LeftLeg (0.427704, 0.575311, 0.064586)
+POSE_MOBIL 0.768 RightLeg (0.212637, 0.576009, 0.064843)
+POSE_MOBIL 0.768 LeftFoot (0.414999, 0.46, 0.400001)
+POSE_MOBIL 0.768 RightFoot (0.224998, 0.46, 0.400001)
+OK Panggul di atas bantalan jok
+OK Kepala di bawah atap kabin (ruang rambut 0,15 m)
+GALAT_SETIR 0.768 Left meter=0.00000096109602
+OK Tangan mengikuti rim setir
+OK Kaki di ruang pedal
+OK Lutut di bawah setir dan di dalam ruang pengemudi
+GALAT_SETIR 0.768 Right meter=0.00000005960464
+OK Tangan mengikuti rim setir
+OK Kaki di ruang pedal
+OK Lutut di bawah setir dan di dalam ruang pengemudi
+OK Status jalan pulih setelah turun
+OK Collision dan animasi jalan pulih
+OK Karakter terlihat dan kamera kurir kembali
+OK Naik kembali tetap terlihat
+OK Siklus kedua pulih
+UJI_PENGEMUDI_MOBIL gagal=0
