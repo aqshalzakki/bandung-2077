@@ -475,3 +475,14 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
 - **Kerapian Braga inti (`peta/chunk_jalan_braga.gd`, `peta/hidup_braga.gd`)**: merapikan posisi lapak lukisan, memberi jarak aman bollard dari lampu/bangku/pot/sampah/motor, dan hanya memunculkan lampu proyek kuning pagar selatan jika `PetaOSM` tidak aktif.
 - **Verifikasi**: seluruh 6 uji headless lolos (`UJI_BANDUNG_HIDUP plang=11 warga=18 kend=6 benda=36 bentrok=0/0 gagal=0`); benchmark Sedang 1920×1080 mencatat `0` frame >16,67 ms di seluruh titik: `awal` 74,3 FPS (maks 15,48 ms), `cyber_toko` 87,4 FPS, `utara` 84,4 FPS, `selatan` 84,3 FPS, `braga_selatan` 100,5 FPS, `gedung_merdeka` 114,9 FPS, `jpo_asia_afrika` 110,9 FPS, dan `alun_alun` 129,9 FPS.
 - Screenshot rapi: [Braga utara](preview/bandung-rapi/inti_utara.png), [Braga selatan](preview/bandung-rapi/inti_selatan.png), [Braga OSM](preview/bandung-rapi/braga_selatan.png), [Gedung Merdeka](preview/bandung-rapi/gedung_merdeka.png), [JPO Asia Afrika](preview/bandung-rapi/jpo_asia_afrika.png), [Alun-Alun](preview/bandung-rapi/alun_alun.png).
+
+## Perombakan UI/HUD kompak & pemindahan kredit OSM
+
+- **Bahasa desain HUD seragam (`kurir.gd`, `kualitas.gd`, `cuaca.gd`, `Cuaca.tscn`, `komponen/kendaraan_kendarai.gd`)**:
+  - Menyeragamkan panel HUD (`Color("0a101dd2")` / `Color("0a101dcc")`, sudut 5 px, garis tepi 1 px + aksen kiri 2 px, margin tepi 18 px, font 11–13 px).
+  - Merampingkan badge kiri atas (`BDG · 2077`), mengganti gaya tombol `H Hujan · Nyala/Mati` dengan `StyleBoxFlat` (menghapus kotak abu-abu bawaan), merapikan bar kontrol/FPS kanan bawah (`F3 Sedang · FPS · ms`), notifikasi `F6`, serta prompt kendaraan (`offset -86..-58`).
+- **Minimap kompak & penghapusan sementara kredit OSM (`komponen/minimap_hud.gd`)**:
+  - Memperkecil minimap menjadi `172×172` px (`skala = 0,56`) dengan strip header gelap, garis tepi tipis + 4 aksen sudut cyan, dan banner transisi kawasan yang lebih ramping (`12 px`).
+  - Menghilangkan `AtribusiPeta` (`© OpenStreetMap contributors`) dari minimap untuk sementara; atribusi akan dipasang kembali di End Credit.
+- **Verifikasi**: `uji_koridor_osm.gd` (memastikan `AtribusiPeta` tidak tampil di minimap), `uji_bandung_hidup.gd`, `uji_kendarai_osm.gd`, dan `uji_gameplay_osm.gd` lolos `gagal=0`. Benchmark Sedang 1920×1080: `awal` 80,3 FPS (0/242 >16,67 ms), `cyber_toko` 92,8 FPS, `selatan` 113,0 FPS, `braga_selatan` 116,3 FPS, `gedung_merdeka` 120,3 FPS, `jpo_asia_afrika` 130,8 FPS, dan `alun_alun` 142,6 FPS.
+- Screenshot: [gang awal](preview/ui-kompak/inti_awal.png), [berkendara](preview/ui-kompak/inti_cyber_toko.png), [banner kawasan](preview/ui-kompak/inti_selatan.png), [JPO Asia Afrika](preview/ui-kompak/jpo_asia_afrika.png), [Alun-Alun](preview/ui-kompak/alun_alun.png).

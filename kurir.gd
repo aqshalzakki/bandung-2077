@@ -217,11 +217,11 @@ func _physics_process(dt):
 		return
 	var controls: String
 	if pakai_gamepad:
-		controls = "LS Jalan  /  RB Lari  /  A Lompat  /  RS Kamera  /  Select Ulang  /  D-Pad↑ Hujan"
-		hint.text = "%s  /  D-Pad↓ %s" % [controls, kualitas.indikator]
+		controls = "LS Gerak · RB Lari · A Lompat · RS Kamera · D-Pad↑ Hujan"
+		hint.text = "%s  |  D-Pad↓ %s" % [controls, kualitas.indikator]
 	else:
-		controls = "WASD Jalan  /  Shift Lari  /  Spasi Lompat  /  Mouse Kamera  /  R Ulang  /  F11 Layar  /  Esc Kursor" if captured else "Klik kiri untuk melanjutkan"
-		hint.text = "%s  /  F3 %s" % [controls, kualitas.indikator]
+		controls = "WASD Gerak · Shift Lari · Spasi Lompat · R Reset · Esc Kursor" if captured else "Klik kiri untuk lanjut"
+		hint.text = "%s  |  F3 %s" % [controls, kualitas.indikator]
 	var dir = Vector3.ZERO
 	var lari = false
 	var spasi = false
@@ -305,23 +305,27 @@ func hud():
 		var l = Label.new()
 		layer.add_child(l)
 		var bg = StyleBoxFlat.new()
-		bg.bg_color = Color("101829dc")
-		bg.set_corner_radius_all(7)
-		bg.border_width_left = 4
-		bg.border_color = Color(Kit.MINT if i==0 else Kit.GOLD)
-		for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:
-			bg.set_content_margin(side,14 if side<2 else 10)
-		l.add_theme_stylebox_override("normal",bg)
-		l.add_theme_font_size_override("font_size",16 if i==0 else 13)
-		if i==0:
-			l.add_theme_font_override("font",Kit.FONT_CYBER)
-			l.text = "BDG   /   BRAGA      •      2077"
-			l.position = Vector2(24,22)
+		bg.bg_color = Color("0a101dd2") if i == 0 else Color("0a101dcc")
+		bg.set_corner_radius_all(5)
+		bg.border_width_left = 2
+		bg.border_width_top = 1
+		bg.border_width_right = 1
+		bg.border_width_bottom = 1
+		bg.border_color = Color("42fff066") if i == 0 else Color("ff963666")
+		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+			bg.set_content_margin(side, (11 if i == 0 else 10) if side < 2 else 5)
+		l.add_theme_stylebox_override("normal", bg)
+		l.add_theme_font_size_override("font_size", 13 if i == 0 else 11)
+		l.add_theme_color_override("font_color", Color("e4f6ff") if i == 0 else Color("d6e2f0"))
+		if i == 0:
+			l.add_theme_font_override("font", Kit.FONT_CYBER)
+			l.text = "BDG  ·  2077"
+			l.position = Vector2(18, 18)
 		else:
-			l.add_theme_font_override("font",Kit.FONT_MONO)
+			l.add_theme_font_override("font", Kit.FONT_MONO)
 			hint = l
 			l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 			l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 			l.grow_vertical = Control.GROW_DIRECTION_BEGIN
-			l.offset_right = -24
-			l.offset_bottom = -22
+			l.offset_right = -18
+			l.offset_bottom = -18

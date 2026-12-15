@@ -418,20 +418,24 @@ func pastikan_prompt_hud() -> void:
 	prompt_layer.name = "PromptKendaraanHUD"
 	prompt_label = Label.new()
 	prompt_label.add_theme_font_override("font", FONT_CYBER)
-	prompt_label.add_theme_font_size_override("font_size", 15)
+	prompt_label.add_theme_font_size_override("font_size", 12)
+	prompt_label.add_theme_color_override("font_color", Color("e4f6ff"))
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("101829e0")
-	bg.set_corner_radius_all(7)
-	bg.border_width_left = 4
-	bg.border_color = Color("42fff0")
+	bg.bg_color = Color("0a101dd8")
+	bg.set_corner_radius_all(5)
+	bg.border_width_left = 2
+	bg.border_width_top = 1
+	bg.border_width_right = 1
+	bg.border_width_bottom = 1
+	bg.border_color = Color("42fff077")
 	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		bg.set_content_margin(side, 14 if side < 2 else 9)
+		bg.set_content_margin(side, 12 if side < 2 else 6)
 	prompt_label.add_theme_stylebox_override("normal", bg)
 	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	prompt_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	prompt_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	prompt_label.offset_top = -124
-	prompt_label.offset_bottom = -84
+	prompt_label.offset_top = -86
+	prompt_label.offset_bottom = -58
 	prompt_label.visible = false
 	prompt_layer.add_child(prompt_label)
 	get_tree().root.call_deferred("add_child", prompt_layer)

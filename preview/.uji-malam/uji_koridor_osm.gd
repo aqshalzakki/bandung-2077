@@ -34,8 +34,8 @@ func uji() -> void:
 		peta_hud.atur_mode(mode)
 		gagal += int(peta_hud.wadah.visible != (mode != 2))
 		gagal += int(peta_hud.kanvas.zoom_jauh != (mode == 1))
-	var kredit := peta_hud.wadah.get_node("AtribusiPeta") as LinkButton
-	gagal += int(kredit.uri != "https://www.openstreetmap.org/copyright")
+	if peta_hud.wadah.get_node_or_null("AtribusiPeta") != null:
+		gagal += 1
 	var sel_lama := Vector2i(99999, 99999)
 	for nama in RUTE:
 		var pts: Array = RUTE[nama]

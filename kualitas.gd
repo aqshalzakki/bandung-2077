@@ -24,7 +24,7 @@ func _process(_delta: float) -> void:
 	var durasi := sekarang - awal_sampel_usec
 	if durasi >= 500_000:
 		var ms_per_frame := durasi / (1000.0 * jumlah_frame)
-		indikator = "%s   ·   %.0f FPS   ·   %.1f ms/frame" % [
+		indikator = "%s · %.0f FPS · %.1f ms" % [
 			NAMA[aktif].capitalize(), 1000.0 / ms_per_frame, ms_per_frame
 		]
 		awal_sampel_usec = sekarang
@@ -77,14 +77,20 @@ func tampilkan_status_darah() -> void:
 		label_setelan = Label.new()
 		label_setelan.name = "StatusEfekDarah"
 		label_setelan.add_theme_font_override("font", FONT_HUD)
-		label_setelan.add_theme_font_size_override("font_size", 17)
+		label_setelan.add_theme_font_size_override("font_size", 12)
+		label_setelan.add_theme_color_override("font_color", Color("d8f4ff"))
 		var bg := StyleBoxFlat.new()
-		bg.bg_color = Color("101829ed")
-		bg.set_corner_radius_all(7)
-		for sisi in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			bg.set_content_margin(sisi, 9.0)
+		bg.bg_color = Color("0a101dd8")
+		bg.set_corner_radius_all(5)
+		bg.border_width_left = 2
+		bg.border_width_top = 1
+		bg.border_width_right = 1
+		bg.border_width_bottom = 1
+		bg.border_color = Color("42fff066")
+		for sisi in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+			bg.set_content_margin(sisi, 12.0 if sisi < 2 else 6.0)
 		label_setelan.add_theme_stylebox_override("normal", bg)
-		label_setelan.position = Vector2(24, 112)
+		label_setelan.position = Vector2(18, 84)
 		layer.add_child(label_setelan)
 	label_setelan.text = "F6  •  Efek darah %s" % ("aktif" if darah_aktif else "mati")
 	label_setelan.show()

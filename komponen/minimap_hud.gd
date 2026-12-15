@@ -1,6 +1,5 @@
 extends CanvasLayer
 ## Minimap cyberpunk pojok kanan atas berbasis data OpenStreetMap Bandung
-## Kredit OSM ringkas dan tautan lisensi ada di dalam panel peta.
 ## Peta jalan & taman dirender ke satu tekstur ImageTexture di awal (hemat ~780 draw call).
 
 const FONT_MONO := preload("res://assets/fonts/ShareTechMono-Regular.ttf")
@@ -11,7 +10,7 @@ class KanvasMinimap extends Control:
 	var tanda: Array = []
 	var pos_pemain := Vector3(18.0, 0.0, 7.5)
 	var arah_yaw := 0.0
-	var skala := 0.68 # piksel layar per meter (0.68 -> cakupan ~320 m)
+	var skala := 0.56 # piksel layar per meter (0.56 pada 172 px -> cakupan ~307 m)
 	var zoom_jauh := false
 	var peta_tex: ImageTexture
 	var tex_pusat := Vector2.ZERO
@@ -81,9 +80,9 @@ class KanvasMinimap extends Control:
 		var pusat := uk * 0.5
 		var pemain := Vector2(pos_pemain.x, pos_pemain.z)
 		var fokus := tex_pusat if zoom_jauh else pemain
-		draw_rect(Rect2(Vector2.ZERO, uk), Color("0c1320e2"), true)
+		draw_rect(Rect2(Vector2.ZERO, uk), Color("09101cd6"), true)
 
-		var s := (uk.y - 34.0) / tex_span if zoom_jauh else skala
+		var s := (uk.y - 24.0) / tex_span if zoom_jauh else skala
 		if peta_tex != null:
 			var asal := tex_pusat - Vector2(tex_span * 0.5, tex_span * 0.5)
 			var top_left_w := fokus - pusat / s
@@ -99,34 +98,42 @@ class KanvasMinimap extends Control:
 			var p: Array = t.get("pos", [0.0, 0.0])
 			var mp: Vector2 = to_map.call(float(p[0]), float(p[1]))
 			var nama := str(t.get("nama", ""))
-			var lebar := FONT_MONO.get_string_size(nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+			var lebar := FONT_MONO.get_string_size(nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 			var kiri := clampf(mp.x + 4.0, 6.0, uk.x - lebar - 6.0)
-			if not Rect2(Vector2(4, 17), uk - Vector2(8, 38)).has_point(mp):
+			if not Rect2(Vector2(4, 20), uk - Vector2(8, 24)).has_point(mp):
 				continue
 			draw_circle(mp, 1.5, Color("ffd27d"))
-			for geser in [0.0, 13.0, -13.0]:
-				var atas: float = mp.y - 11.0 + geser
-				var label := Rect2(Vector2(kiri, atas), Vector2(lebar + 3.0, 12.0))
-				if atas < 18.0 or label.end.y > uk.y - 20.0:
+			for geser in [0.0, 11.0, -11.0]:
+				var atas: float = mp.y - 10.0 + geser
+				var label := Rect2(Vector2(kiri, atas), Vector2(lebar + 3.0, 11.0))
+				if atas < 20.0 or label.end.y > uk.y - 4.0:
 					continue
 				if wilayah_label.any(func(r: Rect2) -> bool: return r.intersects(label)):
 					continue
 				wilayah_label.append(label)
-				draw_string(FONT_MONO, Vector2(kiri, atas + 9.0), nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("ffd27d"))
+				draw_string(FONT_MONO, Vector2(kiri, atas + 8.5), nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffd27d"))
 				break
 
 		# Panah pemain (menghadap arah kamera/kurir)
 		var maju := Vector2(-sin(arah_yaw), -cos(arah_yaw))
 		var kanan := Vector2(maju.y, -maju.x)
-		var panah := (pusat + (pemain - fokus) * s).clamp(Vector2(8, 23), uk - Vector2(8, 24))
+		var panah := (pusat + (pemain - fokus) * s).clamp(Vector2(7, 22), uk - Vector2(7, 7))
 		var tri := PackedVector2Array([
-			panah + maju * 8.5,
-			panah - maju * 5.0 + kanan * 5.2,
-			panah - maju * 2.5,
-			panah - maju * 5.0 - kanan * 5.2,
+			panah + maju * 7.0,
+			panah - maju * 4.2 + kanan * 4.2,
+			panah - maju * 2.0,
+			panah - maju * 4.2 - kanan * 4.2,
 		])
 		draw_colored_polygon(tri, Color("42fff0"))
-		draw_rect(Rect2(Vector2.ZERO, uk), Color("42fff0cc"), false, 2.0)
+		draw_rect(Rect2(Vector2.ZERO, uk), Color("42fff066"), false, 1.0)
+		var sudut := Color("42fff0cc")
+		for jalur in [
+			[Vector2(1.0, 11.0), Vector2(1.0, 1.0), Vector2(11.0, 1.0)],
+			[Vector2(uk.x - 11.0, 1.0), Vector2(uk.x - 1.0, 1.0), Vector2(uk.x - 1.0, 11.0)],
+			[Vector2(1.0, uk.y - 11.0), Vector2(1.0, uk.y - 1.0), Vector2(11.0, uk.y - 1.0)],
+			[Vector2(uk.x - 11.0, uk.y - 1.0), Vector2(uk.x - 1.0, uk.y - 1.0), Vector2(uk.x - 1.0, uk.y - 11.0)],
+		]:
+			draw_polyline(PackedVector2Array(jalur), sudut, 2.0, false)
 
 var kanvas: KanvasMinimap
 var label_info: Label
@@ -162,43 +169,33 @@ func _ready() -> void:
 	wadah.name = "WadahMinimap"
 	wadah.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wadah.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	wadah.offset_left = -236
-	wadah.offset_top = 16
-	wadah.offset_right = -16
-	wadah.offset_bottom = 236
+	wadah.offset_left = -190
+	wadah.offset_top = 18
+	wadah.offset_right = -18
+	wadah.offset_bottom = 190
 	add_child(wadah)
 
 	kanvas = KanvasMinimap.new()
 	kanvas.name = "KanvasMinimap"
 	kanvas.position = Vector2.ZERO
-	kanvas.size = Vector2(220, 220)
+	kanvas.size = Vector2(172, 172)
 	kanvas.clip_contents = true
 	kanvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wadah.add_child(kanvas)
 
+	var atas := ColorRect.new()
+	atas.color = Color("070c16cc")
+	atas.position = Vector2(1, 1)
+	atas.size = Vector2(170, 17)
+	atas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wadah.add_child(atas)
+
 	label_info = Label.new()
 	label_info.add_theme_font_override("font", FONT_MONO)
-	label_info.add_theme_font_size_override("font_size", 10)
+	label_info.add_theme_font_size_override("font_size", 9)
 	label_info.modulate = Color("a8e8ff")
-	label_info.position = Vector2(6, 4)
+	label_info.position = Vector2(6, 3)
 	wadah.add_child(label_info)
-
-	var bawah := ColorRect.new()
-	bawah.color = Color("0c1320f3")
-	bawah.position = Vector2(2, 201)
-	bawah.size = Vector2(216, 17)
-	bawah.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wadah.add_child(bawah)
-	var kredit := LinkButton.new()
-	kredit.name = "AtribusiPeta"
-	kredit.text = "© OpenStreetMap contributors"
-	kredit.uri = "https://www.openstreetmap.org/copyright"
-	kredit.tooltip_text = "Sumber peta dan lisensi ODbL"
-	kredit.add_theme_font_override("font", FONT_MONO)
-	kredit.add_theme_font_size_override("font_size", 10)
-	kredit.add_theme_color_override("font_color", Color("bccdde"))
-	kredit.position = Vector2(7, 201)
-	wadah.add_child(kredit)
 
 	if peta_osm != null and peta_osm.has_method("data_peta"):
 		var d: Dictionary = peta_osm.data_peta()
@@ -212,14 +209,14 @@ func siapkan_banner_kawasan() -> void:
 	banner.name = "BannerKawasan"
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var gaya := StyleBoxFlat.new()
-	gaya.bg_color = Color("0c1320cc")
-	gaya.border_color = Color("42fff088")
+	gaya.bg_color = Color("0a101dd2")
+	gaya.border_color = Color("42fff066")
 	gaya.set_border_width_all(1)
-	gaya.set_corner_radius_all(6)
-	gaya.content_margin_left = 18
-	gaya.content_margin_right = 18
-	gaya.content_margin_top = 6
-	gaya.content_margin_bottom = 6
+	gaya.set_corner_radius_all(5)
+	gaya.content_margin_left = 14
+	gaya.content_margin_right = 14
+	gaya.content_margin_top = 5
+	gaya.content_margin_bottom = 5
 	banner.add_theme_stylebox_override("panel", gaya)
 	banner.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
@@ -227,14 +224,14 @@ func siapkan_banner_kawasan() -> void:
 	pembungkus.name = "WadahBannerKawasan"
 	pembungkus.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pembungkus.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	pembungkus.offset_top = 16
-	pembungkus.offset_bottom = 56
+	pembungkus.offset_top = 18
+	pembungkus.offset_bottom = 48
 	add_child(pembungkus)
 	pembungkus.add_child(banner)
 
 	label_banner = Label.new()
 	label_banner.add_theme_font_override("font", FONT_MONO)
-	label_banner.add_theme_font_size_override("font_size", 14)
+	label_banner.add_theme_font_size_override("font_size", 12)
 	label_banner.add_theme_color_override("font_color", Color("d8f8ff"))
 	label_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -65,6 +65,28 @@ func _unhandled_input(event: InputEvent) -> void:
 func ganti_hujan() -> void:
 	atur_hujan(not aktif_hujan)
 
+func gaya_tombol_hujan(aktif: bool) -> void:
+	var batas := Color("42fff070") if aktif else Color("7a8ba055")
+	for st in [["normal", Color("0a101dcc")], ["hover", Color("121e33dc")], ["pressed", Color("162640e8")], ["focus", Color("0a101dcc")]]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = st[1]
+		sb.set_corner_radius_all(5)
+		sb.border_width_left = 2
+		sb.border_width_top = 1
+		sb.border_width_right = 1
+		sb.border_width_bottom = 1
+		sb.border_color = batas
+		sb.content_margin_left = 8
+		sb.content_margin_right = 8
+		sb.content_margin_top = 4
+		sb.content_margin_bottom = 4
+		tombol.add_theme_stylebox_override(st[0], sb)
+	tombol.add_theme_font_size_override("font_size", 11)
+	var warna_teks := Color("d8f4ff") if aktif else Color("8d9db0")
+	tombol.add_theme_color_override("font_color", warna_teks)
+	tombol.add_theme_color_override("font_hover_color", Color("ffffff"))
+	tombol.add_theme_color_override("font_pressed_color", Color("42fff0"))
+
 func atur_hujan(aktif: bool) -> void:
 	aktif_hujan = aktif
 	hujan.visible = aktif
@@ -79,4 +101,5 @@ func atur_hujan(aktif: bool) -> void:
 	if beton != null:
 		beton.roughness = 0.26 if aktif else 0.86
 		beton.metallic_specular = 0.82 if aktif else 0.35
-	tombol.text = "H   Hujan   •   " + ("Nyala" if aktif else "Mati")
+	tombol.text = "H  Hujan · " + ("Nyala" if aktif else "Mati")
+	gaya_tombol_hujan(aktif)
