@@ -22,3 +22,19 @@ Seluruh font di `assets/fonts/` menggunakan lisensi **SIL Open Font License 1.1 
 ## Model 3D, Tekstur, & Audio
 
 - Rincian aset karakter (Meshy CC BY 4.0), tekstur Poly Haven (CC0 1.0), dan audio CC0 1.0 Jalan Braga dicatat lengkap di [MATERIAL.md](MATERIAL.md).
+
+## Pengganti audio CC0 (15 Desember 2026)
+
+- **Joseph SARDIN** — [sumber audio](https://bigsoundbank.com/rain-on-concrete-s1289.html), CC0 1.0.
+- **TinyWorlds** — [sumber audio](https://opengameart.org/content/scifi-city-ambient-loop), CC0 1.0.
+- **cinameng / James Gargette** — [sumber audio](https://opengameart.org/content/pynchon), CC0 1.0.
+- **Joseph SARDIN & Axeline T.** — [sumber audio](https://bigsoundbank.com/small-restaurant-conversations-s3542.html), CC0 1.0.
+- **DenisChardonnet** — [sumber audio](https://bigsoundbank.com/rissole-in-a-pan-s0314.html), CC0 1.0.
+- **YCbCr** — [sumber audio](https://opengameart.org/content/generator-loop), CC0 1.0.
+- **Joseph SARDIN** — [sumber audio](https://bigsoundbank.com/recent-car-horn-1-s0257.html), CC0 1.0.
+- **Joseph SARDIN** — [sumber audio](https://bigsoundbank.com/car-hood-closing-s0119.html), CC0 1.0.
+- **Joseph SARDIN** — [sumber audio](https://bigsoundbank.com/tire-squeal-s0500.html), CC0 1.0.
+- **Kenney** — [sumber audio](https://kenney.nl/assets/impact-sounds), CC0 1.0.
+- **rubberduck** — [sumber audio](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), CC0 1.0.
+
+Pemetaan berkas dan pengolahan lengkap: [MATERIAL.md](MATERIAL.md) dan [manifest audio](assets/audio/SUMBER.json).

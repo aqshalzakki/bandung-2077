@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://peta/hidup_braga.gd" id="15"]
 [ext_resource type="AudioStream" path="res://assets/audio/braga/kota_malam.ogg" id="16"]
 [ext_resource type="Script" path="res://peta/blok_cyber_braga.gd" id="17"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/langkah_3.ogg" id="18"]
+[ext_resource type="AudioStream" path="res://assets/audio/braga/langkah_4.ogg" id="19"]
 
 [node name="ChunkJalanBraga" type="Node3D"]
 script = ExtResource("1")
@@ -55,7 +57,7 @@ suara_obrolan = ExtResource("9")
 suara_radio = ExtResource("10")
 suara_masak = ExtResource("13")
 suara_kota = ExtResource("16")
-suara_langkah = Array[AudioStream]([ExtResource("11"), ExtResource("12")])
+suara_langkah = Array[AudioStream]([ExtResource("11"), ExtResource("12"), ExtResource("18"), ExtResource("19")])
 
 [node name="MotorBraga" parent="." instance=ExtResource("14")]
 position = Vector3(3.2, 0.08, -16.8)

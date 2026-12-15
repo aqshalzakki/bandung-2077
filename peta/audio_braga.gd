@@ -1,5 +1,5 @@
 extends Node3D
-## Audio lokal Jalan Braga. Jarak dengar, laju kendaraan, hujan, dan obrolan
+## Audio gang, Jalan Braga, dan kota. Jarak dengar, laju kendaraan, hujan, dan obrolan
 ## dibaca dari scene yang sudah berjalan.
 
 const SENYAP := -60.0
@@ -75,7 +75,7 @@ func _ready() -> void:
 	ramai_gang.pitch_scale = 0.94
 	radio_gang = buat_pemutar("RadioGang", suara_radio, 9.5, self)
 	radio_gang.position = Vector3(-1.80, 1.50, 1.50)
-	radio_gang.pitch_scale = 0.93
+	radio_gang.pitch_scale = 1.0
 
 	for kendaraan in get_tree().get_nodes_in_group("kendaraan_braga"):
 		var audio := buat_pemutar("BunyiMesin", suara_kendaraan, 18.0, kendaraan)
@@ -110,12 +110,12 @@ func _physics_process(dt: float) -> void:
 
 	# Hujan & dengung kota malam terdengar di seluruh peta.
 	var hujan_nyala := hujan != null and hujan.emitting
-	redam(pemutar_hujan, hujan_nyala, -26.5 if di_gang else -24.0, dt)
-	redam(pemutar_kota, true, -28.0 if di_gang else -23.5, dt)
+	redam(pemutar_hujan, hujan_nyala, -17.5 if di_gang else -15.0, dt)
+	redam(pemutar_kota, true, -26.0 if di_gang else -22.0, dt)
 
 	# Radio Kopi Djawa & suasana ramai Gang Pertama.
-	redam(radio, radio.global_position.distance_squared_to(posisi) < 81.0, -14.0, dt)
-	redam(masak_gerobak, masak_gerobak.global_position.distance_squared_to(posisi) < 144.0, -16.5, dt)
+	redam(radio, radio.global_position.distance_squared_to(posisi) < 81.0, -20.0, dt)
+	redam(masak_gerobak, masak_gerobak.global_position.distance_squared_to(posisi) < 144.0, -13.5, dt)
 	redam(ramai_gerobak, ramai_gerobak.global_position.distance_squared_to(posisi) < 121.0, -21.0, dt)
 	redam(ramai_gang, ramai_gang.global_position.distance_squared_to(posisi) < 121.0, -22.5, dt)
 	redam(radio_gang, radio_gang.global_position.distance_squared_to(posisi) < 90.0, -20.0, dt)
@@ -163,7 +163,9 @@ func redam(audio: Node, aktif: bool, tingkat: float, dt: float) -> void:
 	if audio.stream == null:
 		return
 	if aktif and not audio.playing:
-		audio.play()
+		# Hindari salinan gumaman/mesin mulai serempak dan berfase sama.
+		var awal := randf_range(0.0, audio.stream.get_length()) if audio.stream is AudioStreamOggVorbis and audio.stream.loop else 0.0
+		audio.play(awal)
 	audio.volume_db = move_toward(audio.volume_db, tingkat if aktif else SENYAP, dt * 70.0)
 	if not aktif and audio.playing and audio.volume_db <= SENYAP:
 		audio.stop()
@@ -207,9 +209,10 @@ func perbarui_langkah(di_braga: bool, dt: float) -> void:
 func bunyikan_langkah(sisi: int, laju: float) -> void:
 	var t_lari := clampf((laju - 1.3) / 2.9, 0.0, 1.0)
 	langkah.global_position = kurir.global_position + Vector3.UP * 0.12
-	langkah.stream = suara_langkah[sisi % suara_langkah.size()]
-	langkah.volume_db = lerpf(-28.0, -22.5, t_lari)
-	langkah.pitch_scale = lerpf(0.95, 1.06, t_lari) + (-0.025 if sisi == 0 else 0.025)
+	var variasi := (sisi + 2 * (hitung_langkah / 2 % 2)) % suara_langkah.size()
+	langkah.stream = suara_langkah[variasi]
+	langkah.volume_db = lerpf(-20.0, -15.0, t_lari) + randf_range(-1.0, 1.0)
+	langkah.pitch_scale = lerpf(0.95, 1.06, t_lari) + randf_range(-0.035, 0.035)
 	langkah.play()
 	hitung_langkah += 1
 	jeda_langkah = 0.22

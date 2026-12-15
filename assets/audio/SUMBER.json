@@ -1,0 +1,363 @@
+[
+  {
+    "file": "assets/audio/braga/hujan.ogg",
+    "author": "Joseph SARDIN",
+    "source_page": "https://bigsoundbank.com/rain-on-concrete-s1289.html",
+    "source_file": "hujan.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "03743c98e51b797890154fdb9c209806ae4d84abc23ac32d3dc8b2e2c111197c",
+    "sha256": "9017123b40d5fc62c992643897be824730a829b023a61899e9b601391a616da2",
+    "duration": 58.0,
+    "channels": 2,
+    "processing": {
+      "start": 8,
+      "duration": 60,
+      "crossfade": 2,
+      "filters": "highpass=f=90,lowpass=f=10500",
+      "peak_db": -3,
+      "rms_db": -18
+    }
+  },
+  {
+    "file": "assets/audio/braga/kota_malam.ogg",
+    "author": "TinyWorlds",
+    "source_page": "https://opengameart.org/content/scifi-city-ambient-loop",
+    "source_file": "kota.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "db06a538d562b031771f791fe1f5798037030f97dc13d94664b1d7087018ac51",
+    "sha256": "2278c146b5be216bdb9ba37bd5c4f95d2503bcd9a7dee72873fbe3d0d88ceeb2",
+    "duration": 28.104,
+    "channels": 2,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 1.2,
+      "filters": "highpass=f=80,lowpass=f=5000",
+      "peak_db": -3,
+      "rms_db": -22
+    }
+  },
+  {
+    "file": "assets/audio/braga/radio.ogg",
+    "author": "cinameng / James Gargette",
+    "source_page": "https://opengameart.org/content/pynchon",
+    "source_file": "radio.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "295bc30016587d909a8b1d494cc7fb13550f5c74807221e9eb0eb9f2769d4e3b",
+    "sha256": "51fc17714c1c3edebcaca89375e19ce54d4a93dd962e35a140708b225b16407d",
+    "duration": 32.776,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0.06,
+      "filters": "highpass=f=180,lowpass=f=6500",
+      "peak_db": -3,
+      "rms_db": -18
+    }
+  },
+  {
+    "file": "assets/audio/braga/obrolan.ogg",
+    "author": "Joseph SARDIN & Axeline T.",
+    "source_page": "https://bigsoundbank.com/small-restaurant-conversations-s3542.html",
+    "source_file": "obrolan.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "45f7210e3d05884d9ed69876a06aca11d0ec25eed13d0640766df722af256d40",
+    "sha256": "9dc449d6308cb3131bfdb3ecafd546c7604b054a248616fb308303771e5d7b7e",
+    "duration": 46.0,
+    "channels": 1,
+    "processing": {
+      "start": 35,
+      "duration": 48,
+      "crossfade": 2,
+      "filters": "highpass=f=240,lowpass=f=2200",
+      "peak_db": -3,
+      "rms_db": -22
+    }
+  },
+  {
+    "file": "assets/audio/braga/masak_batagor.ogg",
+    "author": "DenisChardonnet",
+    "source_page": "https://bigsoundbank.com/rissole-in-a-pan-s0314.html",
+    "source_file": "masak.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "1016f8da23a823494e1e28f17ce48e72eccd9477d5813d22e157336cf8935244",
+    "sha256": "5940df891d88170d41c04f3a4946ace4bd0cb6eaff5bd331a8a80a9a0ec5e13a",
+    "duration": 16.0,
+    "channels": 1,
+    "processing": {
+      "start": 2,
+      "duration": 17,
+      "crossfade": 1,
+      "filters": "highpass=f=140,lowpass=f=8500",
+      "peak_db": -3,
+      "rms_db": -19
+    }
+  },
+  {
+    "file": "assets/audio/braga/kendaraan.ogg",
+    "author": "YCbCr",
+    "source_page": "https://opengameart.org/content/generator-loop",
+    "source_file": "loop_generator_1.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "c5989e33550cefb84e7e224c531662d02530e0484caa814a7fa7e7bed39f2062",
+    "sha256": "b5d428b9c46e17860f593a036c8fa5265754ff47a4d7f5d6a62f872ad1ae47cc",
+    "duration": 5.196,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0.24,
+      "filters": "highpass=f=60,lowpass=f=2400",
+      "peak_db": -3,
+      "rms_db": -19
+    }
+  },
+  {
+    "file": "assets/audio/braga/klakson.ogg",
+    "author": "Joseph SARDIN",
+    "source_page": "https://bigsoundbank.com/recent-car-horn-1-s0257.html",
+    "source_file": "klakson.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "b380c65c6f2d017d6777ad9ec8ab982e7091b0ffae8c3c69e3035da022e00b18",
+    "sha256": "0ea56de00cf06b65ad9bb22cb44f263ec0917061ca12401c6049afca79f2e0e3",
+    "duration": 0.504,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -6,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/pintu.ogg",
+    "author": "Joseph SARDIN",
+    "source_page": "https://bigsoundbank.com/car-hood-closing-s0119.html",
+    "source_file": "pintu.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "f803c22bfed00115452e0e54cd42fe3987e21772e4c4bba198f78d01b3a8ec32",
+    "sha256": "350c1c16a4d81e8d27c7ef23687b978c281533ccb86ac8de8abd8718e7416974",
+    "duration": 0.328,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -6,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/rem_basah.ogg",
+    "author": "Joseph SARDIN",
+    "source_page": "https://bigsoundbank.com/tire-squeal-s0500.html",
+    "source_file": "rem.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "af16113a4a279ca8a87b41727684afba2840a7ff00e8e7ba6b3291e8fead01fa",
+    "sha256": "b0064f53a599d620f5def8eea5fba8667c7757c0d511e4fff5deb00a9cc66cdb",
+    "duration": 0.736,
+    "channels": 1,
+    "processing": {
+      "start": 5.673310657596372,
+      "duration": 0.9,
+      "crossfade": 0,
+      "filters": "highpass=f=150,lowpass=f=7000",
+      "peak_db": -6,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/langkah_1.ogg",
+    "author": "Kenney",
+    "source_page": "https://kenney.nl/assets/impact-sounds",
+    "source_file": "kenney/Audio/footstep_concrete_000.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe",
+    "sha256": "3051a3c00f2a83597ede6ee03f5c73722e8b4e5155def96a8bad9b402e2d9d87",
+    "duration": 0.1,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -5,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/langkah_2.ogg",
+    "author": "Kenney",
+    "source_page": "https://kenney.nl/assets/impact-sounds",
+    "source_file": "kenney/Audio/footstep_concrete_001.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d",
+    "sha256": "e59f9a359860f28ebdfd760c9494f7f2c8f7330875fdb456c565fa985621b24f",
+    "duration": 0.105,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -5,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/langkah_3.ogg",
+    "author": "Kenney",
+    "source_page": "https://kenney.nl/assets/impact-sounds",
+    "source_file": "kenney/Audio/footstep_concrete_002.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "b21fa546d74941196b25da8a20b7010abd8c05c4fcf93545d1f344e66a664e13",
+    "sha256": "6a47e595194e696df2685ce63c7c734b0c22306e9933f86fdadd303a724b2a49",
+    "duration": 0.101,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -5,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/langkah_4.ogg",
+    "author": "Kenney",
+    "source_page": "https://kenney.nl/assets/impact-sounds",
+    "source_file": "kenney/Audio/footstep_concrete_003.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "8b513c2f0316324060b9174b8f28df6c2147418c506e6a53b77f18e149a5547b",
+    "sha256": "fd155a1e505ca4f339f0298fc2b874d9a9859628ad1cedfecf03e8a7a7ba5576",
+    "duration": 0.098,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -5,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/mendarat.ogg",
+    "author": "Kenney",
+    "source_page": "https://kenney.nl/assets/impact-sounds",
+    "source_file": "kenney/Audio/impactSoft_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "49e7ca88743fca974bb8676ea138b751cfd8f9033b5e7af8736c2a215d6edbc1",
+    "sha256": "4ebd7ed661a749b3e810881dfd97ef2b34c44eeb0a97282299a6444a169119f0",
+    "duration": 0.379,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -5,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/tabrak_npc.ogg",
+    "author": "Kenney",
+    "source_page": "https://kenney.nl/assets/impact-sounds",
+    "source_file": "kenney/Audio/impactPunch_heavy_001.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9",
+    "sha256": "37d436907634a7a2ceb6ceb3330238af6ae0ba41419cc323815938a59ee17e82",
+    "duration": 0.337,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -5,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/tabrak.ogg",
+    "author": "Kenney",
+    "source_page": "https://kenney.nl/assets/impact-sounds",
+    "source_file": "kenney/Audio/impactMetal_heavy_000.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "e07045693e4a2b3d165c424e3dab4c781d9ff8880a386880ac89a51315d7f831",
+    "sha256": "6823848c811da06122a5026202df9c6e324071499206f2d8100855492391bfd1",
+    "duration": 0.165,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -4,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/destructible/pecah_kayu.ogg",
+    "author": "rubberduck",
+    "source_page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "source_file": "breaking/bfh1_wood_breaking_02.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "6ff0b54f0efd9e0c87b6bfb0870b79f2d4328080c70da6824110460fcc1872c2",
+    "sha256": "76fee131a202a5f30a49424c5430ea7f1c8fcd64f9a78b4cff782c758d603c11",
+    "duration": 0.147,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -4,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/destructible/pecah_keramik.ogg",
+    "author": "rubberduck",
+    "source_page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "source_file": "breaking/bfh1_rock_breaking_02.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "3e06b794511f693b6aaca5eee1d47491bab74d814746a68de6c8bf4eec744ccc",
+    "sha256": "934422983ec0ea75d5855920b3b47a05fc2b6a653ecfa814df9aff06c24ffc96",
+    "duration": 0.852,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -4,
+      "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/destructible/pecah_kaca.ogg",
+    "author": "rubberduck",
+    "source_page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "source_file": "breaking/bfh1_glass_breaking_03.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "065edd6caeb5846fa9cddbaeacbabcdea834e7c42182ff98297f2e49f126cc25",
+    "sha256": "0479d0283415e5aef03cd59c82de54993701c53d95fc5391303343f5416f418e",
+    "duration": 0.635,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": null,
+      "crossfade": 0,
+      "filters": "anull",
+      "peak_db": -4,
+      "rms_db": null
+    }
+  }
+]

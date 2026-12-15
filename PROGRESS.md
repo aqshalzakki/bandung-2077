@@ -513,3 +513,33 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
   - Uji headless (`uji_ui_cyber.gd`, `uji_bandung_hidup.gd`, `uji_koridor_osm.gd`, `uji_kendarai_osm.gd`, `uji_gameplay_osm.gd`) lolos `gagal=0` dengan 0 error `TextMesh`.
   - Benchmark Sedang 1920×1080: `awal` 79,1 FPS (maks 14,68 ms, `0/238` >16,67 ms; ulangan berturut 77,0 & 71,8 FPS) dan `cyber_toko` 89,5 FPS (`0/269` >16,67 ms; ulangan kedua 82,2 FPS, `1/247` >16,67 ms).
 - Screenshot: [gang bengkel & neon](preview/tipografi-gedung/gang_bengkel_neon.png), [etalase Braga miring](preview/tipografi-gedung/braga_etalase_miring.png), [mahkota gedung Art Deco](preview/tipografi-gedung/braga_mahkota_gedung.png).
+
+## Penggantian seluruh audio — siap didengar user (15 Desember 2026)
+
+- Seluruh 17 file audio aktif diganti aset CC0: hujan beton, kota cyberpunk,
+  radio lo-fi, gumaman restoran, penggorengan, motor listrik, langkah beton,
+  klakson, penutup kendaraan, ban bergesek, benturan dan pecahan. Dua varian
+  langkah tambahan menjadikan 19 file. Runtime tetap luring, total OGG 2,55 MB.
+- Sumber: Kenney Impact Sounds, BigSoundBank, OpenGameArt (TinyWorlds,
+  cinameng, YCbCr, rubberduck). Lisensi, adaptasi foley, sumber asli dan
+  SHA-256 dicatat di MATERIAL.md, CREDITS.md dan assets/audio/SUMBER.json.
+- Hujan/kota stereo; sumber 3D mono 44,1 kHz. Crossfade loop, trim transien,
+  normalisasi RMS/peak, empat variasi langkah, dan fase loop acak. Hujan dan
+  langkah lebih terbaca; musik radio direndahkan. Radio gang memakai pitch
+  asli musik. Tidak mengubah karakter, kontrol, collision atau pencahayaan.
+- `uji_audio_cc0.gd`: 19 stream termuat dan diputar, durasi impor sesuai,
+  hujan aktif/mati, kota tetap aktif, langkah sekali putar dan diam saat
+  mengemudi; gagal=0. Pemeriksaan FFmpeg: seluruh file valid, tidak clipping.
+- Sedang 1920×1080 RTX 3050, kamera/titik ukur skrip yang sama:
+  gang awal 79,4 → 76,7 FPS (12,59 → 13,04 ms); etalase 92,4 → 91,0 FPS
+  (10,83 → 10,99 ms). Satu dari 230 frame gang melewati 16,67 ms (maks
+  28,31 ms); etalase nol dari 274. Angka ini sampel singkat, bukan jaminan
+  semua frame ≥60 FPS; pengaruh audio tidak terisolasi dari variasi GPU/scene.
+- Screenshot dan log: preview/audio-baru/sebelum_* dan sesudah_*.
+  Contoh audio 42 detik: preview/audio-baru/contoh-audio.ogg, berupa montase
+  aset dengan lapisan hujan/kota, bukan rekaman gameplay. Urutan: 0 dtk hujan/
+  kota, 8 radio, 15 masak/keramaian, 25 langkah, 29 kendaraan/SFX, 37 pecahan.
+- Batas: obrolan rekaman Prancis dipakai pelan sebagai gumaman, bukan dialog
+  Indonesia; penutup kap diadaptasi untuk pintu mobil dan batu pecah untuk
+  pot terakota. Kualitas rasa audio perlu dinilai user langsung. Tidak ada
+  commit/push. Berhenti pada tahap audio untuk review.

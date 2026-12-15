@@ -61,20 +61,58 @@ Mesin dan teko Kopi Djawa, meja loket, dan terminal bank memakai geometri prosed
 
 Aspal Jalan Braga memakai parameter instance `pengali_riak_lokal = 1.55` pada `basah.gdshader`. Tombol H tetap mengatur hujan melalui material aspal bersama. Nilai pengali default 1.0 dipakai oleh permukaan lain. Drone, kucing, dan hologram halte memakai mesh dan shader prosedural proyek.
 
-## Audio Jalan Braga
+## Audio game — penggantian CC0, 15 Desember 2026
 
-Enam file OGG Vorbis (32 kHz, mono) disimpan di `assets/audio/braga/` dan diatur oleh `peta/audio_braga.gd` (`AudioBraga` di `peta/ChunkJalanBraga.tscn`). Semua aset berlisensi CC0 1.0 atau buatan proyek, berjalan sepenuhnya luring.
+Seluruh 17 file suara lama diganti dengan aset CC0; dua variasi langkah baru
+menjadikan total 19 file OGG Vorbis 44,1 kHz. Hujan dan kota memakai stereo;
+sumber 3D memakai mono. Game membaca semuanya dari disk, tanpa internet.
+Sumber, nama berkas asli, pengolahan, dan SHA-256 setiap file ada di
+[`assets/audio/SUMBER.json`](assets/audio/SUMBER.json). Skrip pengolahan:
+[`tools/olah_audio_cc0.py`](tools/olah_audio_cc0.py).
 
-| File | Pemakaian | Sumber & Lisensi | Penyesuaian |
-|---|---|---|---|
-| `assets/audio/braga/hujan.ogg` | Ambient hujan lokal di Jalan Braga (ikut tombol H). | [SpritePilot Free Sound Effects](https://spritepilot.com/free-sound-effects) (`ogg/ambient/rain.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz (13,2 dtk loop). |
-| `assets/audio/braga/radio.ogg` | Radio kecil di etalase Kopi Djawa (audio 3D, jangkauan 9 m). | [OpenGameArt — Short Loops Background Music Pack](https://opengameart.org/content/short-loops-background-music-pack) oleh Hernanda Cahyo Kurniawan (`Swinging Sweet_0.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz (24,9 dtk loop). |
-| `assets/audio/braga/obrolan.ogg` | Gumaman obrolan pasangan pejalan kaki di trotoar (audio 3D, jangkauan 7 m). | [OpenGameArt — Crowd Shouting/Speaking Ambience](https://opengameart.org/content/crowd-shoutingspeaking-ambience) oleh StarNinjas (`crowd_shouting.ogg`, **CC0 1.0**). | Dipotong 12 dtk dengan crossfade 1 dtk, bandpass 220–1850 Hz agar terdengar hangat seperti gumaman trotoar, mono 32 kHz. |
-| `assets/audio/braga/kendaraan.ogg` | Dengung motor listrik angkot dan skuter (audio 3D, pitch mengikuti laju). | Sintesis dengung harmonik motor listrik dibuat di proyek (CC0/milik proyek), dipadukan tekstur ban basah dari [OpenGameArt — Rain in the Gutter Loop](https://opengameart.org/content/rain-gutter-loop) oleh Ogrebane (`rain-gutter-loop_0.mp3`, **CC0 1.0**). | Loop mulus 4,0 dtk (frekuensi kelipatan bulat 88–704 Hz + tekstur lowpass 65–480 Hz dengan crossfade 0,5 dtk), mono 32 kHz. File mentah `fan_interval.wav` dari sesi sebelumnya tidak dipakai karena asal URL-nya tidak terverifikasi. |
-| `assets/audio/braga/langkah_1.ogg`, `langkah_2.ogg` | Langkah kaki kurir saat berjalan/berlari di Jalan Braga. | [Kenney — RPG Audio](https://kenney.nl/assets/rpg-audio) oleh Kenney (`footstep00.ogg`, `footstep02.ogg`, **CC0 1.0**). | Dikonversi ke OGG Vorbis mono 32 kHz. |
-| `assets/audio/braga/masak_batagor.ogg` | Suara goreng/masak batagor di gerobak Gang Pertama (audio 3D, jangkauan 12 m). | Sintesis prosedural buatan proyek (minyak mendesis, wajan, gelembung kaldu). | Loop mulus 6,0 dtk, bandpass 140–7800 Hz, mono 32 kHz. |
-| `assets/audio/braga/kota_malam.ogg` | Dengung kota malam (city night hum + klakson samar kejauhan) di seluruh peta. | Sintesis prosedural buatan proyek (tanpa aset eksternal). | Loop mulus 10,0 dtk, bandpass 38–850 Hz, mono 32 kHz. |
-| `assets/audio/braga/tabrak.ogg`, `klakson.ogg`, `pintu.ogg`, `mendarat.ogg` | SFX fisik halus: benturan bemper, klakson EV, pintu mobil, dan mendarat lompat kurir. | Sintesis prosedural buatan proyek (tanpa aset eksternal). | Mono 32 kHz OGG Vorbis, volume & pitch dinamis mengikuti kekuatan benturan. |
+| File di assets/audio/ | Pembuat dan halaman sumber (semuanya CC0 1.0) | Hasil |
+|---|---|---|
+| `braga/hujan.ogg` | [Joseph SARDIN](https://bigsoundbank.com/rain-on-concrete-s1289.html) | 58 dtk, stereo |
+| `braga/kota_malam.ogg` | [TinyWorlds](https://opengameart.org/content/scifi-city-ambient-loop) | 28.104 dtk, stereo |
+| `braga/radio.ogg` | [cinameng / James Gargette](https://opengameart.org/content/pynchon) | 32.776 dtk, mono |
+| `braga/obrolan.ogg` | [Joseph SARDIN & Axeline T.](https://bigsoundbank.com/small-restaurant-conversations-s3542.html) | 46 dtk, mono |
+| `braga/masak_batagor.ogg` | [DenisChardonnet](https://bigsoundbank.com/rissole-in-a-pan-s0314.html) | 16 dtk, mono |
+| `braga/kendaraan.ogg` | [YCbCr](https://opengameart.org/content/generator-loop) | 5.196 dtk, mono |
+| `braga/klakson.ogg` | [Joseph SARDIN](https://bigsoundbank.com/recent-car-horn-1-s0257.html) | 0.504 dtk, mono |
+| `braga/pintu.ogg` | [Joseph SARDIN](https://bigsoundbank.com/car-hood-closing-s0119.html) | 0.328 dtk, mono |
+| `braga/rem_basah.ogg` | [Joseph SARDIN](https://bigsoundbank.com/tire-squeal-s0500.html) | 0.736 dtk, mono |
+| `braga/langkah_1.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | 0.1 dtk, mono |
+| `braga/langkah_2.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | 0.105 dtk, mono |
+| `braga/langkah_3.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | 0.101 dtk, mono |
+| `braga/langkah_4.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | 0.098 dtk, mono |
+| `braga/mendarat.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | 0.379 dtk, mono |
+| `braga/tabrak_npc.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | 0.337 dtk, mono |
+| `braga/tabrak.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | 0.165 dtk, mono |
+| `destructible/pecah_kayu.ogg` | [rubberduck](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | 0.147 dtk, mono |
+| `destructible/pecah_keramik.ogg` | [rubberduck](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | 0.852 dtk, mono |
+| `destructible/pecah_kaca.ogg` | [rubberduck](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | 0.635 dtk, mono |
+
+Hujan beton mengganti loop hujan pendek; masak memakai rekaman penggorengan.
+Radio lokal memakai PYNCHON (lo-fi elektronik). Mesin memakai Generator (loop),
+disaring untuk dengung penggerak listrik. Penutup kap mobil dipakai sebagai
+foley pintu kendaraan. Pot pecah memakai rekaman batu pecah yang menyerupai
+bahan keras/terakota; ini adaptasi foley, bukan rekaman pot keramik tersendiri.
+Obrolan berasal dari restoran berbahasa Prancis: dipakai pelan sebagai gumaman
+latar, bukan dialog Indonesia. Musik tetap hanya berasal dari radio toko.
+
+Loop ambient diberi crossfade; transien dipangkas jeda awalnya dan diberi
+fade pendek. Level RMS/peak dikendalikan, tanpa pemotongan digital; detail
+parameter disimpan pada manifest. `audio_braga.gd` memulai loop pada posisi
+acak agar salinan obrolan tidak berfase sama. Empat kontak sepatu beton dipakai
+bergantian, dengan variasi volume/pitch kecil dan waktu kontak kaki yang sama.
+Hujan lebih terbaca, musik radio lebih rendah, dan langkah lebih jelas.
+
+Lisensi CC0 membolehkan penggunaan, perubahan, dan distribusi komersial.
+Salinan lisensi Kenney ada di `assets/audio/lisensi/Kenney-Impact.txt`.
+Kredit sumber lainnya ada di `assets/audio/lisensi/README.md` dan CREDITS.md.
+Unduhan mentah lokal ada di `preview/audio-baru/sumber/`; tidak dibutuhkan
+untuk memainkan game. Aset terdahulu dan keterangan sintesis audio lama pada
+laporan historis tidak lagi menggambarkan file audio aktif.
 
 ## Model kendaraan cyberpunk (`assets/vehicles/kendaraan_cyber.glb`)
 
@@ -187,11 +225,8 @@ Seluruh aset berikut dibuat langsung di dalam proyek (tanpa aset luar berhak cip
 | `material/sorot_kabut.gdshader` | Kerucut cahaya aditif Fresnel untuk lampu jalan dan lampu klasik. | Shader asli proyek. |
 | `material/darah.gdshader` + `komponen/efek_gore.gd` | Shader genangan darah mengilap prosedural dan pengelola pool partikel semburan darah + decal genangan. | Shader dan modul asli proyek. |
 | `basah.gdshader` | Diperkaya `CLEARCOAT` dan penggelapan basah agar pantulan neon di aspal lebih dalam. | Shader asli proyek. |
-| `assets/audio/braga/rem_basah.ogg`, `tabrak_npc.ogg` | Efek suara decit ban rem di aspal basah dan benturan tubuh NPC saat tertabrak. | Sintesis prosedural Python (numpy/ffmpeg) asli proyek. |
-| `assets/audio/braga/tabrak.ogg`, `klakson.ogg`, `pintu.ogg`, `mendarat.ogg`, `masak_batagor.ogg`, `kota_malam.ogg` | Efek suara benturan lembut, klakson, pintu mobil, pendaratan lompat, penggorengan batagor, dan atmosfer malam kota. | Sintesis prosedural Python asli proyek. |
 | `assets/peta/osm_braga_asiaafrika.json` | Data peta jalan, trotoar, jejak bangunan, dan taman area Braga–Asia Afrika–Alun-alun dalam skala meter (chunk 120×120 m). | **© OpenStreetMap contributors** (ODbL, diambil dari OpenStreetMap API v0.6 oleh `tools/ambil_osm_bandung.py`). |
 | `assets/props/pecahan_props.glb` | 3 prop destructible (`Peti`, `Pot`, `Kaca`) utuh + 6 pecahan pre-fractured per prop (total 21 mesh, 1.076 segitiga). | Dibuat prosedural oleh `assets/props/buat_pecahan.py` (Blender 5.3). |
-| `assets/audio/destructible/pecah_kayu.ogg`, `pecah_keramik.ogg`, `pecah_kaca.ogg` | Efek suara pecah sesuai material kayu, keramik/terakota, dan kaca etalase. | Sintesis prosedural Python (numpy/ffmpeg) asli proyek. |
 
 P1a memakai geometri prosedural asli untuk genteng, pilaster, lis, dan kaca patri. Foto lokal hanya menjadi rujukan visual dan tidak didistribusikan sebagai aset.
 
