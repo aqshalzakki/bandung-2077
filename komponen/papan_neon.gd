@@ -18,4 +18,4 @@ func _ready():
 		face.box(0, 0, 0.14, 0.54, 1.94, 0.04, INK)
 		var gap = 1.72 / teks.length()
 		for n in teks.length():
-			face.words(0, 0.86 - (n + 0.5) * gap, 0.17, teks[n], minf(0.47, gap * 1.08), neon)
+			face.huruf_timbul(0, 0.86 - (n + 0.5) * gap, 0.177, teks[n], minf(0.42, gap * 0.96), neon, FONT_NEON, 0.04, 1.85)

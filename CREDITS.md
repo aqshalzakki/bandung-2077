@@ -12,6 +12,8 @@ Seluruh font di `assets/fonts/` menggunakan lisensi **SIL Open Font License 1.1 
 | **Chakra Petch Bold** (`ChakraPetch-Bold.ttf`) | Papan neon dunia 3D | Google Fonts (`ofl/chakrapetch`, Cadson Demak) — OFL 1.1 |
 | **Josefin Sans Bold** (`JosefinSans-Bold.ttf`) | Papan nama toko Art Deco | Google Fonts (`ofl/josefinsans`, Santiago Orozco) — OFL 1.1 |
 | **Oswald Bold** (`Oswald-Bold.ttf`) | Poster & celetukan | Google Fonts (`ofl/oswald`, Vernon Adams) — OFL 1.1 |
+| **Marcellus** (`Marcellus-Regular.ttf`) | Huruf timbul mahkota gedung heritage & plakat | Google Fonts (`ofl/marcellus`, Astigmatic) — OFL 1.1 |
+| **Bebas Neue** (`BebasNeue-Regular.ttf`) | Huruf timbul papan nama toko, gerbang, halte, & plang | Google Fonts (`ofl/bebasneue`, Ryoichi Tsunekawa) — OFL 1.1 |
 
 ## Data Peta
 

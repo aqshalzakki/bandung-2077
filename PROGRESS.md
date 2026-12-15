@@ -500,3 +500,16 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
   - Judul glitch halus (`BANDUNG 2077` / `JEDA // 2077`), tombol hover + navigasi keyboard dan mouse, serta pengaturan **Ukuran Teks** (`Kecil` 0,85× / `Sedang` 1,0× / `Besar` 1,20×), **Grafik**, **Efek Darah**, dan **Cuaca Hujan**.
 - **Verifikasi & screenshot**: seluruh uji headless (`uji_ui_cyber.gd`, `uji_bandung_hidup.gd`, `uji_koridor_osm.gd`, `uji_kendarai_osm.gd`, `uji_gameplay_osm.gd`) lolos `gagal=0`; benchmark Sedang 1920×1080 mencatat `awal` 78,9 FPS dan `cyber_toko` 87,3 FPS.
 - Screenshot: [menu utama](preview/ui-cyber/menu_utama.png), [pengaturan](preview/ui-cyber/menu_pengaturan.png), [HUD jalan](preview/ui-cyber/hud_jalan.png), [HUD berkendara + debug F3 + F1](preview/ui-cyber/hud_berkendara_debug.png), [dialog cyberpunk](preview/ui-cyber/dialog_cyber.png).
+
+## Tipografi 3D Gedung & Papan Nama Realistis
+
+- **Font baru OFL ([CREDITS.md](CREDITS.md))**: menambahkan `Marcellus-Regular.ttf` (serif prasasti/kolonial untuk mahkota & plakat Art Deco) dan `BebasNeue-Regular.ttf` (papan nama toko, gerbang, halte, dan plang).
+- **Huruf timbul 3D (`bentuk.gd`)**: menambah `huruf_timbul()` berbasis `TextMesh` ter-cache (`curve_step = 1.8`, tanpa bayangan) serta `paint_pbr()` untuk material logam/perunggu, sekaligus mempertahankan integrasi `update_palette()` pada huruf neon. `words()` diberi `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC` agar `Label3D` tetap tajam di sudut miring.
+- **Penerapan di gedung & jalan (`komponen/gedung_art_deco.gd`, `komponen/etalase.gd`, `komponen/toko.gd`, `komponen/papan_neon.gd`, `komponen/papan_reklame.gd`, `komponen/rolling_door.gd`, `komponen/gerbang.gd`, `komponen/halte.gd`, `peta/peta_osm.gd`)**:
+  - Nama dan tahun mahkota `GedungArtDeco`, `PlakatGedungMerdeka`, dan `JPO_KutipanBandung` memakai `TextMesh` berbahan perunggu/kuningan atau pendaran lembut.
+  - Papan nama `Etalase`, `Toko`, `PapanReklame`, `PapanNeon`, `Gerbang`, dan `Halte` memakai huruf timbul 3D plus lis bingkai logam tipis atas/bawah.
+  - Cat nama di `RollingDoor` (`BUBUT CIKAPUNDUNG`) dan plang jalan `PetaOSM` memakai `shaded = true` serta menerima sorot lampu agar menyatu dengan pencahayaan malam.
+- **Verifikasi & performa (Sedang 1920×1080, RTX 3050 Laptop)**:
+  - Uji headless (`uji_ui_cyber.gd`, `uji_bandung_hidup.gd`, `uji_koridor_osm.gd`, `uji_kendarai_osm.gd`, `uji_gameplay_osm.gd`) lolos `gagal=0` dengan 0 error `TextMesh`.
+  - Benchmark Sedang 1920×1080: `awal` 79,1 FPS (maks 14,68 ms, `0/238` >16,67 ms; ulangan berturut 77,0 & 71,8 FPS) dan `cyber_toko` 89,5 FPS (`0/269` >16,67 ms; ulangan kedua 82,2 FPS, `1/247` >16,67 ms).
+- Screenshot: [gang bengkel & neon](preview/tipografi-gedung/gang_bengkel_neon.png), [etalase Braga miring](preview/tipografi-gedung/braga_etalase_miring.png), [mahkota gedung Art Deco](preview/tipografi-gedung/braga_mahkota_gedung.png).

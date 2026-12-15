@@ -35,9 +35,8 @@ func _ready():
 		return
 	box(0, 0.3, 0.08, lebar, 0.6, 0.16, "2a2d33")
 	box(0, 1.65, 0.02, lebar - 0.2, 2.0, 0.04, cahaya, 0.32)
-	box(0, 3.1, 0.1, lebar, 0.45, 0.12, "141821")
+	bangun_papan_nama(0.1, 0.12, false)
 	box(0, 3.45, 0.45, lebar + 0.1, 0.06, 0.9, kanopi).rotation.x = 0.18
-	jauh(words(0, 3.1, 0.17, nama, 0.2, IVORY, FONT_DECO))
 	jauh(box(0, 2.72, 0.07, lebar, 0.08, 0.08, "1c1f26"))
 	for s in [-1, 1]:
 		jauh(box(s * (lebar / 2 - 0.05), 1.65, 0.07, 0.1, 2.1, 0.08, "1c1f26"))
@@ -64,6 +63,24 @@ func jauh(node: GeometryInstance3D) -> GeometryInstance3D:
 	node.visibility_range_end = JAUH
 	node.visibility_range_end_margin = 2.0
 	return node
+
+func bangun_papan_nama(z_papan: float, tebal_papan: float, mode_hidup: bool) -> void:
+	box(0, 3.1, z_papan, lebar, 0.45, tebal_papan, "141821")
+	for sy in [-0.215, 0.22]:
+		var lis := box(0, 3.1 + sy, z_papan + 0.01, lebar + 0.03, 0.028, tebal_papan + 0.02, "4a4338", 0.0, 0.006)
+		lis.visibility_range_end = 42.0
+		lis.visibility_range_end_margin = 3.0
+	var heritage := (ruang in [1, 2, 3, 5, 6, 10, 12]) if mode_hidup else (jenis != 2)
+	var font_toko: Font = FONT_HERITAGE if (mode_hidup and ruang in [1, 2, 5, 10, 12]) else FONT_PAPAN
+	if mode_hidup and ruang in [8, 9]:
+		font_toko = FONT_NEON
+	var warna_huruf := "f5dfb8" if heritage else (neon if (not neon.is_empty() and mode_hidup and ruang in [8, 9]) else IVORY)
+	var energi_huruf := 0.55 if heritage else 0.85
+	var em_nama := minf(0.21, (lebar - 0.36) / maxf(1.0, nama.length() * 0.54))
+	var z_teks := z_papan + tebal_papan * 0.5 + 0.014
+	var teks_3d := huruf_timbul(0, 3.1, z_teks, nama, em_nama, warna_huruf, font_toko, 0.036, energi_huruf)
+	teks_3d.visibility_range_end = 42.0
+	teks_3d.visibility_range_end_margin = 3.0
 
 func bangun_hidup():
 	if mat_ruang == null:
@@ -104,9 +121,8 @@ func bangun_hidup():
 			kedip.set_shader_parameter("energi", 2.8)
 			kedip.set_shader_parameter("fase", acak * 6.0)
 			strip.material_override = kedip
-	box(0, 3.1, 0.25, lebar, 0.45, 0.42, "141821")
+	bangun_papan_nama(0.25, 0.42, true)
 	box(0, 3.45, 0.75, lebar + 0.1, 0.06, 0.9, kanopi).rotation.x = 0.18
-	jauh(words(0, 3.1, 0.465, nama, 0.2, IVORY, FONT_DECO))
 	for s in [-1, 1]:
 		box(s * (lebar / 2 - 0.05), 1.65, 0.38, 0.1, 2.1, 0.1, "1c1f26")
 	jauh(box(0, 2.66, 0.4, lebar, 0.07, 0.07, "1c1f26"))
@@ -244,7 +260,9 @@ func kedai_kopi() -> void:
 	for batch in d.get_children():
 		jauh(batch)
 	jauh(box(lebar * 0.18, 2.04, 0.25, lebar * 0.47, 0.53, 0.05, "27372f"))
-	jauh(words(lebar * 0.18, 2.04, 0.284, "KOPI TUBRUK\nSUSU AREN  /  JAHE", 0.087, "ffe5b7", FONT_POSTER))
+	var kapur := words(lebar * 0.18, 2.04, 0.284, "KOPI TUBRUK\nSUSU AREN  /  JAHE", 0.087, "ffe5b7", FONT_POSTER)
+	kapur.shaded = true
+	jauh(kapur)
 
 func pajangan_elektronik() -> void:
 	var implan := ruang == 8

@@ -254,10 +254,13 @@ func siapkan_plang_bandung() -> void:
 		var skala_font := minf(0.16, (lebar_papan - 0.18) / maxf(1.0, teks.length() * 0.58))
 		for sisi_z in [-1.0, 1.0]:
 			var lbl := Label3D.new()
-			lbl.font = KIT.FONT_DECO
+			lbl.font = KIT.FONT_PAPAN
 			lbl.font_size = 96
 			lbl.pixel_size = skala_font / 96.0
-			lbl.outline_size = 0
+			lbl.outline_size = 4
+			lbl.outline_modulate = Color("0c2017", 0.65)
+			lbl.shaded = true
+			lbl.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 			lbl.text = teks
 			lbl.modulate = Color.WHITE
 			lbl.double_sided = false
@@ -376,17 +379,26 @@ func buat_bendera_kaa(induk: Node3D) -> void:
 	grup.add_child(plakat)
 	buat_kotak_landmark(plakat, Vector3(0.0, 0.72, 0.0), Vector3(3.4, 1.44, 0.28), mat_plakat, 90.0)
 	buat_kotak_landmark(plakat, Vector3(0.0, 1.47, 0.0), Vector3(3.5, 0.06, 0.32), mat_neon, 90.0)
-	var lbl := Label3D.new()
-	lbl.font = KIT.FONT_DECO
-	lbl.font_size = 96
-	lbl.pixel_size = 0.22 / 96.0
-	lbl.outline_size = 0
-	lbl.text = "GEDUNG MERDEKA  •  KAA 1955"
-	lbl.modulate = Color("fff2d6")
-	lbl.double_sided = false
-	lbl.position = Vector3(0.0, 0.95, 0.16)
-	lbl.visibility_range_end = 90.0
-	plakat.add_child(lbl)
+	var tm_plakat := TextMesh.new()
+	tm_plakat.font = KIT.FONT_HERITAGE
+	tm_plakat.font_size = 72
+	tm_plakat.pixel_size = 0.22 / 72.0
+	tm_plakat.depth = 0.032
+	tm_plakat.curve_step = 1.8
+	tm_plakat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tm_plakat.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tm_plakat.text = "GEDUNG MERDEKA  •  KAA 1955"
+	var mat_kuningan := StandardMaterial3D.new()
+	mat_kuningan.albedo_color = Color("e5c787")
+	mat_kuningan.metallic = 0.78
+	mat_kuningan.roughness = 0.28
+	var mesh_plakat := MeshInstance3D.new()
+	mesh_plakat.mesh = tm_plakat
+	mesh_plakat.material_override = mat_kuningan
+	mesh_plakat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh_plakat.position = Vector3(0.0, 0.95, 0.153)
+	mesh_plakat.visibility_range_end = 90.0
+	plakat.add_child(mesh_plakat)
 
 func buat_jpo_kutipan(induk: Node3D) -> void:
 	var jpo := Node3D.new()
@@ -413,20 +425,30 @@ func buat_jpo_kutipan(induk: Node3D) -> void:
 		buat_kotak_landmark(jpo, Vector3(0.0, 6.80, sz), Vector3(16.4, 0.08, 0.10), mat_baja, 110.0)
 		buat_kotak_landmark(jpo, Vector3(0.0, 5.02, sz * 1.12), Vector3(15.6, 0.04, 0.04), mat_aksen, 110.0)
 
+	var tm_jpo := TextMesh.new()
+	tm_jpo.font = KIT.FONT_HERITAGE
+	tm_jpo.font_size = 72
+	tm_jpo.pixel_size = 0.28 / 72.0
+	tm_jpo.depth = 0.04
+	tm_jpo.curve_step = 1.8
+	tm_jpo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tm_jpo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tm_jpo.text = "DAN BANDUNG BAGIKU BUKAN CUMA MASALAH GEOGRAFIS"
+	var mat_jpo := StandardMaterial3D.new()
+	mat_jpo.albedo_color = Color("fff3d9")
+	mat_jpo.emission_enabled = true
+	mat_jpo.emission = Color("fff3d9")
+	mat_jpo.emission_energy_multiplier = 0.9
 	for sisi_z in [-1.0, 1.0]:
-		var lbl := Label3D.new()
-		lbl.font = KIT.FONT_DECO
-		lbl.font_size = 96
-		lbl.pixel_size = 0.28 / 96.0
-		lbl.outline_size = 0
-		lbl.text = "DAN BANDUNG BAGIKU BUKAN CUMA MASALAH GEOGRAFIS"
-		lbl.modulate = Color("fff3d9")
-		lbl.double_sided = false
-		lbl.position = Vector3(0.0, 5.42, 0.78 * sisi_z)
+		var m_jpo := MeshInstance3D.new()
+		m_jpo.mesh = tm_jpo
+		m_jpo.material_override = mat_jpo
+		m_jpo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m_jpo.position = Vector3(0.0, 5.42, 0.768 * sisi_z)
 		if sisi_z < 0.0:
-			lbl.rotation.y = PI
-		lbl.visibility_range_end = 110.0
-		jpo.add_child(lbl)
+			m_jpo.rotation.y = PI
+		m_jpo.visibility_range_end = 110.0
+		jpo.add_child(m_jpo)
 
 func buat_menara_masjid_raya(induk: Node3D, idx: int, pos: Vector3) -> void:
 	var menara := Node3D.new()

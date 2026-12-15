@@ -143,11 +143,13 @@ func _ready():
 		box(0, tinggi + 1.85, -0.6, lebar * 0.16, 0.5, 0.8, warna, 0, 0.02)
 		if gaya == 0:
 			pill(0, tinggi + 2.8, -0.6, 0.04, 1.6, STEEL)
-	words(0, tinggi + 0.5, 0.11, nama, 0.36, INK, FONT_DECO)
-	var plakat = words(0, tinggi - 0.6, 0.13, tahun, 0.3, aksen, FONT_DECO)
+	var font_mahkota: Font = FONT_PAPAN if gaya == 1 else FONT_HERITAGE
+	var em_nama := minf(0.36, (lebar * 0.46) / maxf(1.0, nama.length() * 0.56))
+	huruf_timbul(0, tinggi + 0.5, 0.125, nama, em_nama, "2c251d", font_mahkota, 0.055, 0.0, 0.72, 0.30)
+	var plakat := huruf_timbul(0, tinggi - 0.6, 0.135, tahun, 0.28, "3a2d1c", FONT_HERITAGE, 0.036, 0.0, 0.75, 0.28)
 	plakat.visibility_range_end = JAUH_FASAD
 	if fasad_berelief:
-		plakat.position = Vector3(0, tinggi - 0.73, 0.52)
+		plakat.position = Vector3(0, tinggi - 0.73, 0.535)
 	# Strip neon di poros tengah (cyberpunk di atas art deco).
 	var strip
 	if gaya != 1:

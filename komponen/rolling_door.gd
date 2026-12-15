@@ -15,7 +15,11 @@ func _ready():
 		var slat = box(0, 0.69 + n * 0.089, 0.14, 2.18, 0.086, 0.06, STEEL)
 		slat.material_override = paint
 		slat.set_layer_mask_value(3, true)  # hanya lapis 3 yang disorot SpotLight "Lampu"
-	words(0, 1.39, 0.18, nama, 0.157, IVORY, FONT_POSTER)
+	var cat_nama := words(0, 1.39, 0.18, nama, 0.157, "d9d2c2", FONT_POSTER)
+	cat_nama.shaded = true
+	cat_nama.set_layer_mask_value(3, true)
+	cat_nama.outline_size = 5
+	cat_nama.outline_modulate = Color("1b2226", 0.55)
 	# Pelat dan lengan lampu saling tumpang di tiap sambungan.
 	box(0, 2.17, 0.012, 0.14, 0.072, 0.044, INK, 0, 0.008)
 	box(0, 2.17, 0.106, 0.074, 0.038, 0.182, STEEL, 0, 0.008)

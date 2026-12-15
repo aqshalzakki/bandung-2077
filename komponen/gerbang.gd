@@ -18,14 +18,14 @@ func _ready():
 			box(s * 1.82, 1.4, 0.04, 0.058, 2.78, 0.08, MINT, 4)
 		box(0, 3.45, -0.22, 4.2, 1.1, 0.4, INK)
 		solid(0, 3.45, -0.2, 4, 1.1, 0.4)
-		words(0, 3.36, 0.04, teks, 0.59)
+		huruf_timbul(0, 3.36, 0.006, teks, 0.56, IVORY, FONT_PAPAN, 0.058, 1.15)
 	else:
 		solid(0, 2, -0.2, 4, 4, 0.4)
 		box(0, 2, -0.22, 4.2, 4, 0.4, INK)
 		for n in 2:
 			box(n * 1.4 - 0.7, 1.4, -0.02, 1.38, 2.78, 0.08, STEEL).material_override = LOGAM
 			box(n * 3 - 1.5, 1.4, 0.04, 0.058, 2.78, 0.08, MINT, 4)
-		words(0, 3.36, 0.04, teks, 0.59)
+		huruf_timbul(0, 3.36, 0.006, teks, 0.56, IVORY, FONT_PAPAN, 0.058, 1.15)
 		words(0, 1.53, 0.04, subteks, 0.24, MINT)
 	for n in 5:
 		var x = (n - 2) * 2.3

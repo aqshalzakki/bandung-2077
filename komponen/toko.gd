@@ -51,7 +51,9 @@ func _ready():
 	else:
 		etalase()
 	box(0.72, 2.39, 0.08, 2.35, 0.39, 0.16, INK)
-	words(0.72, 2.39, 0.17, judul, 0.23, IVORY, FONT_POSTER)
+	for sy in [-0.195, 0.195]:
+		box(0.72, 2.39 + sy, 0.09, 2.37, 0.028, 0.18, STEEL, 0, 0.006)
+	huruf_timbul(0.72, 2.39, 0.174, judul, minf(0.23, 2.05 / maxf(1.0, judul.length() * 0.50)), IVORY, FONT_PAPAN, 0.034, 0.35)
 	# Kanopi bergaris yang menjorok ke gang.
 	solid(0, 2.83, kanopi / 2, 3.97, 0.28, kanopi)
 	box(0, 2.86, kanopi / 2, 3.98, 0.14, kanopi, INK).rotation.x = 0.16

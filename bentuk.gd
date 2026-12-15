@@ -12,6 +12,9 @@ const FONT_DECO := preload("res://assets/fonts/JosefinSans-Bold.ttf")
 const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 const FONT_MONO := preload("res://assets/fonts/ShareTechMono-Regular.ttf")
 const FONT_POSTER := preload("res://assets/fonts/Oswald-Bold.ttf")
+const FONT_HERITAGE := preload("res://assets/fonts/Marcellus-Regular.ttf")
+const FONT_PAPAN := preload("res://assets/fonts/BebasNeue-Regular.ttf")
+const FONT_NEON := preload("res://assets/fonts/Rajdhani-Bold.ttf")
 
 # Dibagi semua Kit dan semua komponen (komponen/*.gd mewarisi skrip ini),
 # jadi mesh, material, dan font tidak terduplikasi antar scene.
@@ -40,6 +43,16 @@ func paint(hex_color: String, glow := 0.0) -> StandardMaterial3D:
 			m.emission_enabled = true
 			m.emission = m.albedo_color
 			m.emission_energy_multiplier = glow
+		materials[key] = m
+	return materials[key]
+
+func paint_pbr(hex_color: String, metalik := 0.0, kasar := 0.38) -> StandardMaterial3D:
+	var key := "pbr_%s_%.2f_%.2f" % [hex_color, metalik, kasar]
+	if not materials.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(hex_color)
+		m.metallic = metalik
+		m.roughness = kasar
 		materials[key] = m
 	return materials[key]
 
@@ -128,9 +141,39 @@ func words(x,y,z,caption,em,hue:=IVORY,gaya_font:Font=null) -> Label3D:
 	l.set_meta("hue",hue)
 	l.modulate = Color(hue)
 	l.double_sided = false
+	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	add_child(l)
 	l.position = Vector3(x,y,z)
 	return l
+
+func huruf_timbul(x: float, y: float, z: float, caption: String, em: float, hue := IVORY, gaya_font: Font = null, tebal := 0.035, glow := 0.0, metalik := 0.0, kasar := 0.38) -> MeshInstance3D:
+	var obj := MeshInstance3D.new()
+	if caption.strip_edges().is_empty():
+		add_child(obj)
+		obj.position = Vector3(x, y, z)
+		return obj
+	var f: Font = gaya_font if gaya_font != null else font
+	var key := ["text", caption, f.resource_path, snappedf(em, 0.005), snappedf(tebal, 0.005)]
+	if not meshes.has(key):
+		var tm := TextMesh.new()
+		tm.text = caption
+		tm.font = f
+		tm.font_size = 72
+		tm.pixel_size = em / 72.0
+		tm.depth = tebal
+		tm.curve_step = 1.8
+		tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		meshes[key] = tm
+	obj.mesh = meshes[key]
+	if glow > 0.0:
+		obj.material_override = paint(hue, glow)
+	else:
+		obj.material_override = paint_pbr(hue, metalik, kasar)
+	obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(obj)
+	obj.position = Vector3(x, y, z)
+	return obj
 
 func shadow(w,d):
 	var mesh = PlaneMesh.new()
