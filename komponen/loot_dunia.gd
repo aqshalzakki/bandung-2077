@@ -20,13 +20,24 @@ var kurir: CharacterBody3D
 
 func inisialisasi(data_item: Dictionary, pos_awal: Vector3, arah_lontar: Vector3) -> void:
 	item = data_item
-	global_position = pos_awal + Vector3(0.0, 0.75, 0.0)
-	y_lantai = maxf(0.04, pos_awal.y + 0.04)
+	# Mulai di tinggi dada/bodi (maks 1.4m agar drone tinggi tetap menjatuhkan loot ke lantai jalan).
+	var y_mulai := minf(pos_awal.y + 0.65, 1.45)
+	global_position = Vector3(pos_awal.x, y_mulai, pos_awal.z)
+	y_lantai = _cari_tinggi_lantai(global_position)
 	var a := arah_lontar
 	a.y = 0.0
 	if a.length_squared() < 0.01:
 		a = Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
-	vel = a.normalized() * randf_range(1.6, 2.8) + Vector3(0.0, randf_range(3.8, 4.8), 0.0)
+	vel = a.normalized() * randf_range(1.4, 2.2) + Vector3(0.0, randf_range(2.4, 3.2), 0.0)
+
+func _cari_tinggi_lantai(pos: Vector3) -> float:
+	var ruang := get_world_3d().direct_space_state if is_inside_tree() else null
+	if ruang != null:
+		var q := PhysicsRayQueryParameters3D.create(Vector3(pos.x, pos.y + 0.35, pos.z), Vector3(pos.x, -2.0, pos.z), 1)
+		var hit := ruang.intersect_ray(q)
+		if not hit.is_empty():
+			return clampf((hit["position"] as Vector3).y + 0.04, 0.04, 0.35)
+	return 0.05
 
 func _ready() -> void:
 	add_to_group("loot_dunia")
@@ -40,7 +51,7 @@ func _warna_item() -> Color:
 func bangun_visual() -> void:
 	var warna := _warna_item()
 	var tier := str(item.get("tier", "UMUM"))
-	var tinggi_pilar := 3.1 if tier == "LEGENDARIS" else (2.5 if tier == "EPIK" else (1.9 if tier == "LANGKA" else 1.45))
+	var tinggi_pilar := 0.75 if tier == "KREDIT" else (3.1 if tier == "LEGENDARIS" else (2.5 if tier == "EPIK" else (1.9 if tier == "LANGKA" else 1.45)))
 
 	visual = Node3D.new()
 	add_child(visual)
@@ -109,13 +120,25 @@ func _physics_process(dt: float) -> void:
 	waktu += dt
 	if not mendarat:
 		vel.y -= 14.0 * dt
-		global_position += vel * dt
+		var pos_lalu := global_position
+		var pos_baru := pos_lalu + vel * dt
+		var ruang := get_world_3d().direct_space_state
+		if ruang != null:
+			# Cegah loot menembus dinding atau nyangkut di langit-langit/kanopi
+			var q_gerak := PhysicsRayQueryParameters3D.create(pos_lalu, pos_baru, 1)
+			var hit_g := ruang.intersect_ray(q_gerak)
+			if not hit_g.is_empty():
+				var nrm: Vector3 = hit_g["normal"]
+				pos_baru = (hit_g["position"] as Vector3) + nrm * 0.08
+				vel = vel.bounce(nrm) * 0.35
+			y_lantai = _cari_tinggi_lantai(pos_baru)
+		global_position = pos_baru
 		if global_position.y <= y_lantai:
 			global_position.y = y_lantai
 			if vel.y < -2.0:
-				vel.y = -vel.y * 0.28
-				vel.x *= 0.45
-				vel.z *= 0.45
+				vel.y = -vel.y * 0.25
+				vel.x *= 0.40
+				vel.z *= 0.40
 			else:
 				mendarat = true
 				vel = Vector3.ZERO

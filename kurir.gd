@@ -138,6 +138,12 @@ func reset_posisi() -> void:
 	rig.rotation.y = 0
 	arm.rotation.x = -0.07
 	model.rotation.y = 0
+	hp = hp_maks
+	medkit = maxi(medkit, 2)
+	_sinkron_hud_hp()
+	for z in get_tree().get_nodes_in_group("zona_konflik"):
+		if z.has_method("reset_skuad"):
+			z.call("reset_skuad")
 
 func costume():
 	model.shadow(1.25,0.95)

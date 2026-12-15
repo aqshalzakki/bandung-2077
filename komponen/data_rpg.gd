@@ -46,7 +46,7 @@ const TEMPLAT_SENJATA := {
 		"sebar_hip": 0.036,
 	},
 	"SHOTGUN": {
-		"nama": "BEDIL-12",
+		"nama": "SG-12 BRAGA",
 		"damage": 11.0,
 		"kapasitas_mag": 6,
 		"cadangan": 36,
@@ -173,14 +173,15 @@ func gulung_tier(jamin_langka := false) -> String:
 
 func gulung_loot_musuh(jamin_langka := false) -> Array[Dictionary]:
 	var hasil: Array[Dictionary] = []
-	# Selalu jatuhkan Kredit
+	# Kredit memakai label KREDIT tersendiri (tidak memakai tier UMUM/LEGENDARIS agar tidak membingungkan).
+	var jml_kredit := randi_range(35, 95)
 	hasil.append({
 		"id": _id_baru("krd"),
 		"kategori": "KREDIT",
-		"nama": "%d KREDIT" % randi_range(35, 95),
-		"jumlah": randi_range(35, 95),
-		"tier": "UMUM",
-		"warna_hex": "FFD166",
+		"nama": "%d KREDIT" % jml_kredit,
+		"jumlah": jml_kredit,
+		"tier": "KREDIT",
+		"warna_hex": "FFE082",
 	})
 	# Peluang drop item utama (Senjata / Cyberware / Medkit)
 	var tier := gulung_tier(jamin_langka)

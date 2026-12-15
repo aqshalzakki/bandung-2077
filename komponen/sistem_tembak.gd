@@ -86,6 +86,9 @@ const LAJU_DASH := 10.6
 # Visual senjata & efek pool
 var lampiran_tangan: BoneAttachment3D
 var pivot_senjata: Node3D
+var model_pistol: Node3D
+var model_smg: Node3D
+var model_shotgun: Node3D
 var mesh_slide: MeshInstance3D
 var mesh_mag: MeshInstance3D
 var mat_aksen_senjata: StandardMaterial3D
@@ -148,7 +151,11 @@ func bangun_model_pistol() -> void:
 	mat_aksen_senjata.emission_energy_multiplier = 2.4
 	var mat_aksen := mat_aksen_senjata
 
-	# Grip pegangan
+	# --- 1. MODEL PISTOL (KUJANG-9) ---
+	model_pistol = Node3D.new()
+	model_pistol.name = "ModelPistol"
+	pivot_senjata.add_child(model_pistol)
+
 	var grip := MeshInstance3D.new()
 	var mg := BoxMesh.new()
 	mg.size = Vector3(0.030, 0.098, 0.044)
@@ -157,9 +164,8 @@ func bangun_model_pistol() -> void:
 	grip.position = Vector3(0.0, -0.028, -0.015)
 	grip.rotation.x = 0.22
 	grip.layers = 2 | 8
-	pivot_senjata.add_child(grip)
+	model_pistol.add_child(grip)
 
-	# Magasin (bergerak saat reload)
 	mesh_mag = MeshInstance3D.new()
 	var mm := BoxMesh.new()
 	mm.size = Vector3(0.022, 0.082, 0.034)
@@ -168,9 +174,8 @@ func bangun_model_pistol() -> void:
 	mesh_mag.position = Vector3(0.0, -0.040, -0.018)
 	mesh_mag.rotation.x = 0.22
 	mesh_mag.layers = 2 | 8
-	pivot_senjata.add_child(mesh_mag)
+	model_pistol.add_child(mesh_mag)
 
-	# Rangka bawah
 	var rangka := MeshInstance3D.new()
 	var mr := BoxMesh.new()
 	mr.size = Vector3(0.032, 0.028, 0.195)
@@ -178,9 +183,8 @@ func bangun_model_pistol() -> void:
 	rangka.material_override = mat_bodi
 	rangka.position = Vector3(0.0, 0.024, 0.052)
 	rangka.layers = 2 | 8
-	pivot_senjata.add_child(rangka)
+	model_pistol.add_child(rangka)
 
-	# Slide atas (blowback saat menembak)
 	mesh_slide = MeshInstance3D.new()
 	var ms := BoxMesh.new()
 	ms.size = Vector3(0.034, 0.034, 0.215)
@@ -188,9 +192,8 @@ func bangun_model_pistol() -> void:
 	mesh_slide.material_override = mat_bodi
 	mesh_slide.position = Vector3(0.0, 0.052, 0.050)
 	mesh_slide.layers = 2 | 8
-	pivot_senjata.add_child(mesh_slide)
+	model_pistol.add_child(mesh_slide)
 
-	# Strip neon kiri & kanan pada slide
 	for s in [-1.0, 1.0]:
 		var strip := MeshInstance3D.new()
 		var mst := BoxMesh.new()
@@ -201,7 +204,6 @@ func bangun_model_pistol() -> void:
 		strip.layers = 2 | 8
 		mesh_slide.add_child(strip)
 
-	# Laras depan
 	var laras := MeshInstance3D.new()
 	var ml := CylinderMesh.new()
 	ml.top_radius = 0.009
@@ -212,7 +214,75 @@ func bangun_model_pistol() -> void:
 	laras.position = Vector3(0.0, 0.049, 0.165)
 	laras.rotation.x = PI * 0.5
 	laras.layers = 2 | 8
-	pivot_senjata.add_child(laras)
+	model_pistol.add_child(laras)
+
+	# --- 2. MODEL SMG (SIKU-45): bodi kompak, magasin panjang vertikal, foregrip & holo-sight ---
+	model_smg = Node3D.new()
+	model_smg.name = "ModelSMG"
+	model_smg.visible = false
+	pivot_senjata.add_child(model_smg)
+	for b_info in [
+		[Vector3(0.032, 0.10, 0.044), mat_grip, Vector3(0.0, -0.028, -0.015), Vector3(0.20, 0.0, 0.0)],
+		[Vector3(0.044, 0.068, 0.34), mat_bodi, Vector3(0.0, 0.046, 0.105), Vector3.ZERO],
+		[Vector3(0.026, 0.155, 0.040), mat_grip, Vector3(0.0, -0.048, 0.145), Vector3(-0.14, 0.0, 0.0)],
+		[Vector3(0.026, 0.085, 0.032), mat_grip, Vector3(0.0, -0.020, 0.235), Vector3(0.08, 0.0, 0.0)],
+		[Vector3(0.030, 0.028, 0.075), mat_bodi, Vector3(0.0, 0.094, 0.085), Vector3.ZERO],
+		[Vector3(0.048, 0.010, 0.22), mat_aksen, Vector3(0.0, 0.056, 0.125), Vector3.ZERO],
+	]:
+		var m_s := MeshInstance3D.new()
+		var bx := BoxMesh.new()
+		bx.size = b_info[0]
+		m_s.mesh = bx
+		m_s.material_override = b_info[1]
+		m_s.position = b_info[2]
+		m_s.rotation = b_info[3]
+		m_s.layers = 2 | 8
+		model_smg.add_child(m_s)
+	var laras_smg := MeshInstance3D.new()
+	var cl_smg := CylinderMesh.new()
+	cl_smg.top_radius = 0.012
+	cl_smg.bottom_radius = 0.012
+	cl_smg.height = 0.09
+	laras_smg.mesh = cl_smg
+	laras_smg.material_override = mat_grip
+	laras_smg.position = Vector3(0.0, 0.048, 0.31)
+	laras_smg.rotation.x = PI * 0.5
+	laras_smg.layers = 2 | 8
+	model_smg.add_child(laras_smg)
+
+	# --- 3. MODEL SHOTGUN (SG-12 BRAGA): popor belakang, receiver tebal, pompa bawah, laras kembar panjang ---
+	model_shotgun = Node3D.new()
+	model_shotgun.name = "ModelShotgun"
+	model_shotgun.visible = false
+	pivot_senjata.add_child(model_shotgun)
+	for b_info in [
+		[Vector3(0.034, 0.10, 0.046), mat_grip, Vector3(0.0, -0.028, -0.015), Vector3(0.24, 0.0, 0.0)],
+		[Vector3(0.038, 0.085, 0.22), mat_grip, Vector3(0.0, 0.012, -0.145), Vector3(-0.08, 0.0, 0.0)],
+		[Vector3(0.052, 0.072, 0.28), mat_bodi, Vector3(0.0, 0.048, 0.095), Vector3.ZERO],
+		[Vector3(0.056, 0.044, 0.17), mat_grip, Vector3(0.0, 0.018, 0.335), Vector3.ZERO],
+		[Vector3(0.056, 0.012, 0.24), mat_aksen, Vector3(0.0, 0.054, 0.135), Vector3.ZERO],
+	]:
+		var m_sg := MeshInstance3D.new()
+		var bx2 := BoxMesh.new()
+		bx2.size = b_info[0]
+		m_sg.mesh = bx2
+		m_sg.material_override = b_info[1]
+		m_sg.position = b_info[2]
+		m_sg.rotation = b_info[3]
+		m_sg.layers = 2 | 8
+		model_shotgun.add_child(m_sg)
+	for y_laras in [0.064, 0.028]:
+		var l_sg := MeshInstance3D.new()
+		var c_sg := CylinderMesh.new()
+		c_sg.top_radius = 0.015 if y_laras > 0.05 else 0.013
+		c_sg.bottom_radius = c_sg.top_radius
+		c_sg.height = 0.38
+		l_sg.mesh = c_sg
+		l_sg.material_override = mat_bodi if y_laras > 0.05 else mat_grip
+		l_sg.position = Vector3(0.0, y_laras, 0.41)
+		l_sg.rotation.x = PI * 0.5
+		l_sg.layers = 2 | 8
+		model_shotgun.add_child(l_sg)
 
 	ujung_laras = Marker3D.new()
 	ujung_laras.name = "UjungLaras"
@@ -333,13 +403,14 @@ func pasang_senjata(data: Dictionary) -> void:
 	sedang_reload = false
 	waktu_reload = 0.0
 	var jenis := str(senjata_aktif.get("jenis", "PISTOL"))
-	if pivot_senjata != null:
-		if jenis == "SHOTGUN":
-			pivot_senjata.scale = Vector3(1.22, 1.15, 1.62)
-		elif jenis == "SMG":
-			pivot_senjata.scale = Vector3(1.08, 1.08, 1.30)
-		else:
-			pivot_senjata.scale = Vector3.ONE
+	if model_pistol != null:
+		model_pistol.visible = jenis == "PISTOL"
+	if model_smg != null:
+		model_smg.visible = jenis == "SMG"
+	if model_shotgun != null:
+		model_shotgun.visible = jenis == "SHOTGUN"
+	if ujung_laras != null:
+		ujung_laras.position = Vector3(0.0, 0.062, 0.62) if jenis == "SHOTGUN" else (Vector3(0.0, 0.048, 0.37) if jenis == "SMG" else Vector3(0.0, 0.050, 0.195))
 	if mat_aksen_senjata != null:
 		var col: Color = senjata_aktif["warna_tier"]
 		mat_aksen_senjata.albedo_color = col

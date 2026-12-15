@@ -14,12 +14,40 @@ const FORMASI := [
 ]
 
 var daftar_musuh: Array[Node3D] = []
+var mode_infinite := true
+var gelombang := 1
+var sisa_gelombang_baru := 0.0
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("zona_konflik")
 	call_deferred("munculkan_skuad")
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F9:
+		mode_infinite = not mode_infinite
+		for h in get_tree().get_nodes_in_group("hud_cyber"):
+			if h.has_method("tampilkan_toast"):
+				h.call("tampilkan_toast", "MODE INFINITE MUSUH: " + ("NYALA [F9]" if mode_infinite else "MATI [F9]"), Color("00E5FF") if mode_infinite else Color("FFD166"), 2.2)
+
+func _process(dt: float) -> void:
+	if sisa_gelombang_baru > 0.0:
+		sisa_gelombang_baru -= dt
+		if sisa_gelombang_baru <= 0.0 and mode_infinite:
+			gelombang += 1
+			munculkan_skuad()
+			for h in get_tree().get_nodes_in_group("hud_cyber"):
+				if h.has_method("tampilkan_toast"):
+					h.call("tampilkan_toast", "GELOMBANG #%d TIBA DI JALAN BRAGA!" % gelombang, Color("FF3B8D"), 2.6)
+
+func reset_skuad() -> void:
+	gelombang = 1
+	sisa_gelombang_baru = 0.0
+	for ln in get_tree().get_nodes_in_group("loot_dunia"):
+		if is_instance_valid(ln):
+			ln.queue_free()
+	munculkan_skuad()
 
 func munculkan_skuad() -> void:
 	for m in daftar_musuh:
@@ -52,10 +80,17 @@ func _on_musuh_tumbang(_musuh: Node3D, pos: Vector3, tipe_m: int) -> void:
 		for i in daftar_loot.size():
 			var l := LOOT_DUNIA.new()
 			add_child(l)
-			var sudut := float(i) * 2.4 + randf_range(-0.4, 0.4)
-			l.inisialisasi(daftar_loot[i], pos, Vector3(cos(sudut), 0.0, sin(sudut)))
+			var sudut := float(i) * PI + randf_range(-0.35, 0.35)
+			var offset := Vector3(cos(sudut), 0.0, sin(sudut)) * (0.45 if i == 0 else 0.95)
+			l.inisialisasi(daftar_loot[i], pos + offset, Vector3(cos(sudut), 0.0, sin(sudut)))
 	if jumlah_hidup() == 0:
 		skuad_bersih.emit()
-		for h in get_tree().get_nodes_in_group("hud_cyber"):
-			if h.has_method("tampilkan_dialog"):
-				h.call("tampilkan_dialog", "FIXER BRAGA", "Skuad geng di Jalan Braga bersih! Ambil loot bercahaya lalu tekan Tab/I untuk cek Inventori.", Color("39E58C"), 3.8)
+		if mode_infinite:
+			sisa_gelombang_baru = 4.0
+			for h in get_tree().get_nodes_in_group("hud_cyber"):
+				if h.has_method("tampilkan_toast"):
+					h.call("tampilkan_toast", "GELOMBANG #%d BERSIH! Gelombang berikut dalam 4 dtk... [F9 Toggle]" % gelombang, Color("39E58C"), 3.2)
+		else:
+			for h in get_tree().get_nodes_in_group("hud_cyber"):
+				if h.has_method("tampilkan_dialog"):
+					h.call("tampilkan_dialog", "FIXER BRAGA", "Skuad geng di Jalan Braga bersih! Ambil loot bercahaya lalu tekan Tab/I untuk cek Inventori.", Color("39E58C"), 3.8)

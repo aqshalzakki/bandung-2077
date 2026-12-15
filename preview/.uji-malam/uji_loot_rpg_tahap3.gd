@@ -96,11 +96,41 @@ func uji() -> void:
 	var tas: Array = rpg.get("tas_misi")
 	cek(tas.size() >= 4, "Seluruh loot masuk ke Tas Misi setelah diambil")
 
+	# Uji equip Shotgun SG-12 BRAGA dan cek model 3D berbeda
+	var sg_id := str(contoh[2]["id"])
+	cek(bool(rpg.call("pasang_item", sg_id, false)), "Shotgun Epik SG-12 BRAGA berhasil di-equip")
+	cek(bool(st.get("model_shotgun").visible) and not bool(st.get("model_pistol").visible), "Model 3D Shotgun aktif menggantikan model Pistol")
+
+	# Foto pose Shotgun SG-12 dari samping
+	st.set("paksa_bidik", true)
+	for _i in 15:
+		await process_frame
+	var cam_sg := Camera3D.new()
+	cam_sg.fov = 42.0
+	current_scene.add_child(cam_sg)
+	cam_sg.make_current()
+	cam_sg.global_position = kurir.global_position + Vector3(-1.15, 1.32, 0.35)
+	cam_sg.look_at(kurir.global_position + Vector3(0.0, 1.18, 0.25))
+	await process_frame
+	await process_frame
+	await simpan_shot("shotgun_model")
+	kurir.cam.make_current()
+	cam_sg.queue_free()
+	st.set("paksa_bidik", false)
+
+	# Uji loot dari Drone (ketinggian 2.5m) mendarat di tanah, tidak nyangkut di langit-langit
+	var l_drone := loot_cls.new()
+	zona.add_child(l_drone)
+	l_drone.inisialisasi(rpg.call("buat_senjata", "EPIK", "SMG", "EMP"), Vector3(18.0, 2.55, -10.0), Vector3(0.2, 0.0, 0.2))
+	await create_timer(1.1).timeout
+	cek(l_drone.global_position.y < 0.40, "Loot dari Drone (y=2.55m) jatuh mendarat di lantai jalan")
+	l_drone.queue_free()
+
 	# Uji equip SMG EMP dan Cyberware Rangka Legendaris
 	var smg_id := str(contoh[1]["id"])
 	var cyb_id := str(contoh[3]["id"])
 	cek(bool(rpg.call("pasang_item", smg_id, false)), "SMG Langka (EMP) berhasil di-equip")
-	cek(str(st.get("senjata_aktif")["jenis"]) == "SMG" and bool(st.get("senjata_aktif")["otomatis"]), "SistemTembak beralih ke mode SMG full-auto")
+	cek(str(st.get("senjata_aktif")["jenis"]) == "SMG" and bool(st.get("senjata_aktif")["otomatis"]) and bool(st.get("model_smg").visible), "SistemTembak beralih ke mode SMG full-auto dengan model 3D SMG")
 	cek(bool(rpg.call("pasang_item", cyb_id, false)), "Cyberware Rangka Legendaris berhasil di-equip")
 	cek(float(kurir.get("hp_maks")) > 130.0, "Cyberware Rangka menambah HP maksimum pemain")
 
