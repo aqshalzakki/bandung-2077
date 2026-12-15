@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://gang.gd" id="1"]
 [ext_resource type="Script" path="res://kurir.gd" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="Environment" path="res://material/MalamBraga.tres" id="8"]
 [ext_resource type="Script" path="res://peta/peta_osm.gd" id="9"]
 [ext_resource type="Script" path="res://komponen/minimap_hud.gd" id="10"]
+[ext_resource type="Script" path="res://ui/hud_cyber.gd" id="11"]
+[ext_resource type="Script" path="res://ui/menu_cyber.gd" id="12"]
 
 [sub_resource type="BoxShape3D" id="Pengaman"]
 size = Vector3(60, 1, 70)
@@ -165,6 +167,12 @@ script = ExtResource("9")
 
 [node name="MinimapHUD" type="CanvasLayer" parent="."]
 script = ExtResource("10")
+
+[node name="HudCyber" type="CanvasLayer" parent="."]
+script = ExtResource("11")
+
+[node name="MenuCyber" type="CanvasLayer" parent="."]
+script = ExtResource("12")
 
 [node name="LantaiPengaman" type="StaticBody3D" parent="Peta"]
 position = Vector3(11, -1.5, 2)

@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Peta jalan & taman dirender ke satu tekstur ImageTexture di awal (hemat ~780 draw call).
 
 const FONT_MONO := preload("res://assets/fonts/ShareTechMono-Regular.ttf")
+const TEMA := preload("res://ui/tema_cyber.gd")
+const PANEL := preload("res://ui/panel_chamfer.gd")
 
 class KanvasMinimap extends Control:
 	var jalan: Array = []
@@ -80,7 +82,7 @@ class KanvasMinimap extends Control:
 		var pusat := uk * 0.5
 		var pemain := Vector2(pos_pemain.x, pos_pemain.z)
 		var fokus := tex_pusat if zoom_jauh else pemain
-		draw_rect(Rect2(Vector2.ZERO, uk), Color("09101cd6"), true)
+		draw_rect(Rect2(Vector2.ZERO, uk), TEMA.LATAR_PANEL, true)
 
 		var s := (uk.y - 24.0) / tex_span if zoom_jauh else skala
 		if peta_tex != null:
@@ -102,7 +104,7 @@ class KanvasMinimap extends Control:
 			var kiri := clampf(mp.x + 4.0, 6.0, uk.x - lebar - 6.0)
 			if not Rect2(Vector2(4, 20), uk - Vector2(8, 24)).has_point(mp):
 				continue
-			draw_circle(mp, 1.5, Color("ffd27d"))
+			draw_circle(mp, 1.8, TEMA.KUNING)
 			for geser in [0.0, 11.0, -11.0]:
 				var atas: float = mp.y - 10.0 + geser
 				var label := Rect2(Vector2(kiri, atas), Vector2(lebar + 3.0, 11.0))
@@ -111,7 +113,8 @@ class KanvasMinimap extends Control:
 				if wilayah_label.any(func(r: Rect2) -> bool: return r.intersects(label)):
 					continue
 				wilayah_label.append(label)
-				draw_string(FONT_MONO, Vector2(kiri, atas + 8.5), nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffd27d"))
+				draw_string_outline(FONT_MONO, Vector2(kiri, atas + 8.5), nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, TEMA.BAYANGAN_TEKS)
+				draw_string(FONT_MONO, Vector2(kiri, atas + 8.5), nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, TEMA.KUNING)
 				break
 
 		# Panah pemain (menghadap arah kamera/kurir)
@@ -124,9 +127,9 @@ class KanvasMinimap extends Control:
 			panah - maju * 2.0,
 			panah - maju * 4.2 - kanan * 4.2,
 		])
-		draw_colored_polygon(tri, Color("42fff0"))
-		draw_rect(Rect2(Vector2.ZERO, uk), Color("42fff066"), false, 1.0)
-		var sudut := Color("42fff0cc")
+		draw_colored_polygon(tri, TEMA.CYAN)
+		draw_rect(Rect2(Vector2.ZERO, uk), Color(TEMA.CYAN, 0.45), false, 1.0)
+		var sudut := TEMA.CYAN
 		for jalur in [
 			[Vector2(1.0, 11.0), Vector2(1.0, 1.0), Vector2(11.0, 1.0)],
 			[Vector2(uk.x - 11.0, 1.0), Vector2(uk.x - 1.0, 1.0), Vector2(uk.x - 1.0, 11.0)],
@@ -140,7 +143,7 @@ var label_info: Label
 var peta_osm: Node
 var kurir: Node3D
 var wadah: Control
-var banner: PanelContainer
+var banner: MarginContainer
 var label_banner: Label
 var mode := 0
 var kawasan_aktif := ""
@@ -167,6 +170,7 @@ func _ready() -> void:
 
 	wadah = Control.new()
 	wadah.name = "WadahMinimap"
+	wadah.theme = TEMA.dapatkan_tema()
 	wadah.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wadah.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	wadah.offset_left = -190
@@ -184,17 +188,16 @@ func _ready() -> void:
 	wadah.add_child(kanvas)
 
 	var atas := ColorRect.new()
-	atas.color = Color("070c16cc")
+	atas.color = Color(0.031, 0.055, 0.106, 0.85)
 	atas.position = Vector2(1, 1)
-	atas.size = Vector2(170, 17)
+	atas.size = Vector2(170, 18)
 	atas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wadah.add_child(atas)
 
 	label_info = Label.new()
-	label_info.add_theme_font_override("font", FONT_MONO)
-	label_info.add_theme_font_size_override("font_size", 9)
-	label_info.modulate = Color("a8e8ff")
-	label_info.position = Vector2(6, 3)
+	label_info.theme_type_variation = &"DataKecil"
+	label_info.add_theme_color_override("font_color", TEMA.TEKS)
+	label_info.position = Vector2(6, 2)
 	wadah.add_child(label_info)
 
 	if peta_osm != null and peta_osm.has_method("data_peta"):
@@ -205,23 +208,16 @@ func _ready() -> void:
 	siapkan_banner_kawasan()
 
 func siapkan_banner_kawasan() -> void:
-	banner = PanelContainer.new()
+	banner = PANEL.new()
 	banner.name = "BannerKawasan"
-	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var gaya := StyleBoxFlat.new()
-	gaya.bg_color = Color("0a101dd2")
-	gaya.border_color = Color("42fff066")
-	gaya.set_border_width_all(1)
-	gaya.set_corner_radius_all(5)
-	gaya.content_margin_left = 14
-	gaya.content_margin_right = 14
-	gaya.content_margin_top = 5
-	gaya.content_margin_bottom = 5
-	banner.add_theme_stylebox_override("panel", gaya)
+	banner.potong = 8.0
+	banner.warna_tepi = TEMA.CYAN
+	banner.aturlah_margin(16, 16, 5, 5)
 	banner.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 	var pembungkus := CenterContainer.new()
 	pembungkus.name = "WadahBannerKawasan"
+	pembungkus.theme = TEMA.dapatkan_tema()
 	pembungkus.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pembungkus.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	pembungkus.offset_top = 18
@@ -230,9 +226,7 @@ func siapkan_banner_kawasan() -> void:
 	pembungkus.add_child(banner)
 
 	label_banner = Label.new()
-	label_banner.add_theme_font_override("font", FONT_MONO)
-	label_banner.add_theme_font_size_override("font_size", 12)
-	label_banner.add_theme_color_override("font_color", Color("d8f8ff"))
+	label_banner.theme_type_variation = &"JudulCyber"
 	label_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.add_child(label_banner)

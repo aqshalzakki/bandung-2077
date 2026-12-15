@@ -1,0 +1,210 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Bold.ttf" id="1_a1s8u"]
+[ext_resource type="FontFile" path="res://assets/fonts/Exo2-SemiBold.ttf" id="2_hqlus"]
+[ext_resource type="FontFile" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="3_eud1n"]
+[ext_resource type="FontFile" path="res://assets/fonts/Exo2-Regular.ttf" id="4_l1gi3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ymw1h"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.031, 0.055, 0.106, 0.84)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.8980392, 1, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q6lle"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.031, 0.055, 0.106, 0.84)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.8235294, 0.24705882, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xt1ei"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.051, 0.11, 0.188, 0.92)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.8980392, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4n1k1"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.031, 0.055, 0.106, 0.84)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.8980392, 1, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qp66v"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.051, 0.11, 0.188, 0.92)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.8980392, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_byeyv"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_awrte"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4tryn"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gi7kr"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_im88i"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+
+[resource]
+default_font = ExtResource("4_l1gi3")
+default_font_size = 14
+AngkaBesar/base_type = &"Label"
+AngkaBesar/colors/font_color = Color(0, 0.8980392, 1, 1)
+AngkaBesar/colors/font_shadow_color = Color(0, 0, 0, 0.88)
+AngkaBesar/constants/shadow_offset_x = 1
+AngkaBesar/constants/shadow_offset_y = 2
+AngkaBesar/constants/shadow_outline_size = 3
+AngkaBesar/font_sizes/font_size = 44
+AngkaBesar/fonts/font = ExtResource("1_a1s8u")
+Button/colors/font_color = Color(0.9098039, 0.9647059, 1, 1)
+Button/colors/font_focus_color = Color(1, 0.8235294, 0.24705882, 1)
+Button/colors/font_hover_color = Color(0, 0.8980392, 1, 1)
+Button/colors/font_outline_color = Color(0, 0, 0, 0.88)
+Button/colors/font_pressed_color = Color(0.9098039, 0.9647059, 1, 1)
+Button/constants/outline_size = 2
+Button/font_sizes/font_size = 15
+Button/fonts/font = ExtResource("2_hqlus")
+Button/styles/disabled = SubResource("StyleBoxFlat_ymw1h")
+Button/styles/focus = SubResource("StyleBoxFlat_q6lle")
+Button/styles/hover = SubResource("StyleBoxFlat_xt1ei")
+Button/styles/normal = SubResource("StyleBoxFlat_4n1k1")
+Button/styles/pressed = SubResource("StyleBoxFlat_qp66v")
+DataKecil/base_type = &"Label"
+DataKecil/colors/font_color = Color(0.9098039, 0.9647059, 1, 1)
+DataKecil/colors/font_shadow_color = Color(0, 0, 0, 0.88)
+DataKecil/constants/shadow_offset_x = 1
+DataKecil/constants/shadow_offset_y = 2
+DataKecil/constants/shadow_outline_size = 3
+DataKecil/font_sizes/font_size = 11
+DataKecil/fonts/font = ExtResource("3_eud1n")
+JudulCyber/base_type = &"Label"
+JudulCyber/colors/font_color = Color(0.9098039, 0.9647059, 1, 1)
+JudulCyber/colors/font_shadow_color = Color(0, 0, 0, 0.88)
+JudulCyber/constants/shadow_offset_x = 1
+JudulCyber/constants/shadow_offset_y = 2
+JudulCyber/constants/shadow_outline_size = 3
+JudulCyber/font_sizes/font_size = 20
+JudulCyber/fonts/font = ExtResource("1_a1s8u")
+JudulMenu/base_type = &"Label"
+JudulMenu/colors/font_color = Color(0.9098039, 0.9647059, 1, 1)
+JudulMenu/colors/font_shadow_color = Color(0, 0, 0, 0.88)
+JudulMenu/constants/shadow_offset_x = 1
+JudulMenu/constants/shadow_offset_y = 2
+JudulMenu/constants/shadow_outline_size = 3
+JudulMenu/font_sizes/font_size = 48
+JudulMenu/fonts/font = ExtResource("1_a1s8u")
+Label/colors/font_color = Color(0.9098039, 0.9647059, 1, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.88)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 2
+Label/constants/shadow_outline_size = 3
+Label/font_sizes/font_size = 14
+Label/fonts/font = ExtResource("4_l1gi3")
+Peringatan/base_type = &"Label"
+Peringatan/colors/font_color = Color(1, 0.18039216, 0.5764706, 1)
+Peringatan/colors/font_shadow_color = Color(0, 0, 0, 0.88)
+Peringatan/constants/shadow_offset_x = 1
+Peringatan/constants/shadow_offset_y = 2
+Peringatan/constants/shadow_outline_size = 3
+Peringatan/font_sizes/font_size = 13
+Peringatan/fonts/font = ExtResource("2_hqlus")
+Sorotan/base_type = &"Label"
+Sorotan/colors/font_color = Color(1, 0.8235294, 0.24705882, 1)
+Sorotan/colors/font_shadow_color = Color(0, 0, 0, 0.88)
+Sorotan/constants/shadow_offset_x = 1
+Sorotan/constants/shadow_offset_y = 2
+Sorotan/constants/shadow_outline_size = 3
+Sorotan/font_sizes/font_size = 16
+Sorotan/fonts/font = ExtResource("1_a1s8u")
+TeksDialog/base_type = &"Label"
+TeksDialog/colors/font_color = Color(0.9098039, 0.9647059, 1, 1)
+TeksDialog/colors/font_shadow_color = Color(0, 0, 0, 0.88)
+TeksDialog/constants/shadow_offset_x = 1
+TeksDialog/constants/shadow_offset_y = 2
+TeksDialog/constants/shadow_outline_size = 3
+TeksDialog/font_sizes/font_size = 15
+TeksDialog/fonts/font = ExtResource("4_l1gi3")
+TombolCyber/base_type = &"Button"
+TombolCyber/colors/font_color = Color(0.9098039, 0.9647059, 1, 1)
+TombolCyber/colors/font_focus_color = Color(1, 0.8235294, 0.24705882, 1)
+TombolCyber/colors/font_hover_color = Color(0, 0.8980392, 1, 1)
+TombolCyber/colors/font_outline_color = Color(0, 0, 0, 0.88)
+TombolCyber/colors/font_pressed_color = Color(0.9098039, 0.9647059, 1, 1)
+TombolCyber/constants/outline_size = 2
+TombolCyber/font_sizes/font_size = 15
+TombolCyber/fonts/font = ExtResource("2_hqlus")
+TombolCyber/styles/disabled = SubResource("StyleBoxEmpty_byeyv")
+TombolCyber/styles/focus = SubResource("StyleBoxEmpty_awrte")
+TombolCyber/styles/hover = SubResource("StyleBoxEmpty_4tryn")
+TombolCyber/styles/normal = SubResource("StyleBoxEmpty_gi7kr")
+TombolCyber/styles/pressed = SubResource("StyleBoxEmpty_im88i")

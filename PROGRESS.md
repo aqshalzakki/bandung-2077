@@ -486,3 +486,17 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
   - Menghilangkan `AtribusiPeta` (`© OpenStreetMap contributors`) dari minimap untuk sementara; atribusi akan dipasang kembali di End Credit.
 - **Verifikasi**: `uji_koridor_osm.gd` (memastikan `AtribusiPeta` tidak tampil di minimap), `uji_bandung_hidup.gd`, `uji_kendarai_osm.gd`, dan `uji_gameplay_osm.gd` lolos `gagal=0`. Benchmark Sedang 1920×1080: `awal` 80,3 FPS (0/242 >16,67 ms), `cyber_toko` 92,8 FPS, `selatan` 113,0 FPS, `braga_selatan` 116,3 FPS, `gedung_merdeka` 120,3 FPS, `jpo_asia_afrika` 130,8 FPS, dan `alun_alun` 142,6 FPS.
 - Screenshot: [gang awal](preview/ui-kompak/inti_awal.png), [berkendara](preview/ui-kompak/inti_cyber_toko.png), [banner kawasan](preview/ui-kompak/inti_selatan.png), [JPO Asia Afrika](preview/ui-kompak/jpo_asia_afrika.png), [Alun-Alun](preview/ui-kompak/alun_alun.png).
+
+## UI Cyberpunk (Theme Tunggal, Chamfer, Menu, & Pengaturan Skala)
+
+- **Font Google Fonts OFL & kredit ([CREDITS.md](CREDITS.md))**: mengunduh `Rajdhani-Bold.ttf` (judul/angka), `Exo2-Regular.ttf` & `Exo2-SemiBold.ttf` (teks/dialog), berpasangan dengan `ShareTechMono-Regular.ttf` (data kecil), semuanya dicatat di `CREDITS.md`.
+- **Theme tunggal & komponen chamfer (`ui/tema_cyber.gd`, `ui/tema_cyber.tres`, `ui/panel_chamfer.gd`, `ui/tombol_cyber.gd`)**:
+  - Palet: latar hitam kebiruan 80% opak, aksen cyan `#00E5FF`, peringatan magenta `#FF2E93`, sorotan kuning `#FFD23F`, teks `#E8F6FF` dengan drop shadow agar terbaca di atas neon.
+  - Panel chamfered dengan sudut terpotong, garis tepi 1–2 px, dan glow tipis.
+- **HUD utama (`ui/hud_cyber.gd`)**:
+  - Lokasi & waktu di kiri atas, minimap di kanan atas (`komponen/minimap_hud.gd`), kesehatan tersegmentasi di kiri bawah, speedometer besar di kanan bawah (tampil saat berkendara), dialog cyberpunk (`DialogCyber`), petunjuk tombol otomatis 5 detik saat awal/pertama berkendara atau toggle `F1`, serta overlay Debug (FPS/ms/draw/objek) tersembunyi default dan toggle lewat `F3` (pintasan preset grafis dipindah ke `F4`).
+  - HUD lama di `kurir.gd` dan `cuaca.gd` disembunyikan agar tidak ganda; gameplay tidak berubah.
+- **Menu Utama, Pause, & Pengaturan (`ui/menu_cyber.gd`)**:
+  - Judul glitch halus (`BANDUNG 2077` / `JEDA // 2077`), tombol hover + navigasi keyboard dan mouse, serta pengaturan **Ukuran Teks** (`Kecil` 0,85× / `Sedang` 1,0× / `Besar` 1,20×), **Grafik**, **Efek Darah**, dan **Cuaca Hujan**.
+- **Verifikasi & screenshot**: seluruh uji headless (`uji_ui_cyber.gd`, `uji_bandung_hidup.gd`, `uji_koridor_osm.gd`, `uji_kendarai_osm.gd`, `uji_gameplay_osm.gd`) lolos `gagal=0`; benchmark Sedang 1920×1080 mencatat `awal` 78,9 FPS dan `cyber_toko` 87,3 FPS.
+- Screenshot: [menu utama](preview/ui-cyber/menu_utama.png), [pengaturan](preview/ui-cyber/menu_pengaturan.png), [HUD jalan](preview/ui-cyber/hud_jalan.png), [HUD berkendara + debug F3 + F1](preview/ui-cyber/hud_berkendara_debug.png), [dialog cyberpunk](preview/ui-cyber/dialog_cyber.png).

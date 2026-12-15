@@ -12,6 +12,7 @@ var pos_cam_lalu := Vector3.INF
 func _ready() -> void:
 	tombol.add_theme_font_override("font", FONT_CYBER)
 	tombol.pressed.connect(ganti_hujan)
+	tombol.visible = false
 	buat_hujan_luar()
 	atur_hujan(true)
 

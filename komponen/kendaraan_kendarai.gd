@@ -417,19 +417,18 @@ func pastikan_prompt_hud() -> void:
 	prompt_layer = CanvasLayer.new()
 	prompt_layer.name = "PromptKendaraanHUD"
 	prompt_label = Label.new()
-	prompt_label.add_theme_font_override("font", FONT_CYBER)
-	prompt_label.add_theme_font_size_override("font_size", 12)
-	prompt_label.add_theme_color_override("font_color", Color("e4f6ff"))
+	prompt_label.theme = load("res://ui/tema_cyber.gd").dapatkan_tema()
+	prompt_label.theme_type_variation = &"TeksDialog"
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("0a101dd8")
-	bg.set_corner_radius_all(5)
+	bg.bg_color = Color(0.031, 0.055, 0.106, 0.80)
+	bg.set_corner_radius_all(3)
 	bg.border_width_left = 2
 	bg.border_width_top = 1
 	bg.border_width_right = 1
 	bg.border_width_bottom = 1
-	bg.border_color = Color("42fff077")
+	bg.border_color = Color("00E5FF")
 	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		bg.set_content_margin(side, 12 if side < 2 else 6)
+		bg.set_content_margin(side, 14 if side < 2 else 6)
 	prompt_label.add_theme_stylebox_override("normal", bg)
 	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	prompt_label.grow_horizontal = Control.GROW_DIRECTION_BOTH

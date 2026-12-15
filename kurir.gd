@@ -193,10 +193,16 @@ func _unhandled_input(e):
 			get_viewport().set_input_as_handled()
 			return
 	if e.is_action_pressed("ui_cancel"):
+		var menu := get_node_or_null("../MenuCyber")
+		if menu != null and menu.has_method("buka_pause"):
+			menu.call("buka_pause")
+			get_viewport().set_input_as_handled()
+			return
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		pakai_gamepad = false
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if not get_tree().paused:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		pakai_gamepad = false
 		if not sedang_mengemudi:
@@ -303,26 +309,12 @@ func hud():
 	add_child(layer)
 	for i in 2:
 		var l = Label.new()
+		l.visible = false
 		layer.add_child(l)
-		var bg = StyleBoxFlat.new()
-		bg.bg_color = Color("0a101dd2") if i == 0 else Color("0a101dcc")
-		bg.set_corner_radius_all(5)
-		bg.border_width_left = 2
-		bg.border_width_top = 1
-		bg.border_width_right = 1
-		bg.border_width_bottom = 1
-		bg.border_color = Color("42fff066") if i == 0 else Color("ff963666")
-		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-			bg.set_content_margin(side, (11 if i == 0 else 10) if side < 2 else 5)
-		l.add_theme_stylebox_override("normal", bg)
-		l.add_theme_font_size_override("font_size", 13 if i == 0 else 11)
-		l.add_theme_color_override("font_color", Color("e4f6ff") if i == 0 else Color("d6e2f0"))
 		if i == 0:
-			l.add_theme_font_override("font", Kit.FONT_CYBER)
-			l.text = "BDG  ·  2077"
+			l.text = "BDG · 2077"
 			l.position = Vector2(18, 18)
 		else:
-			l.add_theme_font_override("font", Kit.FONT_MONO)
 			hint = l
 			l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 			l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
