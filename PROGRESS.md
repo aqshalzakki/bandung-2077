@@ -404,3 +404,32 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
 
 - Misi antar paket (Tahap 7) ditunda dulu.
 - Fokus saat ini adalah gameplay sandbox dan memperkuat feel petualangan serta eksplorasi kota sebelum masuk ke sistem misi.
+
+## Atmosfer Bandung, cuaca menyeluruh & kehidupan kota OSM
+
+- **Cuaca & hujan menyeluruh (`cuaca.gd`)**: memperbaiki kondisi area barat (`absf(p.x) > 3.2`) agar hujan visual aktif di seluruh Bandung (termasuk Alun-alun Bandung, Masjid Raya, Asia Afrika barat, dan Cikapundung), memperluas volume partikel (`amount = 640`, box `22×26 m`), dan menambah prediksi gerak/hadap kamera agar hujan tetap rapat saat berkendara cepat. Gang pertama tetap memakai emitter aslinya.
+- **Identitas jalan Bandung (`peta/detail_osm.gd`, `peta/peta_osm.gd`)**: menambah ornamen bola batu trotoar khas Asia Afrika di koridor Asia Afrika–Alun-alun memakai batch `DetailGang` tanpa bayangan, serta 11 plang nama jalan/kawasan 3D Bandung dua sisi di `PetaOSM/PlangBandung` (dengan strip neon cyan dan jarak visibilitas 48 m, tanpa `OmniLight3D` atau collision).
+- **Pejalan kaki & lalu lintas seluruh ruas OSM (`peta/kehidupan_osm.gd`, `peta/audio_braga.gd`)**:
+  - Pool 18 pejalan kaki (5 `MultiMeshInstance3D` tanpa bayangan, payung otomatis tersembunyi saat hujan dimatikan, reaksi kaget saat didekati kendaraan/kurir berlari).
+  - Pool 6 kendaraan visual ringan tanpa fisika (3 angkot trayek Bandung `01 CICAHEUM`, `02 DAGO`, `05 CIROYOM` dan 3 motor dengan pengendara & lampu depan/rem emissive) berjalan di lajur kiri jalan OSM, bersambung antar-segmen, dan melambat/berhenti otomatis jika kurir atau kendaraan pemain berada di depannya.
+  - Nonaktif penuh (`0 ms`) saat kamera di dalam zona inti (`DETAIL.INTI` / Gang Awal).
+  - `audio_braga.gd` menambahkan sumber mesin kendaraan OSM terdekat dan suara obrolan warga OSM di luar Jalan Braga inti.
+- **Penanda kawasan dinamis (`komponen/minimap_hud.gd`)**: judul minimap mode setempat (`M`) kini mengikuti kawasan/jalan terdekat secara dinamis, disertai banner transisi kawasan di atas layar saat berpindah wilayah.
+
+### Verifikasi & performa (Sedang 1920×1080, Forward+, RTX 3050 Laptop, hujan aktif)
+
+- Uji headless (`--fixed-fps 60`) lolos `gagal=0`: `uji_bandung_hidup.gd` (`plang=11 warga=18 kend=6`), `uji_fasad_osm.gd` (87 chunk, 1298 gedung, 2335 muka, tetangga kembar=0), `uji_koridor_osm.gd` (Braga 275,3 m, Asia Afrika 467,9 m, Alun-alun 893,9 m), `uji_kendarai_osm.gd`, dan `uji_gameplay_osm.gd`.
+- Lintasan motor dingin `z=108..155` melewati `z=120` (`profil_stutter_osm.gd`): `472` frame, `p95=10,38 ms`, `max=12,66 ms`, `0` frame >16,67 ms ([foto](preview/stutter/bandung-hidup-z120.jpg)).
+
+| Titik ukur | FPS rata-rata | Rata-rata (ms) | p95 (ms) | Maks (ms) | Frame >16,67 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gang awal (`awal`) | 71,1 | 14,06 | 16,01 | 20,50 | 6/214 |
+| Lari gang (`gang_lari`) | 85,6 | 11,68 | 13,34 | 14,99 | 0/343 |
+| Lintas Braga (`cyber_lintas`) | 89,0 | 11,24 | 12,62 | 13,81 | 0/356 |
+| Braga utara (`utara`) | 92,2 | 10,84 | 11,66 | 12,37 | 0/277 |
+| Braga selatan (`selatan`) | 83,2 | 12,02 | 14,31 | 17,20 | 2/250 |
+| Taman Braga (`taman_braga`) | 89,9 | 11,12 | 13,81 | 15,85 | 0/270 |
+| Jl. Asia Afrika (`asia_afrika`) | 110,2 | 9,08 | 9,76 | 16,87 | 1/331 |
+| Alun-Alun Bandung (`alun_alun`) | 123,4 | 8,10 | 9,28 | 10,09 | 0/371 |
+
+- Screenshot: [gang awal](preview/bandung-hidup/inti_awal.png), [Taman Braga](preview/bandung-hidup/taman_braga.png), [Jl. Asia Afrika](preview/bandung-hidup/asia_afrika.png), [Alun-Alun Bandung](preview/bandung-hidup/alun_alun.png).

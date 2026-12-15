@@ -6,6 +6,8 @@ const PRESET := preload("res://peta/preset_osm.gd")
 const PLAZA := preload("res://peta/plaza_braga.gd")
 const FASAD := preload("res://peta/fasad_osm.gd")
 const DETAIL := preload("res://peta/detail_osm.gd")
+const KIT := preload("res://bentuk.gd")
+const KEHIDUPAN := preload("res://peta/kehidupan_osm.gd")
 const ANGGARAN_CHUNK_US := 1400
 const JALUR_DATA := "res://assets/peta/osm_braga_asiaafrika.json"
 
@@ -52,8 +54,12 @@ func _ready() -> void:
 	add_child(isi_pemain)
 	muat_json()
 	siapkan_plaza_tetap()
+	siapkan_plang_bandung()
 	kurir = get_node_or_null("../../Kurir") as Node3D
 	perbarui_streaming(true)
+	var kehidupan := KEHIDUPAN.new()
+	kehidupan.name = "KehidupanOSM"
+	add_child(kehidupan)
 
 func muat_json() -> void:
 	var f := FileAccess.open(JALUR_DATA, FileAccess.READ)
@@ -88,6 +94,145 @@ func siapkan_plaza_tetap() -> void:
 			plaza.judul = "BRAGA" if braga else "ALUN-ALUN"
 			plaza.position = lokasi
 			add_child(plaza)
+
+func siapkan_plang_bandung() -> void:
+	var tanda_list: Array = data_osm.get("tanda", [])
+	if tanda_list.is_empty():
+		return
+	var wadah := Node3D.new()
+	wadah.name = "PlangBandung"
+	add_child(wadah)
+
+	var mesh_tiang := CylinderMesh.new()
+	mesh_tiang.top_radius = 0.045
+	mesh_tiang.bottom_radius = 0.055
+	mesh_tiang.height = 3.1
+	mesh_tiang.radial_segments = 10
+	mesh_tiang.rings = 1
+
+	var mat_tiang := StandardMaterial3D.new()
+	mat_tiang.albedo_color = Color("242c38")
+	mat_tiang.roughness = 0.45
+	mat_tiang.metallic = 0.55
+
+	var mat_papan := StandardMaterial3D.new()
+	mat_papan.albedo_color = Color("165c3b")
+	mat_papan.roughness = 0.36
+
+	var mat_bingkai := StandardMaterial3D.new()
+	mat_bingkai.albedo_color = Color("e8ece8")
+	mat_bingkai.roughness = 0.35
+
+	var mat_neon := StandardMaterial3D.new()
+	mat_neon.albedo_color = Color("42fff0")
+	mat_neon.emission_enabled = true
+	mat_neon.emission = Color("42fff0")
+	mat_neon.emission_energy_multiplier = 1.6
+
+	for idx in tanda_list.size():
+		var item: Dictionary = tanda_list[idx]
+		var nama := str(item.get("nama", ""))
+		var p_arr: Array = item.get("pos", [0.0, 0.0])
+		if nama.is_empty() or p_arr.size() < 2:
+			continue
+		var p2 := Vector2(float(p_arr[0]), float(p_arr[1]))
+		var cx := floori(p2.x / chunk_size)
+		var cz := floori(p2.y / chunk_size)
+
+		var jarak_terbaik := INF
+		var titik_terbaik := p2 + Vector2(3.0, 0.0)
+		var yaw := 0.0
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				var chunk: Dictionary = chunks_data.get("%d,%d" % [cx + dx, cz + dz], {})
+				for seg in chunk.get("jalan", []):
+					var a := Vector2(float(seg.a[0]), float(seg.a[1]))
+					var b := Vector2(float(seg.b[0]), float(seg.b[1]))
+					var ab := b - a
+					if ab.length_squared() < 1.0:
+						continue
+					var dekat := Geometry2D.get_closest_point_to_segment(p2, a, b)
+					var d := p2.distance_to(dekat)
+					if d < jarak_terbaik:
+						var u := ab.normalized()
+						var kanan := Vector2(-u.y, u.x)
+						var sisi := 1.0 if (p2 - dekat).dot(kanan) >= 0.0 else -1.0
+						var calon := dekat + kanan * (float(seg.lebar) * 0.5 + 0.95) * sisi
+						if not DETAIL.INTI.grow(0.5).has_point(calon):
+							jarak_terbaik = d
+							titik_terbaik = calon
+							yaw = atan2(u.x, u.y)
+		if jarak_terbaik > 35.0:
+			titik_terbaik = p2 + Vector2(3.0, 0.0)
+			if DETAIL.INTI.grow(0.5).has_point(titik_terbaik):
+				titik_terbaik = p2
+
+		var plang := Node3D.new()
+		plang.name = "Plang_%02d" % idx
+		plang.position = Vector3(titik_terbaik.x, 0.0, titik_terbaik.y)
+		plang.rotation.y = yaw
+		wadah.add_child(plang)
+
+		var tiang := MeshInstance3D.new()
+		tiang.mesh = mesh_tiang
+		tiang.material_override = mat_tiang
+		tiang.position = Vector3(0.0, 1.55, 0.0)
+		tiang.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tiang.visibility_range_end = 48.0
+		tiang.visibility_range_end_margin = 4.0
+		plang.add_child(tiang)
+
+		var teks := nama.to_upper()
+		var lebar_papan := clampf(teks.length() * 0.11 + 0.44, 1.35, 2.55)
+		var mesh_bingkai := BoxMesh.new()
+		mesh_bingkai.size = Vector3(lebar_papan + 0.08, 0.44, 0.045)
+		var bingkai := MeshInstance3D.new()
+		bingkai.mesh = mesh_bingkai
+		bingkai.material_override = mat_bingkai
+		bingkai.position = Vector3(0.0, 2.66, 0.0)
+		bingkai.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bingkai.visibility_range_end = 48.0
+		bingkai.visibility_range_end_margin = 4.0
+		plang.add_child(bingkai)
+
+		var mesh_papan := BoxMesh.new()
+		mesh_papan.size = Vector3(lebar_papan, 0.36, 0.056)
+		var papan := MeshInstance3D.new()
+		papan.mesh = mesh_papan
+		papan.material_override = mat_papan
+		papan.position = Vector3(0.0, 2.66, 0.0)
+		papan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		papan.visibility_range_end = 48.0
+		papan.visibility_range_end_margin = 4.0
+		plang.add_child(papan)
+
+		var mesh_strip := BoxMesh.new()
+		mesh_strip.size = Vector3(lebar_papan, 0.032, 0.062)
+		var strip := MeshInstance3D.new()
+		strip.mesh = mesh_strip
+		strip.material_override = mat_neon
+		strip.position = Vector3(0.0, 2.41, 0.0)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		strip.visibility_range_end = 48.0
+		strip.visibility_range_end_margin = 4.0
+		plang.add_child(strip)
+
+		var skala_font := minf(0.16, (lebar_papan - 0.18) / maxf(1.0, teks.length() * 0.58))
+		for sisi_z in [-1.0, 1.0]:
+			var lbl := Label3D.new()
+			lbl.font = KIT.FONT_DECO
+			lbl.font_size = 96
+			lbl.pixel_size = skala_font / 96.0
+			lbl.outline_size = 0
+			lbl.text = teks
+			lbl.modulate = Color.WHITE
+			lbl.double_sided = false
+			lbl.position = Vector3(0.0, 2.66, 0.032 * sisi_z)
+			if sisi_z < 0.0:
+				lbl.rotation.y = PI
+			lbl.visibility_range_end = 48.0
+			lbl.visibility_range_end_margin = 4.0
+			plang.add_child(lbl)
 
 func data_peta() -> Dictionary:
 	return data_osm

@@ -59,6 +59,11 @@ func tepi_jalan(a: Vector3, b: Vector3, setengah: float) -> void:
 				continue
 			sel_perabot[sel] = true
 			lampu_jalan(p, -kanan * tanda_sisi)
+			var bola_pos := p - u * 1.1
+			if setengah >= 3.5 and p.z >= 330.0 and p.z <= 495.0 and p.x >= -460.0 and p.x <= 80.0 and aman(bola_pos):
+				kotak(Transform3D.IDENTITY, "dinding", bola_pos + Vector3.UP * 0.16, Vector3(0.42, 0.32, 0.42), "383d46")
+				kotak(Transform3D.IDENTITY, "daun", bola_pos + Vector3.UP * 0.56, Vector3(0.56, 0.56, 0.56), "8e8a82")
+				kotak(Transform3D.IDENTITY, "dinding", bola_pos + Vector3.UP * 0.33, Vector3(0.46, 0.04, 0.46), "b89554")
 			var bangku := p + u * 2.0
 			if aman(bangku):
 				kotak(Transform3D(Basis.from_euler(rot), bangku), "dinding", Vector3(0, 0.54, 0), Vector3(0.48, 0.09, 1.6), KAYU)

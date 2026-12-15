@@ -133,7 +133,25 @@ var label_info: Label
 var peta_osm: Node
 var kurir: Node3D
 var wadah: Control
+var banner: PanelContainer
+var label_banner: Label
 var mode := 0
+var kawasan_aktif := ""
+var sisa_banner := 0.0
+var jeda_banner := 0.0
+const RINGKAS_KAWASAN := {
+	"Alun-Alun Kota Bandung": "ALUN-ALUN BANDUNG",
+	"Jalan Asia Afrika": "JL. ASIA AFRIKA",
+	"Gedung Merdeka": "GEDUNG MERDEKA",
+	"Taman Braga": "TAMAN BRAGA",
+	"Jalan Braga": "JL. BRAGA",
+	"Jalan Naripan": "JL. NARIPAN",
+	"Jalan Lembong": "JL. LEMBONG",
+	"Masjid Raya Bandung": "MASJID RAYA",
+	"Taman Cikapundung Riverside": "CIKAPUNDUNG",
+	"Jalan Alun-alun Timur": "ALUN-ALUN TIMUR",
+	"Masjid Al-Imtizaj": "MASJID AL-IMTIZAJ",
+}
 
 func _ready() -> void:
 	layer = 5
@@ -187,6 +205,43 @@ func _ready() -> void:
 		var bounds := siapkan_data_peta(d)
 		kanvas.call_deferred("bangkitkan_tekstur", bounds)
 
+	siapkan_banner_kawasan()
+
+func siapkan_banner_kawasan() -> void:
+	banner = PanelContainer.new()
+	banner.name = "BannerKawasan"
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gaya := StyleBoxFlat.new()
+	gaya.bg_color = Color("0c1320cc")
+	gaya.border_color = Color("42fff088")
+	gaya.set_border_width_all(1)
+	gaya.set_corner_radius_all(6)
+	gaya.content_margin_left = 18
+	gaya.content_margin_right = 18
+	gaya.content_margin_top = 6
+	gaya.content_margin_bottom = 6
+	banner.add_theme_stylebox_override("panel", gaya)
+	banner.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+	var pembungkus := CenterContainer.new()
+	pembungkus.name = "WadahBannerKawasan"
+	pembungkus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pembungkus.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	pembungkus.offset_top = 16
+	pembungkus.offset_bottom = 56
+	add_child(pembungkus)
+	pembungkus.add_child(banner)
+
+	label_banner = Label.new()
+	label_banner.add_theme_font_override("font", FONT_MONO)
+	label_banner.add_theme_font_size_override("font_size", 14)
+	label_banner.add_theme_color_override("font_color", Color("d8f8ff"))
+	label_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.add_child(label_banner)
+	banner.modulate.a = 0.0
+	banner.visible = false
+
 func siapkan_data_peta(d: Dictionary) -> Dictionary:
 	var batas := Rect2()
 	var pertama := true
@@ -223,8 +278,34 @@ func atur_mode(pilihan: int) -> void:
 	wadah.visible = mode != 2
 	kanvas.zoom_jauh = mode == 1
 
-func _process(_dt: float) -> void:
-	if not visible or kanvas == null or mode == 2:
+func nama_kawasan_aktif(pos: Vector3) -> String:
+	if absf(pos.x) < 3.4 and pos.z >= -16.0 and pos.z <= 16.5:
+		return "GANG BRAGA"
+	if pos.x >= -8.0 and pos.x <= 27.0 and pos.z >= -28.0 and pos.z < -15.0:
+		return "SIMPANG CIKAPUNDUNG"
+	if pos.x >= 11.0 and pos.x <= 26.0 and pos.z >= -15.0 and pos.z <= 32.0:
+		return "JL. BRAGA"
+	if pos.x >= -7.0 and pos.x < 12.0 and pos.z > 15.0 and pos.z <= 21.5:
+		return "GANG KEDUA"
+	if kanvas == null or kanvas.tanda.is_empty():
+		return "BANDUNG PUSAT"
+	var p2 := Vector2(pos.x, pos.z)
+	var d2_terbaik := 220.0 * 220.0
+	var nama_terbaik := ""
+	for t in kanvas.tanda:
+		var arr: Array = t.get("pos", [])
+		if arr.size() < 2:
+			continue
+		var d2 := p2.distance_squared_to(Vector2(float(arr[0]), float(arr[1])))
+		if d2 < d2_terbaik:
+			d2_terbaik = d2
+			nama_terbaik = str(t.get("nama", ""))
+	if nama_terbaik.is_empty():
+		return "BANDUNG PUSAT"
+	return str(RINGKAS_KAWASAN.get(nama_terbaik, nama_terbaik.to_upper()))
+
+func _process(dt: float) -> void:
+	if not visible or kanvas == null:
 		return
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
@@ -234,5 +315,30 @@ func _process(_dt: float) -> void:
 		kanvas.pos_pemain = kurir.global_position
 	elif cam != null:
 		kanvas.pos_pemain = cam.global_position
-	label_info.text = "%s  •  M" % ("BRAGA / ASIA AFRIKA" if mode == 0 else "PETA KOTA BANDUNG")
+
+	var kawasan := nama_kawasan_aktif(kanvas.pos_pemain)
+	jeda_banner = maxf(0.0, jeda_banner - dt)
+	if kawasan_aktif.is_empty():
+		kawasan_aktif = kawasan
+	elif kawasan != kawasan_aktif and jeda_banner <= 0.0:
+		kawasan_aktif = kawasan
+		sisa_banner = 2.6
+		jeda_banner = 4.0
+		if label_banner != null:
+			label_banner.text = kawasan
+
+	if banner != null:
+		if sisa_banner > 0.0:
+			sisa_banner = maxf(0.0, sisa_banner - dt)
+			var t_masuk := clampf((2.6 - sisa_banner) / 0.35, 0.0, 1.0)
+			var t_keluar := clampf(sisa_banner / 0.65, 0.0, 1.0)
+			var alpha := minf(t_masuk, t_keluar)
+			banner.modulate.a = alpha
+			banner.visible = alpha > 0.01
+		else:
+			banner.visible = false
+
+	if mode == 2:
+		return
+	label_info.text = "%s  •  M" % (kawasan if mode == 0 else "PETA KOTA BANDUNG")
 	kanvas.queue_redraw()

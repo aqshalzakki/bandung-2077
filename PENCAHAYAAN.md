@@ -138,3 +138,14 @@ lalu redup pada jarak 23–30 m. Papan neon dan hologram di utara dan
 selatan mengandalkan material bercahaya dan lampu jalan yang sudah ada.
 `pantulan_blok_cyber` pada mesh aspal memperlebar lapisan air dan menurunkan
 roughness dengan transisi di kedua ujung Jalan Braga.
+
+## Hujan menyeluruh, plang jalan & lalu lintas OSM
+
+- `cuaca.gd`: `HujanLuar` kini aktif di seluruh koordinat di luar gang
+  pertama (termasuk kawasan barat Alun-alun/Asia Afrika) dan bergerak
+  mengikuti arah hadap serta kecepatan horizontal kamera agar hujan tetap
+  merata saat berkendara.
+- `peta/peta_osm.gd` (`PlangBandung`) dan `peta/kehidupan_osm.gd`: plang
+  nama jalan Bandung memakai strip emissive cyan tipis, sedangkan kendaraan
+  OSM memakai lampu depan dan lampu rem emissive (terang saat mengerem)
+  tanpa menambah `OmniLight3D` atau bayangan.

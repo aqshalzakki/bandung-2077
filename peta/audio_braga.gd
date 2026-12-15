@@ -15,6 +15,7 @@ const SENYAP := -60.0
 var kurir: CharacterBody3D
 var hujan: GPUParticles3D
 var pejalan: Node
+var kehidupan_osm: Node
 var pemutar_hujan: AudioStreamPlayer
 var pemutar_kota: AudioStreamPlayer
 var radio: AudioStreamPlayer3D
@@ -24,6 +25,7 @@ var masak_gerobak: AudioStreamPlayer3D
 var ramai_gerobak: AudioStreamPlayer3D
 var ramai_gang: AudioStreamPlayer3D
 var radio_gang: AudioStreamPlayer3D
+var mesin_osm: AudioStreamPlayer3D
 var mesin: Array[AudioStreamPlayer3D] = []
 var hitung_langkah := 0
 var jarak_langkah := 0.0
@@ -37,6 +39,7 @@ func _ready() -> void:
 	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
 	hujan = get_node_or_null("../../../Cuaca/Hujan") as GPUParticles3D
 	pejalan = get_tree().get_first_node_in_group("pejalan_braga")
+	kehidupan_osm = get_tree().get_first_node_in_group("kehidupan_osm")
 	if kurir != null:
 		var semua_rangka := kurir.find_children("*", "Skeleton3D", true, false)
 		if not semua_rangka.is_empty():
@@ -78,6 +81,7 @@ func _ready() -> void:
 		var audio := buat_pemutar("BunyiMesin", suara_kendaraan, 18.0, kendaraan)
 		audio.position.y = 0.62
 		mesin.append(audio)
+	mesin_osm = buat_pemutar("MesinOSM", suara_kendaraan, 22.0, self)
 
 func sebagai_loop(sumber: AudioStream) -> AudioStream:
 	if sumber is AudioStreamOggVorbis:
@@ -124,6 +128,20 @@ func _physics_process(dt: float) -> void:
 		var dekat := audio.global_position.distance_squared_to(posisi) < 324.0
 		redam(audio, dekat, -26.0 + laju * 1.3, dt)
 
+	if kehidupan_osm == null:
+		kehidupan_osm = get_tree().get_first_node_in_group("kehidupan_osm")
+	var info_osm := {"aktif": false}
+	if kehidupan_osm != null:
+		info_osm = kehidupan_osm.info_mesin_terdekat(posisi)
+	if bool(info_osm.get("aktif", false)):
+		var laju_osm := float(info_osm.get("laju", 0.0))
+		var motor_osm := bool(info_osm.get("motor", false))
+		mesin_osm.global_position = info_osm.get("pos", posisi)
+		mesin_osm.pitch_scale = (1.30 if motor_osm else 0.88) + laju_osm * 0.065
+		redam(mesin_osm, true, -27.0 + minf(laju_osm, 8.5) * 0.9, dt)
+	else:
+		redam(mesin_osm, false, SENYAP, dt)
+
 	var titik_obrolan := Vector3.ZERO
 	if di_braga and pejalan != null:
 		var jarak_terbaik := 56.25
@@ -132,6 +150,8 @@ func _physics_process(dt: float) -> void:
 			if jarak < jarak_terbaik:
 				jarak_terbaik = jarak
 				titik_obrolan = titik
+	elif not di_braga and kehidupan_osm != null:
+		titik_obrolan = kehidupan_osm.posisi_obrolan_terdekat(posisi)
 	var ngobrol := titik_obrolan != Vector3.ZERO
 	if ngobrol:
 		obrolan.global_position = titik_obrolan
