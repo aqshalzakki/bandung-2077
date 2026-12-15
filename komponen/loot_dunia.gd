@@ -7,6 +7,7 @@ const SFX_EPIK := preload("res://assets/audio/senjata/loot_epik.ogg")
 const SFX_AMBIL := preload("res://assets/audio/senjata/loot_ambil.ogg")
 
 var item: Dictionary = {}
+var sudah_bangun := false
 var vel := Vector3.ZERO
 var y_lantai := 0.05
 var mendarat := false
@@ -29,6 +30,10 @@ func inisialisasi(data_item: Dictionary, pos_awal: Vector3, arah_lontar: Vector3
 	if a.length_squared() < 0.01:
 		a = Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
 	vel = a.normalized() * randf_range(1.4, 2.2) + Vector3(0.0, randf_range(2.4, 3.2), 0.0)
+	if is_node_ready() and not sudah_bangun:
+		sudah_bangun = true
+		bangun_visual()
+		_bunyikan_drop()
 
 func _cari_tinggi_lantai(pos: Vector3) -> float:
 	var ruang := get_world_3d().direct_space_state if is_inside_tree() else null
@@ -42,8 +47,10 @@ func _cari_tinggi_lantai(pos: Vector3) -> float:
 func _ready() -> void:
 	add_to_group("loot_dunia")
 	kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
-	bangun_visual()
-	_bunyikan_drop()
+	if not item.is_empty() and not sudah_bangun:
+		sudah_bangun = true
+		bangun_visual()
+		_bunyikan_drop()
 
 func _warna_item() -> Color:
 	return Color(str(item.get("warna_hex", "39E58C")))

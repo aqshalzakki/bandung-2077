@@ -585,28 +585,30 @@
     "file": "assets/audio/senjata/smg_tembak.ogg",
     "author": "The Free Firearm Sound Library (CC0)",
     "source_page": "https://github.com/buddingmonkey/FreeFirearmsSFXLibrary",
-    "source_file": "Master Tracks/PPSh/P_0.wav",
+    "source_file": "Prepared SFX/PPSh/P_16P.wav",
     "license": "CC0-1.0",
-    "source_sha256": "fb02d60d729d70b3da56727f0541e0b62c69cc25ee0ab88b657ce120a36f2404",
-    "sha256": "ab77b3e48f496312ad67f51e4fd686e8044e19b454846b89280f7c167f01a185",
+    "source_sha256": "3fe0a0774d8283ca977ca6b9446f21c16bb64bd67ff9815719fe33f0153954ab",
+    "sha256": "49d9f57302dde45891a3eef5cf6abc453724ea6f14ce1e43a7091a0c76348696",
     "duration": 0.28,
     "channels": 1,
     "processing": {
-      "filters": "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.002,atrim=0:0.28,asetpts=PTS-STARTPTS,equalizer=f=130:t=q:w=1.0:g=5,equalizer=f=3200:t=q:w=1.2:g=4,afade=t=out:st=0.19:d=0.09,alimiter=limit=0.90"
+      "start": 5.37,
+      "duration": 0.28,
+      "filters": "atrim=5.3700:5.6500,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.002,afade=t=out:st=0.230:d=0.05,alimiter=limit=0.92"
     }
   },
   {
     "file": "assets/audio/senjata/shotgun_tembak.ogg",
     "author": "The Free Firearm Sound Library (CC0)",
     "source_page": "https://github.com/buddingmonkey/FreeFirearmsSFXLibrary",
-    "source_file": "Master Tracks/Mossberg/N_0.wav",
+    "source_file": "Prepared SFX/Mossberg/N_26P.wav",
     "license": "CC0-1.0",
-    "source_sha256": "b48e14c89349232c409c07f95b3445bf8c46aaf8c1b15f06317ac6d2859085d2",
-    "sha256": "baf1a7ec92e2acdedf36065afabd6673b66951c7787ab709a52b9aaf38e228a7",
-    "duration": 0.78,
+    "source_sha256": "311a5b016bebc21e7d812ef0756174fbdc77454229512bd5a64101ec055e8807",
+    "sha256": "3e05f323f2df9c884f1723c436ae8ba14569b0f4d14a0135fa15461d8181a405",
+    "duration": 0.9,
     "channels": 1,
     "processing": {
-      "filters": "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.002,atrim=0:0.78,asetpts=PTS-STARTPTS,equalizer=f=85:t=q:w=1.0:g=8,equalizer=f=2400:t=q:w=1.1:g=4,afade=t=out:st=0.60:d=0.18,alimiter=limit=0.94"
+      "filters": "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.002,atrim=0:0.9,asetpts=PTS-STARTPTS,alimiter=limit=0.92"
     }
   },
   {
