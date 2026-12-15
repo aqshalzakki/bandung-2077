@@ -41,3 +41,5 @@ Pemetaan berkas dan pengolahan lengkap: [MATERIAL.md](MATERIAL.md) dan [manifest
 
 - **alphatone** — [Electronic Engine Idle 1](https://freesound.org/people/alphatone/sounds/561789/), CC0 1.0.
 - **faxcorp** — [Electricity Game Sound Pack](https://opengameart.org/content/electricity-game-sound-pack), CC0 1.0.
+
+- **IENBA** — [Electric Scooter](https://freesound.org/people/IENBA/sounds/697379/), **CC0 1.0**; suara motor aktif pilihan pengguna.

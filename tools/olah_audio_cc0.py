@@ -106,7 +106,7 @@ build("kendaraan", "loop_generator_1.mp3", "YCbCr", "https://opengameart.org/con
       loop=0.24, filters="highpass=f=60,lowpass=f=2400", rms=-19)
 for nama, sumber, pembuat, halaman, awal, panjang, saring in [
     ("mobil", "mesin_elektronik_alphatone.mp3", "alphatone", "https://freesound.org/people/alphatone/sounds/561789/", 5.3, 3.6, "highpass=f=90,lowpass=f=2100"),
-    ("motor", "charge.wav", "faxcorp", "https://opengameart.org/content/electricity-game-sound-pack", 0.2, 3.0, "highpass=f=260,lowpass=f=3200,acompressor=threshold=0.08:ratio=4:attack=5:release=80:makeup=1"),
+    ("motor", "scooter_ienba.mp3", "IENBA", "https://freesound.org/people/IENBA/sounds/697379/", 3.0, 3.2, "highpass=f=100,lowpass=f=6500"),
     ("angkot", "loop_generator_1.mp3", "YCbCr", "https://opengameart.org/content/generator-loop", 0, 5.0, "highpass=f=55,lowpass=f=1450"),
 ]:
     build(f"mesin_{nama}_diam", sumber, pembuat, halaman, start=awal, duration=panjang,

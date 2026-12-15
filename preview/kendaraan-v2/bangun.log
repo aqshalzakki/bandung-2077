@@ -1,0 +1,26 @@
+D:\Learn\Projects\experiment\Games\Bandung2077\assets\vehicles\buat_kendaraan.py:22: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+Extensions: writing cache failed ([Errno 13] Permission denied: 'C:\\Users\\devso\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions\\.cache\\compat.dat').
+VEHICLE_MESH_OK parts=7 total_tris=13220
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+21:18:02 | INFO: Starting glTF 2.0 export
+21:18:02 | INFO: Extracting primitive: AngkotBodi
+21:18:02 | INFO: Primitives created: 7
+21:18:02 | INFO: Extracting primitive: MobilBodi
+21:18:02 | INFO: Primitives created: 9
+21:18:02 | INFO: Extracting primitive: MobilPintuKiri
+21:18:02 | INFO: Primitives created: 4
+21:18:02 | INFO: Extracting primitive: MotorBodi
+21:18:02 | INFO: Primitives created: 8
+21:18:02 | INFO: Extracting primitive: MotorStang
+21:18:02 | INFO: Primitives created: 8
+21:18:02 | INFO: Extracting primitive: RodaMobil
+21:18:02 | INFO: Primitives created: 4
+21:18:02 | INFO: Extracting primitive: RodaMotor
+21:18:02 | INFO: Primitives created: 4
+21:18:02 | INFO: Finished glTF 2.0 export in 0.16413354873657227 s
+
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

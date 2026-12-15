@@ -6,6 +6,11 @@ func _initialize() -> void:
 	rekam.call_deferred()
 
 func rekam() -> void:
+	var folder := "res://preview/mesin-berbeda/"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out="):
+			folder = arg.trim_prefix("--out=").trim_suffix("/") + "/"
+	DirAccess.make_dir_recursive_absolute(folder)
 	var dunia := Node3D.new()
 	root.add_child(dunia)
 	var kamera := Camera3D.new()
@@ -49,7 +54,7 @@ func rekam() -> void:
 		wav.mix_rate = roundi(AudioServer.get_mix_rate())
 		wav.data = rekaman
 		var nama: String = ["mobil", "motor", "angkot"][jenis]
-		var hasil := wav.save_to_wav("res://preview/mesin-berbeda/" + nama + ".wav")
+		var hasil := wav.save_to_wav(folder + nama + ".wav")
 		print("REKAM_MESIN ", nama, " bytes=", rekaman.size(), " peak=", peak, " simpan=", hasil)
 		if peak <= 0.0001 or peak >= 1.0 or hasil != OK:
 			quit(1)

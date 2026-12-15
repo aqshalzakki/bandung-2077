@@ -491,3 +491,14 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
 - Putaran harus bisa dikelilingi: titik (0,-13) → (0,-19.5) → (18,-18) →
   (18,17.3) → (0,17.5) → (0,13) → awal, tanpa jatuh, dan kurir yang didorong
   ke tiap barikade/pagar/blok tidak boleh tembus.
+
+
+### Kendaraan versi 2 (review 15 Desember 2026)
+
+Model aktif assets/vehicles/kendaraan_cyber.glb dibangun melalui
+buat_kendaraan.py + desain_kendaraan_v2.py: 7 mesh, 13.220 segitiga,
+7 nama/pivot rig lama dipertahankan. Mobil coupe dan motor streetfighter
+orisinal memakai pelek non-emissive dan ban/jok tersendiri. Bodi angkot tetap,
+pelek shared ikut berubah. Suara motor memakai Electric Scooter oleh IENBA
+(CC0), pilihan pengguna; lihat MATERIAL.md dan SUMBER.json. Foto, audio, dan
+hasil uji tahap ada di preview/kendaraan-v2 serta PROGRESS.md. Menunggu review.

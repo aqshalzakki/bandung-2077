@@ -154,3 +154,14 @@ roughness dengan transisi di kedua ujung Jalan Braga.
   kutipan Asia Afrika, menara kembar Masjid Raya Bandung, plakat KAA, serta
   halte TMB hanya memakai permukaan emissive dan batch tanpa bayangan (`0`
   lampu dinamis tambahan).
+
+
+## Material kendaraan versi 2
+
+Mobil dan motor memakai geometri baru dari desain_kendaraan_v2.py. Aksen emisi
+memakai slot Aksen/Depan/Rem yang sama, tetapi pelek sekarang logam tanpa emisi
+sehingga roda tidak menjadi lingkaran neon. Ban dan jok memakai material matte,
+suspensi dan pelek memakai logam dengan roughness sedang. Tidak menambah atau
+mengubah lampu kendaraan/environment game. Foto studio di preview/kendaraan-v2
+memakai lampu, SSAO dan bayangan khusus untuk memeriksa bentuk; foto game_*
+menggunakan pencahayaan game sebenarnya. Angka FPS diambil dari game.

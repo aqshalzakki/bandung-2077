@@ -600,3 +600,40 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
 - Analisis keenam file: RMS −18,98 sampai −20,43 dBFS, tanpa clipping atau
   jeda senyap. Rekaman pemutar juga diperiksa peak <1. Rasa suara tetap
   memerlukan telinga pengguna. Tidak commit/push; berhenti untuk review.
+
+## Suara IENBA dan desain kendaraan versi 2 — siap dicek
+
+- Pengguna memilih Electric Scooter oleh IENBA (CC0), lalu meminta desain
+  motor/mobil diperbaiki dengan daftar kendaraan Cyberpunk 2077 GamesAtlas
+  sebagai referensi. Model baru orisinal proyek; tidak mengambil aset game itu.
+- Dua loop motor memakai rekaman asli detik 3,0–6,2 dari IENBA, bukan bagian
+  olahan sci-fi paruh kedua. Hasil loop 3 detik, crossfade 0,2 detik; parameter
+  gas/laju, level mesin, hujan, dan klakson tetap. Sumber dan SHA-256 diperbarui
+  pada assets/audio/SUMBER.json; lisensi dan kredit pada MATERIAL.md/CREDITS.md.
+- Mobil menjadi coupe bersudut dengan lengkung roda, kabin/kaca menyempit,
+  fender berlapis, rumah lampu, side skirt, gagang pintu dan spoiler. Motor
+  menjadi streetfighter dengan fairing, baterai, rangka, swingarm, suspensi,
+  dan spion. Roda memakai ban gelap dan pelek logam, tanpa cakram neon besar.
+- Pembangun Blender: assets/vehicles/buat_kendaraan.py memanggil
+  desain_kendaraan_v2.py. GLB: 7 mesh tetap, 13 material, 13.220 segitiga
+  (sebelum 5.764), 487 KB. Nama/pivot pintu, grip, poros stang, dan titik roda
+  mengikuti rig lama. Bodi angkot tetap, pelek shared ikut baru. Tidak mengubah
+  collision, massa, kemudi, animasi karakter, atau lampu runtime.
+- Regresi pengendaraan motor/mobil: naik, berjalan, rem, turun, kontak roda
+  dan kamera kembali; gagal=0. Uji gameplay kerusakan tingkat 1–3, material
+  kaca/lampu, pool pecahan, dan darah; gagal=0. Uji 25 aset audio gagal=0.
+  Analisis suara motor: RMS sekitar −19 dBFS, tanpa clipping/jeda senyap.
+- Sedang 1920×1080 RTX 3050, sampel kamera tetap 3 detik: gang 78,2 → 100,0 FPS
+  (12,79 → 10,00 ms); sudut motor 88,0 → 112,2 FPS (11,37 → 8,91 ms).
+  Sesudah p95 12,02/10,83 ms; maksimum 13,40/15,10 ms, nol frame >16,67 ms.
+  Perbedaan GPU/simulasi/jumlah objek tidak diisolasi, jadi angka ini hanya
+  memastikan target pada dua sampel, bukan bukti peningkatan FPS akibat model.
+- Preview studio depan/belakang dan foto di game: preview/kendaraan-v2/.
+  Studio memakai pencahayaan/bayangan khusus agar bentuk terbaca, sedangkan
+  game_MotorBraga.png dan game_MobilBraga.png memakai dunia asli.
+  Audio modul motor yang terpasang: preview/kendaraan-v2/motor_ienba.wav
+  (diam 0–2 dtk, gas 2–5, lepas gas 5–7; tanpa hujan/kota).
+- Blender mencatat cache ekstensi tidak dapat ditulis dan peringatan use_nodes
+  akan dihapus di Blender 6; ekspor GLB dan impor Godot berhasil. Uji kendarai
+  lama kadang mencatat resource audio masih dipakai saat shutdown; tidak ada
+  kegagalan uji gameplay. Belum commit/push. Berhenti untuk review pengguna.

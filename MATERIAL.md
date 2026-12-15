@@ -116,7 +116,19 @@ laporan historis tidak lagi menggambarkan file audio aktif.
 
 ## Model kendaraan cyberpunk (`assets/vehicles/kendaraan_cyber.glb`)
 
-Dibuat prosedural di proyek dengan [buat_kendaraan.py](assets/vehicles/buat_kendaraan.py) (Blender 5.3 headless, tanpa aset eksternal, lisensi milik proyek). Berisi 5 mesh halus (`MobilBodi`, `MobilPintuKiri`, `MotorBodi`, `RodaMobil`, `RodaMotor`, total 3.404 segitiga) dengan 6 slot material (`Bodi`, `Gelap`, `Kaca`, `Aksen`, `Depan`, `Rem`) untuk `komponen/KendaraanKendarai.tscn`.
+Dibuat prosedural di proyek dengan [buat_kendaraan.py](assets/vehicles/buat_kendaraan.py)
+dan [desain_kendaraan_v2.py](assets/vehicles/desain_kendaraan_v2.py), Blender 5.3
+headless, lisensi milik proyek. Versi aktif berisi 7 mesh: `MobilBodi`,
+`MobilPintuKiri`, `MotorBodi`, `MotorStang`, `AngkotBodi`, `RodaMobil`, `RodaMotor`;
+13.220 segitiga dan 13 material. Nama/pivot mengikuti rig Godot lama.
+Bodi mobil menjadi coupe bersudut, kaca mengikuti kabin, fender memiliki
+lengkung roda terbuka, pintu kiri tetap mesh terpisah. Motor memiliki fairing
+berlapis, baterai, rangka, swingarm, suspensi, grip dan spion. Ban gelap, pelek
+logam berjari/turbin dan jok matte memakai material tersendiri; pendar dibatasi
+pada lampu dan penanda kecil. Geometri asli proyek, tanpa aset/model/tekstur
+Cyberpunk 2077 yang disalin. [Daftar kendaraan GamesAtlas](https://www.gamesatlas.com/cyberpunk-2077/vehicles/)
+dari pengguna hanya menjadi acuan arah visual. Tidak menambah lampu runtime.
+Bodi angkot tetap, sedangkan roda mobil yang dipakainya ikut memakai pelek baru.
 
 ## Shader sorot kabut lampu (`material/sorot_kabut.gdshader`)
 
@@ -220,7 +232,7 @@ Seluruh aset berikut dibuat langsung di dalam proyek (tanpa aset luar berhak cip
 | Resource | Pemakaian | Sumber |
 |---|---|---|
 | `assets/characters/npc_warga.glb` | Model NPC organik (1.784 segitiga) untuk pejalan kaki Braga, Gang Pertama, pengunjung kafe, dan pengendara motor lalu lintas. | Dibuat prosedural oleh `assets/characters/buat_npc.py` (Blender 5.3). |
-| `assets/vehicles/kendaraan_cyber.glb` | 7 mesh kendaraan beveled cyberpunk (`MobilBodi`, `PintuKiri`, `AngkotBodi`, `MotorBodi`, `MotorStang`, `RodaMobil`, `RodaMotor`, total 5.564 segitiga) untuk kendaraan yang bisa dikendarai maupun 5 kendaraan lalu lintas aktif. | Dibuat prosedural oleh `assets/vehicles/buat_kendaraan.py` (Blender 5.3). |
+| `assets/vehicles/kendaraan_cyber.glb` | 7 mesh kendaraan beveled cyberpunk (`MobilBodi`, `MobilPintuKiri`, `AngkotBodi`, `MotorBodi`, `MotorStang`, `RodaMobil`, `RodaMotor`, total 13.220 segitiga) untuk kendaraan yang bisa dikendarai maupun 5 kendaraan lalu lintas aktif. | Dibuat prosedural oleh `assets/vehicles/buat_kendaraan.py` (Blender 5.3). |
 | `material/langit_malam.gdshader` | Shader langit malam Bandung 2077 dengan awan hujan bergerak & pendar kota (`!AT_CUBEMAP_PASS` agar ringan). | Shader asli proyek. |
 | `material/sorot_kabut.gdshader` | Kerucut cahaya aditif Fresnel untuk lampu jalan dan lampu klasik. | Shader asli proyek. |
 | `material/darah.gdshader` + `komponen/efek_gore.gd` | Shader genangan darah mengilap prosedural dan pengelola pool partikel semburan darah + decal genangan. | Shader dan modul asli proyek. |
@@ -270,14 +282,14 @@ bukan sekadar mengubah pitch satu berkas. Enam OGG mono 44,1 kHz baru:
 |---|---|---|
 | `assets/audio/braga/mesin_mobil_diam.ogg` | [alphatone](https://freesound.org/people/alphatone/sounds/561789/) | 3.4 dtk |
 | `assets/audio/braga/mesin_mobil_beban.ogg` | [alphatone](https://freesound.org/people/alphatone/sounds/561789/) | 3.4 dtk |
-| `assets/audio/braga/mesin_motor_diam.ogg` | [faxcorp](https://opengameart.org/content/electricity-game-sound-pack) | 2.8 dtk |
-| `assets/audio/braga/mesin_motor_beban.ogg` | [faxcorp](https://opengameart.org/content/electricity-game-sound-pack) | 2.8 dtk |
+| `assets/audio/braga/mesin_motor_diam.ogg` | [IENBA](https://freesound.org/people/IENBA/sounds/697379/) | 3.0 dtk |
+| `assets/audio/braga/mesin_motor_beban.ogg` | [IENBA](https://freesound.org/people/IENBA/sounds/697379/) | 3.0 dtk |
 | `assets/audio/braga/mesin_angkot_diam.ogg` | [YCbCr](https://opengameart.org/content/generator-loop) | 4.8 dtk |
 | `assets/audio/braga/mesin_angkot_beban.ogg` | [YCbCr](https://opengameart.org/content/generator-loop) | 4.8 dtk |
 
 Mobil memakai bagian nada stabil Electronic Engine Idle 1 oleh alphatone
-(dari MP3 kualitas tinggi yang disediakan Freesound). Motor memakai Charge
-oleh faxcorp, disaring dan dikompres untuk penggerak ringan. Angkot memakai
+(dari MP3 kualitas tinggi yang disediakan Freesound). Motor kini memakai Electric Scooter oleh IENBA, dipilih pengguna setelah preview;
+bagian rekaman asli pada detik 3,0–6,2, bukan versi sci-fi di paruh kedua. Angkot memakai
 Generator (loop) oleh YCbCr dengan frekuensi lebih rendah. Ini desain suara
 kendaraan listrik fiktif, bukan rekaman model kendaraan nyata. Loop disambung
 dengan crossfade 0,2 detik; lapisan idle lebih teredam dan lapisan beban lebih
@@ -295,3 +307,16 @@ saat kendaraannya dibajak. Mix hujan (−25,5/−23 dB), klakson tahan, dan bata
 level mesin yang sudah disetujui tetap dipakai. `kendaraan.ogg` disimpan
 sebagai aset lama dan tidak lagi dirujuk scene/kode runtime. Manifest memuat
 25 aset (24 aktif + satu mesin lama).
+
+### Suara motor pilihan pengguna: Electric Scooter — IENBA
+
+Dua loop motor aktif diganti dengan bagian rekaman putaran roda skuter listrik
+asli dari [Electric Scooter](https://freesound.org/people/IENBA/sounds/697379/),
+**IENBA, CC0 1.0**, dipublikasikan 25 Juli 2023. Diunduh dari versi MP3 kualitas
+tinggi yang disediakan Freesound. Potongan 3,0–6,2 detik, crossfade 0,2 detik,
+mono 44,1 kHz; hasil masing-masing 3,0 detik. Idle lowpass 1.300 Hz, beban
+lowpass 6.500 Hz, highpass 100 Hz. Target RMS −19 dBFS dan peak maksimum −3 dBFS.
+Sumber/hash baru ada di SUMBER.json; bangun ulang lewat olah_audio_cc0.py.
+Suara Charge lama sudah tidak dipakai. Volume hujan/mesin dan klakson tahan
+mengikuti mix yang sebelumnya disetujui. Sampel demo tahap sebelumnya masih
+menggunakan suara motor lama.

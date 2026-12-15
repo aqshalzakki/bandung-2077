@@ -1,0 +1,14 @@
+[
+  {
+    "file": "assets/audio/braga/mesin_motor_diam.ogg",
+    "peak": 0.397075891494751,
+    "rms_db": -18.986400604248047,
+    "min_rms_50ms": 0.07088609039783478
+  },
+  {
+    "file": "assets/audio/braga/mesin_motor_beban.ogg",
+    "peak": 0.4254644215106964,
+    "rms_db": -19.0207462310791,
+    "min_rms_50ms": 0.07174065709114075
+  }
+]
