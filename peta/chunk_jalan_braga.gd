@@ -107,11 +107,10 @@ func dekorasi_khas_braga() -> void:
 	var f := Transform3D.IDENTITY
 	var aksen := ["e85d4a", "36b8c4", "ebb938", "8f5cd9", "52b86a", "f07090"]
 
-	# 1. Tiga lapak lukisan trotoar khas Jalan Braga menempel di tepi dinding.
+	# 1. Dua lapak lukisan trotoar khas Jalan Braga di dinding yang kosong.
 	var lapak_titik := [
 		[12.18, -1.5, PI * 0.5],
-		[12.18, 11.2, PI * 0.5],
-		[23.82, 1.5, -PI * 0.5],
+		[23.82, -7.5, -PI * 0.5],
 	]
 	for k_idx in lapak_titik.size():
 		var item: Array = lapak_titik[k_idx]
@@ -132,15 +131,32 @@ func dekorasi_khas_braga() -> void:
 				var atas := Vector3(lx + keluar * 0.04, 0.92, pz + s)
 				d.link(f, "tabung", dasar, atas, 0.032, "3d281b")
 
-	# 2. Bollard besi cor klasik sepanjang kerb trotoar (hindari mulut gang kedua z 14.5..20.0).
+	# 2. Bollard besi cor klasik sepanjang kerb trotoar (jaga jarak dari lampu, bangku, pot, sampah, motor, & gang kedua).
+	var halang_barat := [-10.0, 0.0, 10.0, 23.0, -7.2, 13.2]
+	var bangku_barat := [-5.0, 5.0, 26.0]
+	var halang_timur := [-5.0, 5.0, 15.0, 25.0, 12.2, -11.5, 7.6, 9.2]
 	for side_x in [13.84, 22.16]:
+		var sx := float(side_x)
+		var barat := sx < 18.0
 		for i in 10:
 			var bz := -13.0 + i * 4.5
-			if side_x < 18.0 and bz >= 14.5 and bz <= 20.0:
+			if barat and bz >= 14.5 and bz <= 20.0:
 				continue
-			d.link(f, "tabung", Vector3(side_x, 0.08, bz), Vector3(side_x, 0.68, bz), 0.11, "1c2129")
-			d.piece(f, "dinding", Vector3(side_x, 0.56, bz), Vector3(0.14, 0.04, 0.14), "c8a052")
-			d.piece(f, "daun", Vector3(side_x, 0.72, bz), Vector3(0.15, 0.15, 0.15), "28303b")
+			var bentrok := false
+			for hz in (halang_barat if barat else halang_timur):
+				if absf(bz - float(hz)) < 1.45:
+					bentrok = true
+					break
+			if not bentrok and barat:
+				for bkz in bangku_barat:
+					if absf(bz - float(bkz)) < 1.65:
+						bentrok = true
+						break
+			if bentrok:
+				continue
+			d.link(f, "tabung", Vector3(sx, 0.08, bz), Vector3(sx, 0.68, bz), 0.11, "1c2129")
+			d.piece(f, "dinding", Vector3(sx, 0.56, bz), Vector3(0.14, 0.04, 0.14), "c8a052")
+			d.piece(f, "daun", Vector3(sx, 0.72, bz), Vector3(0.15, 0.15, 0.15), "28303b")
 
 	# 3. Tempat sampah pilah 3 warna khas Bandung di tepi kerb.
 	for ts in [[13.68, -7.2], [22.32, 12.2]]:

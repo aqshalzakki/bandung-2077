@@ -16,10 +16,13 @@ var warna_toko := {}
 var ruas: Array[Vector4] = []
 var lebar_ruas := PackedFloat32Array()
 var tapak_gedung: Array[PackedVector2Array] = []
+var zona_larangan: Array[Vector3] = []
+var benda_terpasang: Array[Vector3] = []
 var sel_perabot := {}
 var jumlah_toko := 0
 
 func mulai() -> void:
+	benda_terpasang.clear()
 	detail = DETAIL.instantiate()
 	add_child(detail)
 
@@ -41,6 +44,25 @@ func aman(p: Vector3) -> bool:
 			return false
 	return true
 
+func aman_ruang(p: Vector3, radius: float) -> bool:
+	if not aman(p):
+		return false
+	var r_tepi := radius * 0.85
+	for d in [Vector3(r_tepi, 0.0, 0.0), Vector3(-r_tepi, 0.0, 0.0), Vector3(0.0, 0.0, r_tepi), Vector3(0.0, 0.0, -r_tepi)]:
+		if not aman(p + d):
+			return false
+	var p2 := Vector2(p.x, p.z)
+	for zona in zona_larangan:
+		if p2.distance_squared_to(Vector2(zona.x, zona.y)) < pow(radius + zona.z, 2):
+			return false
+	for benda in benda_terpasang:
+		if p2.distance_squared_to(Vector2(benda.x, benda.y)) < pow(radius + benda.z, 2):
+			return false
+	return true
+
+func daftar_benda(p: Vector3, radius: float) -> void:
+	benda_terpasang.append(Vector3(p.x, p.z, radius))
+
 func tepi_jalan(a: Vector3, b: Vector3, setengah: float) -> void:
 	var panjang := a.distance_to(b)
 	if panjang < 2.0:
@@ -53,50 +75,70 @@ func tepi_jalan(a: Vector3, b: Vector3, setengah: float) -> void:
 		var tengah := a.lerp(b, (i + 0.5) / jumlah)
 		var sisi := 1.0 if posmod(floori(tengah.x / 18.0) + floori(tengah.z / 18.0), 2) == 0 else -1.0
 		for tanda_sisi in [sisi, -sisi]:
-			var p: Vector3 = tengah + kanan * tanda_sisi * (setengah + 0.65)
+			var s_sign := float(tanda_sisi)
+			var p: Vector3 = tengah + kanan * s_sign * (setengah + 0.65)
 			var sel := Vector2i(floori(p.x / 11.0), floori(p.z / 11.0))
-			if sel_perabot.has(sel) or not aman(p):
+			if sel_perabot.has(sel) or not aman_ruang(p, 0.75):
 				continue
 			sel_perabot[sel] = true
 			var heritage := setengah >= 3.0 or (p.z >= 25.0 and p.z <= 520.0 and p.x >= -460.0 and p.x <= 180.0)
 			if heritage:
-				lampu_klasik_bandung(p, -kanan * tanda_sisi)
+				lampu_klasik_bandung(p, -kanan * s_sign)
 			else:
-				lampu_jalan(p, -kanan * tanda_sisi)
+				lampu_jalan(p, -kanan * s_sign)
+			daftar_benda(p, 0.75)
+
 			if setengah >= 3.5 and p.z >= 330.0 and p.z <= 505.0 and p.x >= -460.0 and p.x <= 80.0:
-				for geser_u in [-1.1, 3.8]:
+				for geser_u in [-1.4, 6.2]:
 					var bola_pos := p + u * float(geser_u)
-					if aman(bola_pos):
+					if aman_ruang(bola_pos, 0.65):
 						bola_batu_asia_afrika(bola_pos)
-			if p.x >= 10.0 and p.x <= 125.0 and p.z >= 32.0 and p.z <= 285.0:
-				var bol_pos := p - u * 1.0
-				if aman(bol_pos):
+						daftar_benda(bola_pos, 0.65)
+
+			var di_braga_osm := p.x >= 10.0 and p.x <= 125.0 and p.z >= 32.0 and p.z <= 285.0
+			if di_braga_osm:
+				var bol_pos := p - u * 1.3
+				if aman_ruang(bol_pos, 0.50):
 					bollard_klasik(bol_pos)
-				if posmod(floori(p.z / 12.0), 2) == 0:
-					var spot_lukis: Vector3 = p + kanan * float(tanda_sisi) * 0.55 - u * 1.8
-					if aman(spot_lukis):
-						lapak_lukisan(spot_lukis, -kanan * float(tanda_sisi), u)
-				else:
-					var spot_kafe: Vector3 = p + kanan * float(tanda_sisi) * 0.45 - u * 1.8
-					if aman(spot_kafe):
-						meja_kafe(spot_kafe, rot.y)
+					daftar_benda(bol_pos, 0.50)
+				var spot: Vector3 = p - u * 3.4 + kanan * s_sign * 0.45
+				if aman_ruang(spot, 1.20):
+					if posmod(floori(p.z / 12.0), 2) == 0:
+						lapak_lukisan(spot, -kanan * s_sign, u)
+					else:
+						meja_kafe(spot, rot.y)
+					daftar_benda(spot, 1.20)
+
+			var bangku := p + u * 2.3
+			if aman_ruang(bangku, 1.15):
+				var f_bangku := Transform3D(Basis.from_euler(rot), bangku)
+				kotak(f_bangku, "dinding", Vector3(0.0, 0.54, 0.0), Vector3(0.48, 0.09, 1.6), KAYU)
+				kotak(f_bangku, "dinding", Vector3(-0.22 * s_sign, 0.78, 0.0), Vector3(0.09, 0.43, 1.6), KAYU)
+				for kaki in [-0.58, 0.58]:
+					kotak(f_bangku, "dinding", Vector3(0.0, 0.29, kaki), Vector3(0.26, 0.46, 0.26), BESI)
+				daftar_benda(bangku, 1.15)
+
 			if setengah >= 3.0:
-				var perabot_pos := p + u * 3.8
-				if aman(perabot_pos):
+				var perabot_pos := p + u * 4.5
+				if aman_ruang(perabot_pos, 0.90):
 					var pola := posmod(sel.x + sel.y, 3)
 					if pola == 0:
 						tempat_sampah_pilah(perabot_pos, rot.y)
+						daftar_benda(perabot_pos, 0.90)
 					elif pola == 1:
 						planter_bunga(perabot_pos, rot.y)
-			var bangku := p + u * 2.0
-			if aman(bangku):
-				kotak(Transform3D(Basis.from_euler(rot), bangku), "dinding", Vector3(0, 0.54, 0), Vector3(0.48, 0.09, 1.6), KAYU)
-				kotak(Transform3D(Basis.from_euler(rot), bangku), "dinding", Vector3(0.22 * tanda_sisi, 0.78, 0), Vector3(0.09, 0.43, 1.6), KAYU)
-				for kaki in [-0.58, 0.58]:
-					kotak(Transform3D.IDENTITY, "dinding", bangku + u * kaki + Vector3.UP * 0.29, Vector3(0.26, 0.46, 0.26), BESI)
-			var pohon: Vector3 = p - u * 2.5 + kanan * tanda_sisi * 0.6
-			if aman(pohon):
+						daftar_benda(perabot_pos, 0.90)
+
+			var pohon: Vector3 = p + u * 6.6 + kanan * s_sign * 0.55
+			if aman_ruang(pohon, 1.50):
 				tanam(pohon)
+				daftar_benda(pohon, 1.50)
+			elif not di_braga_osm:
+				var pohon_cad := p - u * 3.4 + kanan * s_sign * 0.55
+				if aman_ruang(pohon_cad, 1.50):
+					tanam(pohon_cad)
+					daftar_benda(pohon_cad, 1.50)
+
 			if setengah >= 2.3 and panjang >= 9.0 and (i % 2 == 0):
 				kabel(tengah + Vector3.UP * 5.0, kanan, setengah + 0.65)
 			break
@@ -149,11 +191,12 @@ func meja_kafe(p: Vector3, yaw: float) -> void:
 	var f := Transform3D(Basis(Vector3.UP, yaw), p)
 	detail.link(f, "tabung", Vector3.ZERO, Vector3(0.0, 0.72, 0.0), 0.08, "1e242d")
 	kotak(f, "dinding", Vector3(0.0, 0.03, 0.0), Vector3(0.36, 0.05, 0.36), "1e242d")
-	kotak(f, "daun", Vector3(0.0, 0.74, 0.0), Vector3(0.68, 0.06, 0.68), "6e4a35")
+	detail.piece(f, "tabung", Vector3(0.0, 0.73, 0.0), Vector3(0.56, 0.05, 0.56), "6e4a35")
 	kotak(f, "led", Vector3(0.0, 0.83, 0.0), Vector3(0.10, 0.12, 0.10), "ffd088")
-	for sz in [-0.46, 0.46]:
+	for sz in [-0.48, 0.48]:
 		kotak(f, "dinding", Vector3(0.0, 0.44, sz), Vector3(0.34, 0.05, 0.34), "5c3d2c")
 		detail.link(f, "tabung", Vector3(0.0, 0.0, sz), Vector3(0.0, 0.44, sz), 0.06, "1e242d")
+		kotak(f, "dinding", Vector3(0.0, 0.66, sz * 1.32), Vector3(0.34, 0.40, 0.05), "5c3d2c")
 
 func tempat_sampah_pilah(p: Vector3, yaw: float) -> void:
 	var f := Transform3D(Basis(Vector3.UP, yaw), p)
@@ -190,8 +233,9 @@ func hijaukan_taman(pts: Array, ruang_plaza := Rect2()) -> void:
 		for z in range(3, floori(area.size.y), 8):
 			var titik := area.position + Vector2(x, z)
 			var posisi := Vector3(titik.x, 0.035, titik.y)
-			if not ruang_plaza.has_point(titik) and Geometry2D.is_point_in_polygon(titik, poly) and aman(posisi):
+			if not ruang_plaza.has_point(titik) and Geometry2D.is_point_in_polygon(titik, poly) and aman_ruang(posisi, 1.50):
 				tanam(posisi)
+				daftar_benda(posisi, 1.50)
 
 func kabel(p: Vector3, kanan: Vector3, panjang: float) -> void:
 	var kiri := p - kanan * panjang

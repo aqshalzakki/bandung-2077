@@ -24,11 +24,19 @@ func uji() -> void:
 		quit(1)
 		return
 
-	# 1. PlangBandung harus berisi 11 plang jalan ikonik
+	# 1. PlangBandung harus berisi 11 plang jalan ikonik & berada di luar gedung/jalan
 	var jumlah_plang := plang_wadah.get_child_count()
 	if jumlah_plang != 11:
 		push_error("PlangBandung: diharapkan 11, terpasang %d" % jumlah_plang)
 		gagal += 1
+	var cs := float(peta.get("chunk_size"))
+	for plang in plang_wadah.get_children():
+		var p3 := (plang as Node3D).position
+		var cx := floori(p3.x / cs)
+		var cz := floori(p3.z / cs)
+		if not bool(peta.call("titik_aman_plang", Vector2(p3.x, p3.z), cx, cz)):
+			push_error("Plang %s bertabrakan dengan gedung/jalan di %s" % [plang.name, str(p3)])
+			gagal += 1
 
 	# 1b. LandmarkBandung & DekorasiKhasBraga harus terpasang
 	var landmark_wadah := root.get_node_or_null("Peta/PetaOSM/LandmarkBandung")
@@ -150,5 +158,38 @@ func uji() -> void:
 			push_error("Kendaraan OSM tidak melambat saat kurir di depan: %.2f -> %.2f" % [laju_sebelum, laju_sesudah])
 			gagal += 1
 
-	print("UJI_BANDUNG_HIDUP plang=%d warga=%d kend=%d gagal=%d" % [jumlah_plang, n_warga, n_kend, gagal])
+	# 7. Uji anti-tabrakan matematis benda_terpasang & zona_larangan di Braga Selatan, Asia Afrika, dan Alun-alun
+	for pos_cek in [Vector3(61.0, 0.05, 165.0), Vector3(-12.0, 0.05, 432.0), Vector3(-205.0, 0.05, 472.0)]:
+		kurir.global_position = pos_cek
+		if cam != null:
+			cam.global_position = pos_cek + Vector3(0.0, 1.5, 0.0)
+		peta.call("perbarui_streaming", true)
+		for _i in 6:
+			await process_frame
+	var zona_l: Array = peta.get("zona_larangan_global")
+	var total_benda := 0
+	var bentrok_benda := 0
+	var bentrok_zona := 0
+	for chunk in (peta.get("chunk_aktif") as Dictionary).values():
+		var det := (chunk as Node).get_node_or_null("DetailOSM")
+		if det == null:
+			continue
+		var benda: Array = det.get("benda_terpasang")
+		total_benda += benda.size()
+		for i in benda.size():
+			var a: Vector3 = benda[i]
+			var p_a := Vector2(a.x, a.y)
+			for j in range(i + 1, benda.size()):
+				var b: Vector3 = benda[j]
+				if p_a.distance_to(Vector2(b.x, b.y)) < a.z + b.z - 0.05:
+					bentrok_benda += 1
+			for z_item: Vector3 in zona_l:
+				if p_a.distance_to(Vector2(z_item.x, z_item.y)) < a.z + z_item.z - 0.05:
+					bentrok_zona += 1
+	if bentrok_benda > 0 or bentrok_zona > 0:
+		push_error("Bentrok ruang DetailOSM: sesama=%d zona_larangan=%d" % [bentrok_benda, bentrok_zona])
+		gagal += 1
+
+	print("UJI_BANDUNG_HIDUP plang=%d warga=%d kend=%d benda=%d bentrok=%d/%d gagal=%d" % [
+		jumlah_plang, n_warga, n_kend, total_benda, bentrok_benda, bentrok_zona, gagal])
 	quit(gagal)

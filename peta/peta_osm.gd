@@ -35,6 +35,7 @@ var posisi_plaza: Dictionary[String, Vector3] = {}
 var profil_chunk := false
 var jejak_chunk: Array[Dictionary] = []
 var warna_marka := Color("cdb47b")
+var zona_larangan_global: Array[Vector3] = []
 
 func _ready() -> void:
 	mat_jalan_osm = StandardMaterial3D.new()
@@ -95,6 +96,30 @@ func siapkan_plaza_tetap() -> void:
 			plaza.judul = "BRAGA" if braga else "ALUN-ALUN"
 			plaza.position = lokasi
 			add_child(plaza)
+			zona_larangan_global.append(Vector3(lokasi.x, lokasi.z, 6.2))
+
+func titik_aman_plang(titik: Vector2, cx: int, cz: int) -> bool:
+	if DETAIL.INTI.grow(0.5).has_point(titik):
+		return false
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var chunk: Dictionary = chunks_data.get("%d,%d" % [cx + dx, cz + dz], {})
+			for seg in chunk.get("jalan", []):
+				var a := Vector2(float(seg.a[0]), float(seg.a[1]))
+				var b := Vector2(float(seg.b[0]), float(seg.b[1]))
+				var dekat := Geometry2D.get_closest_point_to_segment(titik, a, b)
+				if titik.distance_squared_to(dekat) < pow(float(seg.lebar) * 0.5 + 0.15, 2):
+					return false
+			for b in chunk.get("gedung", []):
+				var poly := PackedVector2Array()
+				for pt in b.pts:
+					poly.append(Vector2(float(pt[0]), float(pt[1])))
+				if Geometry2D.is_point_in_polygon(titik, poly):
+					return false
+				for off in [Vector2(0.45, 0.0), Vector2(-0.45, 0.0), Vector2(0.0, 0.45), Vector2(0.0, -0.45)]:
+					if Geometry2D.is_point_in_polygon(titik + off, poly):
+						return false
+	return true
 
 func siapkan_plang_bandung() -> void:
 	var tanda_list: Array = data_osm.get("tanda", [])
@@ -158,15 +183,23 @@ func siapkan_plang_bandung() -> void:
 						var u := ab.normalized()
 						var kanan := Vector2(-u.y, u.x)
 						var sisi := 1.0 if (p2 - dekat).dot(kanan) >= 0.0 else -1.0
-						var calon := dekat + kanan * (float(seg.lebar) * 0.5 + 0.95) * sisi
-						if not DETAIL.INTI.grow(0.5).has_point(calon):
-							jarak_terbaik = d
-							titik_terbaik = calon
-							yaw = atan2(u.x, u.y)
+						var setengah := float(seg.lebar) * 0.5
+						for s_coba in [sisi, -sisi]:
+							for jarak_tepi in [setengah + 0.95, setengah + 0.65]:
+								var calon: Vector2 = dekat + kanan * float(jarak_tepi) * float(s_coba)
+								if titik_aman_plang(calon, cx, cz):
+									jarak_terbaik = d
+									titik_terbaik = calon
+									yaw = atan2(u.x, u.y)
+									break
+							if jarak_terbaik == d:
+								break
 		if jarak_terbaik > 35.0:
-			titik_terbaik = p2 + Vector2(3.0, 0.0)
-			if DETAIL.INTI.grow(0.5).has_point(titik_terbaik):
-				titik_terbaik = p2
+			for off in [Vector2(3.0, 0.0), Vector2(-3.0, 0.0), Vector2(0.0, 3.0), Vector2(0.0, -3.0)]:
+				if titik_aman_plang(p2 + off, cx, cz):
+					titik_terbaik = p2 + off
+					break
+		zona_larangan_global.append(Vector3(titik_terbaik.x, titik_terbaik.y, 2.8))
 
 		var plang := Node3D.new()
 		plang.name = "Plang_%02d" % idx
@@ -243,8 +276,12 @@ func siapkan_landmark_bandung() -> void:
 	buat_jpo_kutipan(wadah)
 	buat_menara_masjid_raya(wadah, 0, Vector3(-268.0, 0.0, 444.0))
 	buat_menara_masjid_raya(wadah, 1, Vector3(-276.0, 0.0, 492.0))
+	zona_larangan_global.append(Vector3(-268.0, 444.0, 5.0))
+	zona_larangan_global.append(Vector3(-276.0, 492.0, 5.0))
 	buat_halte_tmb(wadah, "HalteTMB_AsiaAfrika", Vector3(36.0, 0.0, 444.5), PI + 0.12, "HALTE TMB  •  ASIA AFRIKA")
+	zona_larangan_global.append(Vector3(36.0, 444.5, 4.8))
 	buat_halte_tmb(wadah, "HalteTMB_Braga", Vector3(108.5, 0.0, 260.0), -PI * 0.5, "HALTE TMB  •  BRAGA - NARIPAN")
+	zona_larangan_global.append(Vector3(108.5, 260.0, 4.8))
 
 func buat_mat_landmark(hex: String, roughness := 0.55, metallic := 0.0, emisi := 0.0, alpha := 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -319,6 +356,7 @@ func buat_bendera_kaa(induk: Node3D) -> void:
 		var t := 0.22 + i * 0.11
 		var p2 := awal.lerp(akhir, t) + utara * 7.1
 		var pos := Vector3(p2.x, 0.0, p2.y)
+		zona_larangan_global.append(Vector3(p2.x, p2.y, 2.4))
 		var tiang := Node3D.new()
 		tiang.position = pos
 		tiang.rotation.y = yaw
@@ -330,6 +368,7 @@ func buat_bendera_kaa(induk: Node3D) -> void:
 		buat_kotak_landmark(tiang, Vector3(0.0, 5.58, 0.56), Vector3(0.04, 0.30, 1.05), buat_mat_landmark(str(pasang_w[1]), 0.65), 90.0)
 
 	var p_plakat := awal.lerp(akhir, 0.49) + utara * 7.25
+	zona_larangan_global.append(Vector3(p_plakat.x, p_plakat.y, 2.4))
 	var plakat := Node3D.new()
 	plakat.name = "PlakatGedungMerdeka"
 	plakat.position = Vector3(p_plakat.x, 0.0, p_plakat.y)
@@ -363,6 +402,8 @@ func buat_jpo_kutipan(induk: Node3D) -> void:
 	var mat_aksen := buat_mat_landmark("42fff0", 0.3, 0.0, 1.3)
 
 	for sx in [-7.8, 7.8]:
+		var kaki_dunia := jpo.transform * Vector3(float(sx), 0.0, 0.0)
+		zona_larangan_global.append(Vector3(kaki_dunia.x, kaki_dunia.z, 3.2))
 		buat_kotak_landmark(jpo, Vector3(sx, 3.1, 0.0), Vector3(0.55, 6.2, 0.85), mat_baja, 110.0)
 		buat_kotak_landmark(jpo, Vector3(sx, 0.35, 0.0), Vector3(0.85, 0.70, 1.15), mat_baja, 110.0)
 	buat_kotak_landmark(jpo, Vector3(0.0, 5.40, 0.0), Vector3(16.4, 0.85, 1.50), mat_baja, 110.0)
@@ -647,6 +688,7 @@ func muat_chunk(k: String, bertahap := false) -> void:
 	detail.name = "DetailOSM"
 	root_chunk.add_child(detail)
 	detail.mulai()
+	detail.zona_larangan = zona_larangan_global
 	var tile := Rect2(cx * chunk_size, cz * chunk_size, chunk_size, chunk_size)
 	var st_dasar := permukaan()
 	var batas_x := [tile.position.x, clampf(DETAIL.INTI.position.x, tile.position.x, tile.end.x),

@@ -464,3 +464,14 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
 | Alun-Alun / Masjid Raya (`alun_alun`) | 109,9 | 9,10 | 11,43 | 12,57 | 0/330 |
 
 - Screenshot: [etalase Braga](preview/bandung-dekor/inti_cyber_toko.png), [Braga OSM](preview/bandung-dekor/braga_selatan.png), [Gedung Merdeka & KAA](preview/bandung-dekor/gedung_merdeka.png), [JPO Asia Afrika](preview/bandung-dekor/jpo_asia_afrika.png), [Alun-Alun & Masjid Raya](preview/bandung-dekor/alun_alun.png).
+
+## Perapian posisi, orientasi, & proteksi ruang
+
+- **Proteksi anti-tabrakan & orientasi (`peta/detail_osm.gd`)**:
+  - Menambah `aman_ruang()` dan `benda_terpasang` untuk menjaga jarak antar-perabot jalan, pohon, lampu, tepi jalan, tapak gedung, serta `zona_larangan` global (plang jalan, Bendera KAA, JPO, Halte TMB, dan Plaza).
+  - Membalik sandaran bangku ke sisi luar (`-0.22 * s_sign`) agar bangku menghadap ke jalan dengan kaki sejajar arah ruas.
+  - Merapikan `meja_kafe()` dengan daun meja bundar (`tabung`) dan dua kursi bersandaran luar yang menghadap ke meja.
+- **Validasi plang & zona larangan global (`peta/peta_osm.gd`)**: `titik_aman_plang()` memastikan seluruh 11 `PlangBandung` berada di luar poligon gedung dan badan jalan, lalu mendaftarkan plang, plaza, Bendera KAA, kaki JPO, Halte TMB, dan Menara Masjid Raya ke `zona_larangan_global`.
+- **Kerapian Braga inti (`peta/chunk_jalan_braga.gd`, `peta/hidup_braga.gd`)**: merapikan posisi lapak lukisan, memberi jarak aman bollard dari lampu/bangku/pot/sampah/motor, dan hanya memunculkan lampu proyek kuning pagar selatan jika `PetaOSM` tidak aktif.
+- **Verifikasi**: seluruh 6 uji headless lolos (`UJI_BANDUNG_HIDUP plang=11 warga=18 kend=6 benda=36 bentrok=0/0 gagal=0`); benchmark Sedang 1920×1080 mencatat `0` frame >16,67 ms di seluruh titik: `awal` 74,3 FPS (maks 15,48 ms), `cyber_toko` 87,4 FPS, `utara` 84,4 FPS, `selatan` 84,3 FPS, `braga_selatan` 100,5 FPS, `gedung_merdeka` 114,9 FPS, `jpo_asia_afrika` 110,9 FPS, dan `alun_alun` 129,9 FPS.
+- Screenshot rapi: [Braga utara](preview/bandung-rapi/inti_utara.png), [Braga selatan](preview/bandung-rapi/inti_selatan.png), [Braga OSM](preview/bandung-rapi/braga_selatan.png), [Gedung Merdeka](preview/bandung-rapi/gedung_merdeka.png), [JPO Asia Afrika](preview/bandung-rapi/jpo_asia_afrika.png), [Alun-Alun](preview/bandung-rapi/alun_alun.png).

@@ -162,25 +162,26 @@ func bangun_string_lights_dan_proyek() -> void:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			m.visibility_range_end = 42.0
 
-	# Dua lampu proyek kuning berkedip di pagar selatan (z = 29.8)
-	var bola := SphereMesh.new()
-	bola.radius = 0.13
-	bola.height = 0.26
-	bola.radial_segments = 10
-	bola.rings = 5
-	for bx in [14.4, 21.6]:
-		var mi := MeshInstance3D.new()
-		mi.mesh = bola
-		mi.position = Vector3(bx, 2.52, 29.82)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color("ffaa22")
-		mat.emission_enabled = true
-		mat.emission = Color("ffaa22")
-		mat.emission_energy_multiplier = 3.2
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
-		beacon_proyek.append(mi)
+	# Dua lampu proyek kuning berkedip di pagar selatan (z = 29.8) hanya bila PetaOSM tidak aktif
+	if get_node_or_null("../../PetaOSM") == null:
+		var bola := SphereMesh.new()
+		bola.radius = 0.13
+		bola.height = 0.26
+		bola.radial_segments = 10
+		bola.rings = 5
+		for bx in [14.4, 21.6]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = bola
+			mi.position = Vector3(bx, 2.52, 29.82)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color("ffaa22")
+			mat.emission_enabled = true
+			mat.emission = Color("ffaa22")
+			mat.emission_energy_multiplier = 3.2
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
+			beacon_proyek.append(mi)
 
 func bangun_skyline_dan_langit() -> void:
 	# Siluet gedung tinggi Bandung 2077 di selatan pagar (z = 42..72) hanya dipakai bila PetaOSM tidak aktif
