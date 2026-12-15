@@ -473,5 +473,112 @@
       "peak_db": -3,
       "rms_db": -19
     }
+  },
+  {
+    "file": "assets/audio/senjata/pistol_tembak.ogg",
+    "author": "User (UnlockSFX)",
+    "source_page": "https://www.unlocksfx.com/app/generate",
+    "source_file": "Punchy 9mm cyberpunk handgun gunshot%2C tight heavy low-end.wav",
+    "license": "User-generated (UnlockSFX)",
+    "source_sha256": "cddf5bc03453c89eff248d589f704774d1750d3ef53757f70592cea61c7c7cb3",
+    "sha256": "5b867ecf047418c41ab57cb74414f25c1e2f78660c30bd9fdd15652c78ec91c3",
+    "duration": 0.656,
+    "channels": 1,
+    "processing": {
+      "start": 0.244,
+      "filters": "atrim=0.2440:0.90,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.003,afade=t=out:st=0.52:d=0.14,alimiter=limit=0.92"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/pistol_kosong.ogg",
+    "author": "User (UnlockSFX)",
+    "source_page": "https://www.unlocksfx.com/app/generate",
+    "source_file": "Crisp dry fire mechanical metal trigger click of.wav",
+    "license": "User-generated (User (UnlockSFX))",
+    "source_sha256": "7d2dd59c6b7aded4c0c8e5a99fb92457faa0f3ac53c668f75ac9bbfd364ac1fa",
+    "sha256": "7416980a375ffa6d45453a7fd28affa1de2b9cf39544ea38baf6bb8da5c0ab45",
+    "duration": 0.25,
+    "channels": 1,
+    "processing": {
+      "max_duration": 0.25,
+      "filters": "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.002,atrim=0:0.25,asetpts=PTS-STARTPTS,afade=t=out:st=0.190:d=0.06,alimiter=limit=0.92"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/pistol_mag_keluar.ogg",
+    "author": "User (UnlockSFX)",
+    "source_page": "https://www.unlocksfx.com/app/generate",
+    "source_file": "Tactile pistol magazine release button click followed by.mp3",
+    "license": "User-generated (User (UnlockSFX))",
+    "source_sha256": "f1924b1a301ca8643a1e379e20f99a9f715be7cf2b80b42159d4b65a6ce9c628",
+    "sha256": "3d50dfa89fbc1017017fd4f4960f77c32e3a0858745e954915088a05d590b6a5",
+    "duration": 0.42,
+    "channels": 1,
+    "processing": {
+      "max_duration": 0.42,
+      "filters": "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.002,atrim=0:0.42,asetpts=PTS-STARTPTS,afade=t=out:st=0.360:d=0.06,alimiter=limit=0.92"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/pistol_mag_masuk.ogg",
+    "author": "User (SFXMint)",
+    "source_page": "https://sfxmint.com",
+    "source_file": "sfxmint-weapon-pickup-02.mp3",
+    "license": "User-generated (User (SFXMint))",
+    "source_sha256": "7768ed3ac7eb7739b4db7939e31390b5207664ae77ef0fd84560ea0068f54db1",
+    "sha256": "a8cc7265afa30d2aec5fefff0f36247715db3112dae062c40853715bd6f483fa",
+    "duration": 0.442,
+    "channels": 1,
+    "processing": {
+      "max_duration": 0.48,
+      "filters": "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.002,atrim=0:0.48,asetpts=PTS-STARTPTS,afade=t=out:st=0.420:d=0.06,alimiter=limit=0.92"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/pistol_kokang.ogg",
+    "author": "User (SFXMint)",
+    "source_page": "https://sfxmint.com",
+    "source_file": "sfxmint-gun-cocking-01.wav",
+    "license": "User-generated (User (SFXMint))",
+    "source_sha256": "a8ae7967d893f60f92c8af4d12218b43e30ca79b798dc5b224a3169a8fb67ace",
+    "sha256": "6f728335ddf2c721cbf335aa6e28004d4b710a60be36bbb6f22e6acb7c67a5a3",
+    "duration": 0.185,
+    "channels": 1,
+    "processing": {
+      "max_duration": 0.5,
+      "filters": "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.002,atrim=0:0.5,asetpts=PTS-STARTPTS,afade=t=out:st=0.440:d=0.06,alimiter=limit=0.92"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/dash.ogg",
+    "author": "pyranostudios",
+    "source_page": "https://opengameart.org/content/air-whoosh",
+    "source_file": "whoosh2_0.wav",
+    "license": "CC0-1.0",
+    "source_sha256": "d3fbff5bb78b289af16b2dfa29083f07ef83b0cbaff4514c48dfda16d082b468",
+    "sha256": "b995a707a8bb3f0a67070184cebbe6bc3797eac36397b9c46bcf73e276af5eae",
+    "duration": 0.4,
+    "channels": 1,
+    "processing": {
+      "max_duration": 0.4,
+      "filters": "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.005,atrim=0:0.4,asetpts=PTS-STARTPTS,dynaudnorm=p=0.7:m=10,alimiter=limit=0.71",
+      "peak_db": -3
+    }
+  },
+  {
+    "file": "assets/audio/senjata/impak_peluru.ogg",
+    "author": "BMacZero",
+    "source_page": "https://opengameart.org/content/gun-reload-sound-effects",
+    "source_file": "singlebullet1.wav",
+    "license": "CC0-1.0",
+    "source_sha256": "422bb2b92072cf8ecb77fda83e70d27bdcb7fa8cee33415ef66985a8cc14dde2",
+    "sha256": "149fe4f5534b9073eb8b29d85d983faf2cbbdd43182c09b62662d2f577ac6313",
+    "duration": 0.193,
+    "channels": 1,
+    "processing": {
+      "max_duration": 0.35,
+      "filters": "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.005,atrim=0:0.35,asetpts=PTS-STARTPTS,dynaudnorm=p=0.7:m=10,alimiter=limit=0.71",
+      "peak_db": -3
+    }
   }
 ]

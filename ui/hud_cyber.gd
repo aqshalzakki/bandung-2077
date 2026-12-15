@@ -30,6 +30,61 @@ class BarSegmen extends Control:
 			var col := warna_isi if i < aktif else Color(0.10, 0.18, 0.28, 0.72)
 			draw_rect(r, col, true)
 
+class CrosshairCyber extends Control:
+	var aktif := false:
+		set(v):
+			if aktif != v:
+				aktif = v
+				queue_redraw()
+	var bloom := 0.0:
+		set(v):
+			if absf(bloom - v) > 0.005:
+				bloom = v
+				queue_redraw()
+	var bidik := false:
+		set(v):
+			if bidik != v:
+				bidik = v
+				queue_redraw()
+	var reload := false:
+		set(v):
+			if reload != v:
+				reload = v
+				queue_redraw()
+	var rasio_reload := 0.0:
+		set(v):
+			if absf(rasio_reload - v) > 0.005:
+				rasio_reload = v
+				queue_redraw()
+	var hitmarker := false:
+		set(v):
+			if hitmarker != v:
+				hitmarker = v
+				queue_redraw()
+	var hitmarker_krit := false
+
+	func _draw() -> void:
+		if not aktif:
+			return
+		var c := size * 0.5
+		var warna := Color("00E5FF", 0.92) if bidik else Color("E8F7FF", 0.72)
+		var celah := (5.0 if bidik else 9.0) + bloom * 18.0
+		var pjg := 8.0 if bidik else 6.0
+		# Titik tengah
+		draw_circle(c, 1.8, warna)
+		if reload:
+			draw_arc(c, 16.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(rasio_reload, 0.0, 1.0), 28, Color("FFD166", 0.95), 2.4, true)
+			return
+		# Empat garis bidik dinamis
+		draw_line(c + Vector2(-celah - pjg, 0), c + Vector2(-celah, 0), warna, 1.8, true)
+		draw_line(c + Vector2(celah, 0), c + Vector2(celah + pjg, 0), warna, 1.8, true)
+		draw_line(c + Vector2(0, -celah - pjg), c + Vector2(0, -celah), warna, 1.8, true)
+		draw_line(c + Vector2(0, celah), c + Vector2(0, celah + pjg), warna, 1.8, true)
+		if hitmarker:
+			var wh := Color("FF3B8D", 0.98) if hitmarker_krit else Color("FFD166", 0.95)
+			for s in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+				draw_line(c + s * 4.0, c + s * 11.0, wh, 2.2, true)
+
 var root_ui: Control
 var tema: Theme
 var kurir: CharacterBody3D
@@ -50,6 +105,16 @@ var panel_kecepatan: MarginContainer
 var lbl_kecepatan: Label
 var lbl_kecepatan_info: Label
 var bar_kecepatan: BarSegmen
+
+var panel_senjata: MarginContainer
+var lbl_senjata_nama: Label
+var lbl_senjata_tier: Label
+var lbl_peluru: Label
+var lbl_cadangan: Label
+var bar_peluru: BarSegmen
+var bar_dash: BarSegmen
+var lbl_dash: Label
+var crosshair: CrosshairCyber
 
 var panel_petunjuk: MarginContainer
 var lbl_petunjuk: Label
@@ -89,6 +154,8 @@ func _ready() -> void:
 	bangun_lokasi()
 	bangun_kesehatan()
 	bangun_kecepatan()
+	bangun_senjata()
+	bangun_crosshair()
 	bangun_petunjuk()
 	bangun_debug()
 	bangun_dialog()
@@ -216,6 +283,90 @@ func bangun_kecepatan() -> void:
 	lbl_kecepatan_info.text = "MAKS 65 KM/J"
 	lbl_kecepatan_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	vbox.add_child(lbl_kecepatan_info)
+
+func bangun_senjata() -> void:
+	panel_senjata = PANEL.new()
+	panel_senjata.name = "PanelSenjata"
+	panel_senjata.potong = 12.0
+	panel_senjata.warna_tepi = TEMA.CYAN
+	panel_senjata.aturlah_margin(15, 15, 7, 8)
+	panel_senjata.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	panel_senjata.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel_senjata.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel_senjata.offset_right = -18
+	panel_senjata.offset_bottom = -18
+	root_ui.add_child(panel_senjata)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 4)
+	panel_senjata.add_child(vbox)
+
+	var atas := HBoxContainer.new()
+	atas.add_theme_constant_override("separation", 10)
+	vbox.add_child(atas)
+
+	lbl_senjata_nama = Label.new()
+	lbl_senjata_nama.theme_type_variation = &"JudulCyber"
+	lbl_senjata_nama.text = "KUJANG-9"
+	atas.add_child(lbl_senjata_nama)
+
+	lbl_senjata_tier = Label.new()
+	lbl_senjata_tier.theme_type_variation = &"DataKecil"
+	lbl_senjata_tier.add_theme_color_override("font_color", Color("39E58C"))
+	lbl_senjata_tier.text = "UMUM"
+	lbl_senjata_tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_senjata_tier.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lbl_senjata_tier.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	atas.add_child(lbl_senjata_tier)
+
+	var baris_ammo := HBoxContainer.new()
+	baris_ammo.add_theme_constant_override("separation", 6)
+	baris_ammo.alignment = BoxContainer.ALIGNMENT_END
+	vbox.add_child(baris_ammo)
+
+	lbl_peluru = Label.new()
+	lbl_peluru.theme_type_variation = &"AngkaBesar"
+	lbl_peluru.text = "12"
+	baris_ammo.add_child(lbl_peluru)
+
+	lbl_cadangan = Label.new()
+	lbl_cadangan.theme_type_variation = &"DataKecil"
+	lbl_cadangan.add_theme_color_override("font_color", TEMA.TEKS_REDUP)
+	lbl_cadangan.text = "/ 72"
+	lbl_cadangan.size_flags_vertical = Control.SIZE_SHRINK_END
+	baris_ammo.add_child(lbl_cadangan)
+
+	bar_peluru = BarSegmen.new()
+	bar_peluru.custom_minimum_size = Vector2(158, 6)
+	bar_peluru.segmen = 12
+	bar_peluru.rasio = 1.0
+	bar_peluru.warna_isi = TEMA.CYAN
+	vbox.add_child(bar_peluru)
+
+	var baris_dash := HBoxContainer.new()
+	baris_dash.add_theme_constant_override("separation", 8)
+	vbox.add_child(baris_dash)
+
+	lbl_dash = Label.new()
+	lbl_dash.theme_type_variation = &"DataKecil"
+	lbl_dash.add_theme_color_override("font_color", TEMA.CYAN)
+	lbl_dash.text = "DASH [C]"
+	baris_dash.add_child(lbl_dash)
+
+	bar_dash = BarSegmen.new()
+	bar_dash.custom_minimum_size = Vector2(92, 5)
+	bar_dash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar_dash.segmen = 6
+	bar_dash.rasio = 1.0
+	bar_dash.warna_isi = TEMA.CYAN
+	baris_dash.add_child(bar_dash)
+
+func bangun_crosshair() -> void:
+	crosshair = CrosshairCyber.new()
+	crosshair.name = "CrosshairCyber"
+	crosshair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ui.add_child(crosshair)
 
 func bangun_petunjuk() -> void:
 	panel_petunjuk = PANEL.new()
@@ -358,8 +509,8 @@ func perbarui_teks_petunjuk(mengemudi: bool) -> void:
 		)
 	else:
 		lbl_petunjuk.text = (
-			"LS Gerak · RB Lari · A Lompat · Y/△ Naik · D-Pad↑ Hujan · F1 Tutup" if gp
-			else "WASD Gerak · Shift Lari · Spasi Lompat · E Kendaraan · H Hujan · M Peta · Esc Pause · F1 Tutup"
+			"LS Gerak · RB Lari · LT Bidik · RT Tembak · X Reload · B Dash · Y/△ Naik · F1 Tutup" if gp
+			else "WASD Gerak · Shift Lari · Klik Kanan Bidik · Klik Kiri Tembak · R Reload · C Dash · E Kendaraan · F1 Tutup"
 		)
 
 func atur_kesehatan(nilai: int) -> void:
@@ -414,6 +565,7 @@ func _process(dt: float) -> void:
 	mengemudi_lalu = mengemudi
 
 	perbarui_kecepatan(mengemudi)
+	perbarui_senjata(mengemudi)
 	perbarui_petunjuk_timer(dt)
 
 	if panel_dialog.visible and sisa_dialog > 0.0:
@@ -455,6 +607,48 @@ func perbarui_kecepatan(mengemudi: bool) -> void:
 	bar_kecepatan.warna_isi = warna
 	lbl_kecepatan_info.text = ("MAKS %d KM/J · %s" % [kmh_maks, kondisi.to_upper()]) if not kondisi.is_empty() else ("MAKS %d KM/J" % kmh_maks)
 	lbl_kecepatan_info.add_theme_color_override("font_color", TEMA.MAGENTA if not kondisi.is_empty() else TEMA.TEKS_REDUP)
+
+func perbarui_senjata(mengemudi: bool) -> void:
+	if panel_senjata == null or crosshair == null:
+		return
+	var st: Node = kurir.get("sistem_tembak") if kurir != null else null
+	if mengemudi or st == null:
+		panel_senjata.visible = false
+		crosshair.aktif = false
+		return
+	panel_senjata.visible = true
+	var info: Dictionary = st.call("info_hud")
+	var peluru := int(info["peluru"])
+	var kap := maxi(1, int(info["kapasitas"]))
+	var cad := int(info["cadangan"])
+	var rel := bool(info["reload"])
+	var warna_tier: Color = info["warna_tier"]
+
+	lbl_senjata_nama.text = str(info["nama"])
+	lbl_senjata_tier.text = str(info["tier"])
+	lbl_senjata_tier.add_theme_color_override("font_color", warna_tier)
+	lbl_peluru.text = "REL" if rel else "%d" % peluru
+	lbl_cadangan.text = "/ %d" % cad
+
+	var warna_ammo := TEMA.KUNING if rel else (TEMA.MAGENTA if peluru <= 3 else TEMA.CYAN)
+	lbl_peluru.add_theme_color_override("font_color", warna_ammo)
+	bar_peluru.segmen = clampi(kap, 4, 16)
+	bar_peluru.rasio = float(info["rasio_reload"]) if rel else (float(peluru) / float(kap))
+	bar_peluru.warna_isi = warna_ammo
+	panel_senjata.warna_tepi = warna_ammo
+
+	var r_dash := float(info["rasio_dash"])
+	bar_dash.rasio = r_dash
+	bar_dash.warna_isi = TEMA.CYAN if r_dash >= 0.99 else TEMA.KUNING
+	lbl_dash.text = "DASH [C]" if r_dash >= 0.99 else "ISI ULANG"
+
+	crosshair.aktif = bool(info["siaga"]) or bool(info["bidik"]) or rel
+	crosshair.bidik = bool(info["bidik"])
+	crosshair.bloom = float(info["bloom"])
+	crosshair.reload = rel
+	crosshair.rasio_reload = float(info["rasio_reload"])
+	crosshair.hitmarker = bool(info["hitmarker"])
+	crosshair.hitmarker_krit = bool(info["hitmarker_krit"])
 
 func perbarui_petunjuk_timer(dt: float) -> void:
 	if panel_dialog.visible:

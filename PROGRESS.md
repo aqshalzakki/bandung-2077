@@ -705,3 +705,27 @@ berhenti untuk persetujuan, lalu AFK. Tidak ada izin commit/push.
   keluar. Tidak ada parse error atau kegagalan assertion pada hasil akhir.
 - Kedua tahap AFK selesai tanpa commit/push. Audio IENBA, mix hujan dan
   klakson tahan tetap memakai hasil yang telah disetujui pengguna.
+
+## Shooter RPG Tahap 1 — Fondasi Tembak, Bidik, Dash & HUD (siap dicek)
+
+- Modul baru `komponen/sistem_tembak.gd` terpasang pada `Kurir`: pistol cyber
+  **KUJANG-9** (model orisinal dengan slide blowback, magasin bergerak, dan
+  strip emisi cyan), kamera Over-the-Shoulder saat membidik (Klik Kanan / LT),
+  tembak semi-otomatis (Klik Kiri / RT), reload bertahap (`R` / X, reset posisi
+  dipindah ke `F8`), dan Dash (`C` atau `Ctrl` / B gamepad).
+- Animasi upper-body prosedural/IK di atas rig Mixamo `heroine_game.glb`
+  (membidik dua tangan, hentakan recoil, tangan kiri meraih magasin saat reload),
+  efek pool (muzzle flash + lampu sesaat tanpa bayangan, 6 tracer, 6 percikan
+  impak), dan 7 audio DSP prosedural orisinal (`AudioStreamWAV` offline).
+- `ui/hud_cyber.gd` menambah **Crosshair dinamis** (bloom + busur progres
+  reload + hitmarker) dan **PanelSenjata** di kanan bawah (nama senjata, tier,
+  peluru/cadangan, bar segmen, serta bar cooldown Dash; otomatis bergantian
+  dengan speedometer saat mengemudi).
+- Uji otomatis `preview/.uji-malam/uji_shooter_tahap1.gd` pada Godot 4.8
+  Forward+, preset Sedang, 1920×1080 (RTX 3050 Laptop): `UJI_SHOOTER_TAHAP1
+  gagal=0`.
+- FPS rata-rata 3 detik (Sedang 1080p): awal gang **76,1 FPS** (13,14 ms, p95
+  15,71 ms); saat membidik **83,9 FPS** (11,91 ms, p95 13,20 ms).
+- Screenshot verifikasi: `preview/shooter-tahap-1/` (`bidik.png`, `tembak.png`,
+  `reload.png`, `samping_pose.png`). Belum commit/push; berhenti untuk review
+  pengguna sebelum lanjut Tahap 2 (Musuh, HP & Damage Juice).

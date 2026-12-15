@@ -5,6 +5,7 @@ const Kit = preload("res://bentuk.gd")
 const START = Vector3(-0.32,0.01,11.2)
 const HEROINE = preload("res://assets/characters/heroine_game.glb")
 const SUARA_MENDARAT = preload("res://assets/audio/braga/mendarat.ogg")
+const SISTEM_TEMBAK = preload("res://komponen/sistem_tembak.gd")
 # Kecepatan alami klip (dicetak assets/characters/bangun_heroine_game.py).
 # Klip direnggangkan supaya kaki menapak pas pada kecepatan JALAN dan LARI.
 const WALK_ALAMI = 1.1044 # m/s pada durasi asli WALK_DUR
@@ -36,6 +37,9 @@ var bangkit := false # dibaca advance_expression: keluar dari lompat_mendarat
 var pakai_gamepad := false
 var joy_id := -1
 var sedang_mengemudi := false
+var sistem_tembak: Node3D
+var baru_tangkap_kursor := false
+var dash_input_lalu := false
 const MENDARAT = 0.5333 # durasi klip lompat_mendarat
 const DEADZONE_GERAK = 0.18
 const DEADZONE_KAMERA = 0.15
@@ -93,6 +97,9 @@ func _ready():
 		joy_id = pads[0]
 		pakai_gamepad = true
 	Input.joy_connection_changed.connect(_on_joy_changed)
+	sistem_tembak = SISTEM_TEMBAK.new()
+	sistem_tembak.name = "SistemTembak"
+	add_child(sistem_tembak)
 	hud()
 
 func _on_joy_changed(device: int, connected: bool) -> void:
@@ -181,6 +188,10 @@ func _unhandled_input(e):
 		pakai_gamepad = true
 		if e.button_index == JOY_BUTTON_BACK and not sedang_mengemudi:
 			reset_posisi()
+		elif e.button_index == JOY_BUTTON_X and not sedang_mengemudi and sistem_tembak != null:
+			sistem_tembak.call("minta_reload")
+		elif e.button_index == JOY_BUTTON_B and not sedang_mengemudi and sistem_tembak != null:
+			sistem_tembak.call("minta_dash", _arah_gerak_aktual())
 		return
 	if e is InputEventJoypadMotion and absf(e.axis_value) > 0.22:
 		joy_id = e.device
@@ -201,15 +212,32 @@ func _unhandled_input(e):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		pakai_gamepad = false
-		if not get_tree().paused:
+		if not get_tree().paused and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			baru_tangkap_kursor = true
 	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		pakai_gamepad = false
 		if not sedang_mengemudi:
-			rig.rotation.y -= e.screen_relative.x * 0.0025
-			arm.rotation.x = clampf(arm.rotation.x-e.screen_relative.y*0.0025,-0.95,0.39)
-	elif e is InputEventKey and e.pressed and e.keycode == KEY_R and not sedang_mengemudi:
-		reset_posisi()
+			var sens := 0.0017 if (sistem_tembak != null and bool(sistem_tembak.get("membidik"))) else 0.0025
+			rig.rotation.y -= e.screen_relative.x * sens
+			arm.rotation.x = clampf(arm.rotation.x-e.screen_relative.y*sens,-0.95,0.39)
+	elif e is InputEventKey and e.pressed and not e.echo and not sedang_mengemudi:
+		if e.keycode == KEY_R and sistem_tembak != null:
+			sistem_tembak.call("minta_reload")
+		elif e.keycode == KEY_Q and sistem_tembak != null:
+			sistem_tembak.call("aktifkan_siaga")
+		elif e.keycode == KEY_F8:
+			reset_posisi()
+
+func _arah_gerak_aktual() -> Vector3:
+	var d := Vector3.ZERO
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		d = rig.basis * Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP)).normalized()
+	if joy_id >= 0:
+		var stick := Vector2(Input.get_joy_axis(joy_id, JOY_AXIS_LEFT_X), Input.get_joy_axis(joy_id, JOY_AXIS_LEFT_Y))
+		if stick.length() > DEADZONE_GERAK:
+			d = (rig.basis * Vector3(stick.x, 0.0, stick.y)).normalized()
+	return d
 
 func held(key,arrow) -> int:
 	return int(Input.is_physical_key_pressed(key) or Input.is_key_pressed(arrow))
@@ -220,21 +248,33 @@ func _physics_process(dt):
 	var captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var kualitas = get_parent().get_node("Kualitas")
 	if sedang_mengemudi:
+		if sistem_tembak != null:
+			sistem_tembak.call("perbarui_fisika", dt, false, false, 0.0)
 		return
 	var controls: String
 	if pakai_gamepad:
-		controls = "LS Gerak · RB Lari · A Lompat · RS Kamera · D-Pad↑ Hujan"
+		controls = "LS Gerak · RB Lari · LT Bidik · RT Tembak · X Reload · B Dash · A Lompat"
 		hint.text = "%s  |  D-Pad↓ %s" % [controls, kualitas.indikator]
 	else:
-		controls = "WASD Gerak · Shift Lari · Spasi Lompat · R Reset · Esc Kursor" if captured else "Klik kiri untuk lanjut"
+		controls = "WASD Gerak · Shift Lari · RMB Bidik · LMB Tembak · R Reload · C Dash · F8 Reset" if captured else "Klik kiri untuk lanjut"
 		hint.text = "%s  |  F3 %s" % [controls, kualitas.indikator]
 	var dir = Vector3.ZERO
 	var lari = false
 	var spasi = false
+	var bidik = false
+	var tembak = false
+	var dash_tekan = false
 	if captured:
 		dir = rig.basis * Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP)).normalized()
 		lari = Input.is_physical_key_pressed(KEY_SHIFT)
 		spasi = Input.is_physical_key_pressed(KEY_SPACE)
+		bidik = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		if baru_tangkap_kursor:
+			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				baru_tangkap_kursor = false
+		else:
+			tembak = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		dash_tekan = Input.is_physical_key_pressed(KEY_C) or Input.is_physical_key_pressed(KEY_CTRL)
 	if joy_id >= 0:
 		var lx := Input.get_joy_axis(joy_id, JOY_AXIS_LEFT_X)
 		var ly := Input.get_joy_axis(joy_id, JOY_AXIS_LEFT_Y)
@@ -245,17 +285,38 @@ func _physics_process(dt):
 			dir = arah_joy * mag
 		var rx := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_X)
 		var ry := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_Y)
+		var sens_gp := 1.55 if bidik else 2.4
 		if absf(rx) > DEADZONE_KAMERA:
-			rig.rotation.y -= rx * 2.4 * dt
+			rig.rotation.y -= rx * sens_gp * dt
 		if absf(ry) > DEADZONE_KAMERA:
-			arm.rotation.x = clampf(arm.rotation.x - ry * 1.8 * dt, -0.95, 0.39)
-		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_RIGHT_SHOULDER) or Input.is_joy_button_pressed(joy_id, JOY_BUTTON_LEFT_STICK) or Input.get_joy_axis(joy_id, JOY_AXIS_TRIGGER_RIGHT) > 0.4:
+			arm.rotation.x = clampf(arm.rotation.x - ry * (sens_gp * 0.75) * dt, -0.95, 0.39)
+		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_RIGHT_SHOULDER) or Input.is_joy_button_pressed(joy_id, JOY_BUTTON_LEFT_STICK):
 			lari = true
 		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_A):
 			spasi = true
-	var laju = LARI if lari else JALAN
-	velocity.x = move_toward(velocity.x,dir.x*laju,dt*16)
-	velocity.z = move_toward(velocity.z,dir.z*laju,dt*16)
+		if Input.get_joy_axis(joy_id, JOY_AXIS_TRIGGER_LEFT) > 0.35:
+			bidik = true
+		if Input.get_joy_axis(joy_id, JOY_AXIS_TRIGGER_RIGHT) > 0.45:
+			tembak = true
+	if sistem_tembak != null and bool(sistem_tembak.get("paksa_bidik")):
+		bidik = true
+	if dash_tekan and not dash_input_lalu and sistem_tembak != null:
+		sistem_tembak.call("minta_dash", dir)
+	dash_input_lalu = dash_tekan
+	if sistem_tembak != null:
+		var spd_now := get_real_velocity().slide(Vector3.UP).length()
+		sistem_tembak.call("perbarui_fisika", dt, bidik, tembak, spd_now, lompat != 0)
+	var sedang_dash := sistem_tembak != null and bool(sistem_tembak.get("sedang_dash"))
+	var sedang_bidik := sistem_tembak != null and bool(sistem_tembak.get("membidik"))
+	if sedang_dash:
+		var arah_d: Vector3 = sistem_tembak.get("arah_dash")
+		var laju_d := float(sistem_tembak.get("LAJU_DASH"))
+		velocity.x = arah_d.x * laju_d
+		velocity.z = arah_d.z * laju_d
+	else:
+		var laju := 2.1 if sedang_bidik else (LARI if lari else JALAN)
+		velocity.x = move_toward(velocity.x,dir.x*laju,dt*16)
+		velocity.z = move_toward(velocity.z,dir.z*laju,dt*16)
 	velocity.y -= GRAVITASI*dt
 	# Lompat: ancang-ancang (klip lompat_awal), impuls di akhir ancang-ancang.
 	if spasi and not spasi_lalu and is_on_floor() and lompat == 0:
@@ -290,13 +351,20 @@ func _physics_process(dt):
 		mendarat += dt
 	# lanjut jalan tanpa menunggu bangkit penuh; kalau diam, tunggu klip hampir habis
 	bangkit = mendarat > MENDARAT - 0.25 or (dir.length_squared() > 0 and mendarat > 0.12)
-	if dir.length_squared() > 0:
+	var angkat_senjata := sistem_tembak != null and float(sistem_tembak.get("bobot_angkat")) > 0.25
+	if sedang_bidik or angkat_senjata:
+		model.rotation.y = lerp_angle(model.rotation.y, rig.rotation.y, 1-exp(-18*dt))
+	elif dir.length_squared() > 0:
 		model.rotation.y = lerp_angle(model.rotation.y,atan2(-dir.x,-dir.z),1-exp(-14*dt))
 	var speed = get_real_velocity().slide(Vector3.UP).length()
 	tree.set("parameters/gerak/blend_position",minf(speed,LARI))
+	var f_bidik := float(sistem_tembak.get("faktor_bidik")) if sistem_tembak != null else 0.0
+	arm.position.x = lerpf(0.29, 0.56, f_bidik)
+	arm.spring_length = lerpf(3.15, 1.68, f_bidik)
 	if cam != null:
-		var target_fov := 66.0 + clampf((speed - JALAN) / (LARI - JALAN), 0.0, 1.0) * 4.5
-		cam.fov = lerpf(cam.fov, target_fov, minf(dt * 6.0, 1.0))
+		var fov_dasar := 66.0 + clampf((speed - JALAN) / (LARI - JALAN), 0.0, 1.0) * 4.5 + (6.0 if sedang_dash else 0.0)
+		var target_fov := lerpf(fov_dasar, 52.0, f_bidik)
+		cam.fov = lerpf(cam.fov, target_fov, minf(dt * 10.0, 1.0))
 	if di_tanah and speed > 0.25:
 		fase_ayun += dt * (9.5 if speed > 2.4 else 6.2)
 		rig.position.y = lerpf(rig.position.y, 1.48 + sin(fase_ayun) * (0.022 if speed > 2.4 else 0.012), minf(dt * 12.0, 1.0))

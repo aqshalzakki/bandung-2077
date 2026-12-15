@@ -338,3 +338,16 @@ Kaca tetap dipakai sistem pecah kaca. Interior/setir menghilang di atas 24 m
 (margin 3 m); detail panel pintu mengikuti pintunya. Foto game sebenarnya
 ada di `preview/interior-mobil/{tertutup,pintu_terbuka,dashboard}.png`.
 Audio motor IENBA dan mix hujan/klakson yang disetujui tetap dipakai.
+
+### Audio Senjata & Dash Tahap 1 (`assets/audio/senjata/`, CC0-1.0 / Bebas Komersial)
+
+Semua berkas di bawah berlisensi **CC0-1.0 (Public Domain)**, bebas dipakai untuk
+keperluan komersial tanpa atribusi wajib, diolah menjadi mono 44,1 kHz OGG Vorbis
+ter-normalisasi (-3 dB peak). Hash SHA-256 dan parameter filter tercatat di
+`assets/audio/SUMBER.json`.
+
+- `pistol_tembak.ogg` — *22 Magnum.wav* dari [Gunshots](https://opengameart.org/content/gunshots) oleh **kurt** (CC0-1.0).
+- `pistol_kosong.ogg` — *gun_reload_lock_or_click_sound.mp3* dari [Gun Reload Lock or Click Sound](https://opengameart.org/content/gun-reload-lock-or-click-sound) oleh **pauliuw** (CC0-1.0).
+- `pistol_mag_keluar.ogg`, `pistol_mag_masuk.ogg`, `impak_peluru.ogg` — *clipload1.wav*, *clipload2.wav*, *singlebullet1.wav* dari [Gun Reload Sound Effects](https://opengameart.org/content/gun-reload-sound-effects) oleh **BMacZero** (CC0-1.0).
+- `pistol_kokang.ogg` — *gunreload1.wav* dari [Gun Reload Sounds](https://opengameart.org/content/gun-reload-sounds) oleh **SpringySpringo** (CC0-1.0).
+- `dash.ogg` — *whoosh2_0.wav* dari [Air Whoosh](https://opengameart.org/content/air-whoosh) oleh **pyranostudios** (CC0-1.0).
