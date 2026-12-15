@@ -102,7 +102,10 @@ func terapkan(pilihan: Preset) -> void:
 	viewport.msaa_3d = Viewport.MSAA_2X if aktif == Preset.TINGGI else Viewport.MSAA_DISABLED
 	var dunia := get_parent().get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if dunia != null and dunia.environment != null:
-		dunia.environment.ssr_max_steps = [48, 80, 128][aktif]
+		dunia.environment.ssr_max_steps = [48, 48, 128][aktif]
+	var ukuran_kabut := 48 if aktif == Preset.SEDANG else int(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_size"))
+	var kedalaman_kabut := int(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_depth"))
+	RenderingServer.environment_set_volumetric_fog_volume_size(ukuran_kabut, kedalaman_kabut)
 	match aktif:
 		Preset.RENDAH:
 			viewport.scaling_3d_scale = 0.8
@@ -110,10 +113,12 @@ func terapkan(pilihan: Preset) -> void:
 			viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_2X
 			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
 		Preset.SEDANG:
-			viewport.scaling_3d_scale = 1.0
+			# UI tetap setajam resolusi layar. Buffer 3D punya ruang untuk
+			# lonjakan beban di gang sempit yang dipenuhi lampu dan pantulan.
+			viewport.scaling_3d_scale = 0.9
 			viewport.positional_shadow_atlas_size = 2048
 			viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_8X
-			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 		Preset.TINGGI:
 			viewport.scaling_3d_scale = 1.25
 			viewport.positional_shadow_atlas_size = 4096

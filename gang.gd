@@ -83,6 +83,8 @@ func _ready():
 	detail.build()
 	detail.cables()
 	update_palette()
+	if not Engine.is_editor_hint():
+		batch_mesh_statis(k, true)
 
 func place(node: Node3D, pos: Vector3, yaw := 0.0) -> Node3D:
 	node.position = pos
@@ -125,6 +127,44 @@ func shop(pos: Vector3, yaw: float, j: int):
 		toko.keterangan_etalase = "DAPUR  •  BRAGA"
 	toko.detail = detail
 	place(toko,pos,yaw)
+	if not Engine.is_editor_hint():
+		batch_mesh_statis(toko)
+		for nama in ["Tembok", "Pintu", "RollingDoor"]:
+			var bagian := toko.get_node_or_null(nama) as Node3D
+			if bagian != null:
+				batch_mesh_statis(bagian)
+
+## Mesh Kit yang berulang memakai material, transform, layer dan bayangan
+## yang sama. Simpan batch per toko atau per 10 m agar culling tetap lokal.
+func batch_mesh_statis(induk: Node3D, per_ruas := false) -> void:
+	var kelompok := {}
+	for anak in induk.get_children():
+		var mesh := anak as MeshInstance3D
+		if mesh == null or mesh.mesh == null or mesh.material_override == null:
+			continue
+		var ruas := floori((mesh.position.z + 15.0) / 10.0) if per_ruas else 0
+		var kunci := [mesh.mesh, mesh.material_override, mesh.layers, mesh.cast_shadow, ruas]
+		if not kelompok.has(kunci):
+			kelompok[kunci] = []
+		kelompok[kunci].append(mesh)
+	for ulang in kelompok.values():
+		if ulang.size() < 3:
+			continue
+		var contoh: MeshInstance3D = ulang[0]
+		var data := MultiMesh.new()
+		data.transform_format = MultiMesh.TRANSFORM_3D
+		data.mesh = contoh.mesh
+		data.instance_count = ulang.size()
+		for i in ulang.size():
+			data.set_instance_transform(i, ulang[i].transform)
+		var batch := MultiMeshInstance3D.new()
+		batch.multimesh = data
+		batch.material_override = contoh.material_override
+		batch.layers = contoh.layers
+		batch.cast_shadow = contoh.cast_shadow
+		induk.add_child(batch)
+		for mesh: MeshInstance3D in ulang:
+			mesh.free()
 
 func signboard(s,z,caption,hue):
 	var papan = PAPAN_NEON.instantiate()

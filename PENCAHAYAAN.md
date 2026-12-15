@@ -118,7 +118,11 @@ Penyesuaian P0: lampu etalase OSM memakai warna hangat bercampur neon etalase da
 
 Plaza OSM memakai LampuKlasik lokal dan cahaya gerobak dari modul asli, dengan paving basah prosedural. Huruf BRAGA dan muka jam memakai emisi.
 
-Koreksi performa akhir: preset Sedang memakai 80 langkah SSR pada environment bersama. Rendah 48 dan Tinggi 128. Pantulan aspal tetap aktif.
+Untuk memberi ruang pada beban gang awal, preset Sedang memakai 48 langkah
+SSR, filter bayangan posisional Low, dan lebar buffer kabut 48 dengan
+kedalaman proyek. Preset Rendah juga memakai 48 langkah SSR dan Tinggi 128.
+Ketiganya tetap memakai pantulan aspal. Di Sedang, keluaran 1920×1080
+mempertahankan HUD 1080p dan merender dunia 3D pada 1728×972 (skala 90%).
 
 ## Ruas cyberpunk Jalan Braga
 

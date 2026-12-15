@@ -341,3 +341,61 @@ frame di semua sudut visual berada di bawah 16,67 ms.
   sesekali melewati anggaran 16,67 ms, jadi hasil belum menunjukkan
   60 FPS terkunci pada setiap frame. Angka ini hanya berlaku untuk
   rute dan durasi yang diuji.
+
+## Stabilitas 60 FPS di Sedang 1080p
+
+- Diagnosis membandingkan langkah SSR, filter bayangan, resolusi kabut,
+  dan skala render. SSR 48 saja memberi p95 17,13 ms. Kombinasi SSR,
+  filter dan kabut pada render 3D 100% memberi 17,44 ms. Saat kombinasi
+  memakai skala 90%, p95 turun ke 15,05 ms (0/349 lewat 16,67 ms).
+  [Log diagnosis](preview/stabil-60/diagnosis.log).
+- `gang.gd` menggabungkan mesh statis berulang per toko atau per ruas
+  trotoar 10 m, dengan mesh, material, layer dan bayangan dari komponen asli.
+  `kualitas.gd` menerapkan skala 90%, SSR 48 langkah, fog volume 48 dengan
+  kedalaman proyek, serta filter bayangan posisional Low pada preset Sedang.
+  Viewport dan HUD tetap 1920×1080, render dunia 3D menjadi 1728×972.
+- Uji berikut memakai kamera gang pertama dikunci, hujan aktif, Vulkan
+  Forward+, RTX 3050 Laptop, dan masing-masing sampel 10 detik setelah
+  pemanasan. Urutan sesi sebelum, sesudah, sesudah, sebelum.
+
+| Gang awal | FPS | Rata-rata (ms) | p95 (ms) | p99 (ms) | Maks (ms) | >16,67 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sebelum 1 | 62,4 | 16,03 | 16,83 | 17,54 | 17,95 | 49/625 |
+| Sesudah 1 | 73,6 | 13,59 | 14,55 | 15,36 | 16,73 | 1/737 |
+| Sesudah 2 | 71,8 | 13,92 | 15,06 | 16,79 | 24,66 | 9/719 |
+| Sebelum 2 | 57,6 | 17,37 | 18,16 | 18,56 | 20,08 | 545/576 |
+
+[Sebelum](preview/stabil-60/ab-sebelum-1_awal.png) dan
+[sesudah](preview/stabil-60/ab-sesudah-1_awal.png). Rata-rata dan p95 membaik,
+dengan lonjakan 24,66 ms pada salah satu pengulangan.
+
+Lari dari z 11,2 sampai sekitar z −5 di gang awal, empat detik. Sebelum
+69,6 FPS, p95 16,01 ms, maksimum 17,16 ms, dan 5/279 lewat 16,67 ms.
+Sesudah 81,1 FPS, p95 13,86 ms, maksimum 15,39 ms, dan 0/325 lewat 16,67 ms.
+[Log lari sebelum](preview/stabil-60/gerak-sebelum.log) dan
+[sesudah](preview/stabil-60/gerak-sesudah.log).
+
+Uji motor memakai gas 0,78 selama 4,4 detik, berangkat dari z 108 dengan
+strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
+
+| Motor | p95 (ms) | Maks (ms) | Maks sekitar z 120 (ms) | >16,67 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Sebelum 1 | 30,93 | 35,04 | 35,04 | 177/191 |
+| Sebelum 2 | 36,85 | 40,18 | 39,76 | 160/167 |
+| Sesudah 1 | 11,07 | 14,50 | 11,14 | 0/442 |
+| Sesudah 2 | 10,17 | 11,35 | 10,21 | 0/451 |
+
+- Lonjakan kelas 27,49 ms muncul lagi pada baseline, dengan 35,04 ms
+  saat motor di z 119,23 dan kamera di z 116,00. Sampel kedua
+  mencapai 40,18 ms jauh sebelum batas (motor z 108,02), menunjukkan
+  perlambatan ini tidak terkunci pada posisi z 120. Pada dua frame
+  maksimum itu trace tidak mencatat potongan chunk atau kompilasi
+  pipeline; penyebab lonjakan belum terisolasi. Perubahan tahap ini
+  mengurangi beban render, bukan perubahan logika streaming.
+- [Log awal](preview/stabil-60/motor-sebelum-1.log) dan
+  [log akhir](preview/stabil-60/motor-sesudah-1.log).
+- Regresi headless lolos pada tiga koridor OSM tanpa celah atau hambatan,
+  serta uji rem dan turun setelah motor dan mobil melintasi z 120 dengan
+  cepat. Putaran kapsul 25,30 detik, y minimum −0,003 m. Pengecekan
+  yang masih gagal di uji putaran lama adalah pagar selatan yang memang
+  terbuka ke koridor OSM.
