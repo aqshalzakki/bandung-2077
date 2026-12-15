@@ -1,0 +1,39 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+Preset grafis sedang
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] ekstrak_mesh (res://peta/pejalan_braga.gd:140)
+       [1] _ready (res://peta/pejalan_braga.gd:98)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] bangun_kabut (res://peta/blok_cyber_braga.gd:140)
+       [1] _ready (res://peta/blok_cyber_braga.gd:25)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] bangun_kafe_dan_lukisan (res://peta/hidup_braga.gd:94)
+       [1] _ready (res://peta/hidup_braga.gd:38)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] bangun_kafe_dan_lukisan (res://peta/hidup_braga.gd:94)
+       [1] _ready (res://peta/hidup_braga.gd:38)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+BASE_SCENE_LOADED viewport=(1920, 1080) gpu=NVIDIA GeForce RTX 3050 Laptop GPU
+UKUR cyber_masuk  79.9 FPS 12.52 ms p95 13.40 ms max 15.05 draw 579 objek 1103
+UKUR cyber_toko  73.4 FPS 13.63 ms p95 14.61 ms max 15.23 draw 306 objek 605
+UKUR cyber_balik  72.2 FPS 13.86 ms p95 14.71 ms max 15.17 draw 666 objek 1252
+LINTAS akhir=(18.0, 0.000829, 17.35333)
+UKUR cyber_lintas  71.9 FPS 13.91 ms p95 15.09 ms max 15.64 draw 598 objek 1105
+UKUR awal      63.1 FPS 15.84 ms p95 16.27 ms max 16.76 draw 769 objek 2599

@@ -23,6 +23,8 @@ const DETAIL = preload("res://komponen/DetailGang.tscn")
 @export var neon := ""
 @export var neon_berkedip := false
 @export_multiline var papan_loket := ""
+## Pintu pajangan dengan ambang terpisah pada deretan toko blok contoh.
+@export var pintu_kaca := false
 
 static var mat_ruang: ShaderMaterial
 static var mat_kaca: ShaderMaterial
@@ -72,7 +74,10 @@ func bangun_hidup():
 		mat_kaca = ShaderMaterial.new()
 		mat_kaca.shader = preload("res://material/kaca.gdshader")
 	solid(0, 1.3, 0.21, lebar, 2.6, 0.42)
-	box(0, 0.3, 0.2, lebar, 0.6, 0.4, "2a2d33")
+	if pintu_kaca:
+		bangun_pintu_kaca()
+	else:
+		box(0, 0.3, 0.2, lebar, 0.6, 0.4, "2a2d33")
 	var dalam := MeshInstance3D.new()
 	dalam.mesh = BoxMesh.new()
 	dalam.material_override = mat_ruang
@@ -259,6 +264,26 @@ func pajangan_elektronik() -> void:
 			jauh(box(x, 1.37, 0.28, 0.16, 0.016, 0.011, aksen, 1.6))
 	var judul := papan_loket if not papan_loket.is_empty() else ("SERVIS SARAF" if implan else "MODUL REKONDISI")
 	jauh(words(0, 2.16, 0.27, judul, 0.12, aksen))
+
+func bangun_pintu_kaca() -> void:
+	var sisi := 1.0 if acak < 0.5 else -1.0
+	var w := minf(0.96, lebar * 0.37)
+	var x := sisi * (lebar * 0.5 - w * 0.5 - 0.11)
+	var penampang := [
+		[Vector3(-sisi * w * 0.5, 0.3, 0.2), Vector3(lebar - w, 0.6, 0.4), "2a2d33"],
+		[Vector3(x, 0.18, 0.415), Vector3(w, 0.21, 0.05), "302b30"],
+		[Vector3(x, 0.45, 0.415), Vector3(w, 0.33, 0.05), "49535c"],
+		[Vector3(x, 2.39, 0.433), Vector3(w, 0.055, 0.055), "463a37"],
+		[Vector3(x - sisi * w * 0.32, 1.14, 0.46), Vector3(0.035, 0.22, 0.06), "ba9572"],
+	]
+	for tepi: float in [-1.0, 1.0]:
+		penampang.append([Vector3(x + tepi * w * 0.5, 1.25, 0.433), Vector3(0.058, 2.29, 0.055), "463a37"])
+	var d = DETAIL.instantiate()
+	add_child(d)
+	for profil in penampang:
+		d.piece(Transform3D.IDENTITY, "dinding", profil[0], profil[1], profil[2])
+	d.build()
+	jauh(d.get_child(0) as GeometryInstance3D)
 
 func galeri() -> void:
 	if papan_loket == "PATUNG":

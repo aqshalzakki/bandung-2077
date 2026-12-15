@@ -2,6 +2,13 @@ extends SceneTree
 
 const TITIK := [
 	["awal", Vector3(-0.32, 0.01, 11.2), 0.0, -0.07],
+	["cyber_masuk", Vector3(17.6, 0.01, -0.3), PI, 0.06],
+	["cyber_toko", Vector3(17.5, 0.01, 6.1), PI / 2.0, 0.18],
+	["cyber_balik", Vector3(18.7, 0.01, 14.2), 0.0, 0.11],
+	["cyber_lintas", Vector3(18, 0.01, 1.0), PI, 0.05],
+	["art_deco_barat", Vector3(20.6, 0.01, 7.9), -1.1, 0.54],
+	["art_deco_timur", Vector3(15.5, 0.01, 2.4), -2.14, 0.58],
+	["art_deco_atap", Vector3(18, 0.01, 10), PI, 0.05],
 	["utara", Vector3(18, 0.01, -12), PI, -0.07],
 	["selatan", Vector3(18, 0.01, 27), 0.0, -0.07],
 	["simpang", Vector3(4, 0.01, -19.5), -PI / 2, -0.07],
@@ -19,6 +26,7 @@ const TITIK := [
 	["ujung", Vector3(17.9, 0.01, 24.4), PI, 0.03],
 ]
 var kurir: CharacterBody3D
+var kamera_atap: Camera3D
 var tujuan := ""
 var foto := PackedStringArray()
 var titik: Array = []
@@ -40,12 +48,23 @@ func _initialize() -> void:
 			pilih = arg.trim_prefix("--points=")
 	var nama := pilih.split(",", false)
 	for data in TITIK:
+		if data[0] in ["cyber_lintas", "art_deco_atap"] and data[0] not in nama:
+			continue
 		if nama.is_empty() or data[0] in nama:
 			titik.append(data)
 	if titik.is_empty():
 		push_error("Daftar titik benchmark kosong.")
 		quit(1)
-	change_scene_to_file.call_deferred("res://Braga.tscn")
+	muat_braga.call_deferred()
+
+func muat_braga() -> void:
+	var braga := preload("res://Braga.tscn").instantiate()
+	if "--tanpa-relief" in OS.get_cmdline_user_args():
+		var jalan := braga.find_child("ChunkJalanBraga", true, false)
+		for gedung in jalan.get_children():
+			if gedung.get("fasad_berelief") == true:
+				gedung.set("fasad_berelief", false)
+	change_scene_to_node(braga)
 
 func _process(_delta: float) -> bool:
 	if kurir == null:
@@ -65,12 +84,24 @@ func _process(_delta: float) -> bool:
 	if waktu_ukur == 0:
 		waktu_ukur = sekarang
 		interval.append(sekarang)
+		if titik[indeks][0] == "cyber_lintas":
+			tombol(KEY_SHIFT, true)
+			tombol(KEY_UP, true)
 		return false
 	interval.append(sekarang)
 	drawcall = maxi(drawcall, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	objek = maxi(objek, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
-	if sekarang - waktu_ukur < 3_000_000:
+	var lintas: bool = titik[indeks][0] == "cyber_lintas"
+	if sekarang - waktu_ukur < (4_000_000 if lintas else 3_000_000):
 		return false
+	if lintas:
+		tombol(KEY_UP, false)
+		tombol(KEY_SHIFT, false)
+		print("LINTAS akhir=", kurir.global_position)
+		if kurir.global_position.z < 15.0 or absf(kurir.global_position.y) > 0.15:
+			push_error("Kurir belum melewati blok contoh.")
+			quit(1)
+			return false
 
 	var n := interval.size() - 1
 	if titik[indeks][0] == "utara":
@@ -94,10 +125,21 @@ func _process(_delta: float) -> bool:
 
 func pindah(pemanasan: float) -> void:
 	var titik_ini: Array = titik[indeks]
+	if kamera_atap != null:
+		kamera_atap.clear_current()
+		kamera_atap.queue_free()
+		kamera_atap = null
 	kurir.position = titik_ini[1]
 	kurir.velocity = Vector3.ZERO
 	kurir.rig.rotation.y = titik_ini[2]
 	kurir.arm.rotation.x = titik_ini[3]
+	if titik_ini[0] == "art_deco_atap":
+		kamera_atap = Camera3D.new()
+		current_scene.add_child(kamera_atap)
+		kamera_atap.global_position = Vector3(20.1, 23.4, 19.0)
+		kamera_atap.look_at(Vector3(18, 14.2, 6.8))
+		kamera_atap.fov = 53.0
+		kamera_atap.make_current()
 	if titik_ini[0] in ["angkot", "motor"]:
 		arah_foto_kendaraan(titik_ini[0])
 	ambil_setelah = Time.get_ticks_usec() + roundi(pemanasan * 1_000_000.0)
@@ -105,6 +147,13 @@ func pindah(pemanasan: float) -> void:
 	waktu_ukur = 0
 	drawcall = 0
 	objek = 0
+
+func tombol(kode: Key, tekan: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = kode
+	event.physical_keycode = kode
+	event.pressed = tekan
+	Input.parse_input_event(event)
 
 
 

@@ -50,6 +50,8 @@ const JAUH_PROPS := 30.0
 @export var papan_loket: PackedStringArray
 @export_enum("Pot", "Peti", "Tempat sampah") var props_toko := 0
 @export var posisi_pipa_kanan := false
+## Geometri tambahan untuk gedung yang dilihat dari dekat di blok contoh.
+@export var fasad_berelief := false
 
 static var mat_jendela: ShaderMaterial
 var jendela_hidup := []
@@ -98,6 +100,7 @@ func _ready():
 			e.papan_loket = papan_loket[i] if i < papan_loket.size() else ""
 			if i < cahaya_toko.size():
 				e.cahaya = cahaya_toko[i]
+		e.pintu_kaca = fasad_berelief
 		add_child(e)
 	d.piece(f, "dinding", Vector3(0, 4.35, 0.14), Vector3(lebar + 0.1, 0.3, 0.28), aksen)
 	# Lantai atas.
@@ -143,12 +146,16 @@ func _ready():
 	words(0, tinggi + 0.5, 0.11, nama, 0.36, INK, FONT_DECO)
 	var plakat = words(0, tinggi - 0.6, 0.13, tahun, 0.3, aksen, FONT_DECO)
 	plakat.visibility_range_end = JAUH_FASAD
+	if fasad_berelief:
+		plakat.position = Vector3(0, tinggi - 0.73, 0.52)
 	# Strip neon di poros tengah (cyberpunk di atas art deco).
 	var strip
 	if gaya != 1:
 		strip = box(0, (4.6 + atas) / 2, 0.26, 0.06, atas - 4.6, 0.04, neon, 2.4)
 	else:
 		strip = box(0, tinggi - 1.4, 0.26, lebar * 0.8, 0.05, 0.04, neon, 2.4)
+	if fasad_berelief and gaya != 1:
+		strip.position.z = 0.55
 	if hidup:
 		var kedip := ShaderMaterial.new()
 		kedip.shader = preload("res://material/neon_kedip.gdshader")
@@ -164,17 +171,71 @@ func _ready():
 			if d.rng.randf() < 0.6:
 				[d.bin, d.pots][d.rng.randi() % 2].call(f, -lebar / 2 + i * slot)
 				solid(-lebar / 2 + i * slot, 0.45, 0.3, 0.9, 0.9, 0.5)
+	if fasad_berelief:
+		bangun_relief(d, f, lantai, teluk, tb, muda, tua)
 	d.build()
 	for m in d.get_children():
 		if m is MultiMeshInstance3D:
 			match m.name:
-				"Jendela":
+				"Jendela", "Genteng":
 					pass
 				"Dinding":
 					m.visibility_range_end = JAUH_FASAD
 				_:
 					m.visibility_range_end = JAUH_PROPS
 			m.visibility_range_end_margin = 2.0
+
+func bangun_relief(d, f: Transform3D, lantai: int, teluk: int, tb: float, muda: String, tua: String) -> void:
+	var maju := 0.32 if gaya == 1 else 0.40
+	for l in lantai:
+		var y := 6.25 + l * 3.2
+		# Jendela asli tetap di bidang belakang. Pita dan jamb membentuk ceruk.
+		for b in teluk + 1:
+			var x := -lebar * 0.5 + b * tb
+			var lebar_jamb := tb * 0.34
+			if b == 0 or b == teluk:
+				lebar_jamb *= 0.5
+				x -= signf(x) * lebar_jamb * 0.5
+			d.piece(f, "dinding", Vector3(x, y, maju * 0.42), Vector3(lebar_jamb, 2.04, maju * 1.16), warna)
+		d.piece(f, "dinding", Vector3(0, y + 1.10, maju * 0.45), Vector3(lebar - 0.05, 0.24, maju * 1.35), muda)
+		d.piece(f, "dinding", Vector3(0, y - 1.06, maju * 0.41), Vector3(lebar - 0.05, 0.19, maju * 1.35), tua)
+		if gaya == 1:
+			d.piece(f, "dinding", Vector3(0, y + 1.26, maju * 0.35), Vector3(lebar - 0.05, 0.065, maju * 1.22), aksen)
+	for sisi: float in [-1.0, 1.0]:
+		var x := sisi * (lebar * 0.5 - 0.33)
+		# Tabung pipih menyatu dengan ujung jamb dan membulatkan sudut luar.
+		d.piece(f, "tabung", Vector3(x, (tinggi + 4.25) * 0.5, 0.13),
+			Vector3(0.64, tinggi - 4.25, 0.86 if gaya == 1 else 0.67), muda)
+		for y in [4.26, 4.42, tinggi - 0.46, tinggi - 0.24]:
+			d.piece(f, "tabung", Vector3(x, y, 0.13), Vector3(0.66, 0.13, 0.94), tua)
+	for i in 3:
+		d.piece(f, "dinding", Vector3(0, tinggi - 0.50 + i * 0.19, 0.22),
+			Vector3(lebar - 0.07, 0.16, 0.56 - i * 0.12), muda if i != 1 else aksen)
+
+	# Dua bidang atap genteng di belakang mahkota, dengan bubungan dan deret genteng.
+	var z_atap := -dalam * 0.62
+	var paruh := dalam * 0.39
+	var naik := 1.14 if gaya == 1 else 0.92
+	var panjang_miring := Vector2(paruh, naik).length()
+	var atap := Vector3(0, tinggi + naik * 0.5, z_atap)
+	d.piece(f, "genteng", atap, Vector3(paruh * 2.0, naik, lebar * 0.95), "a95738", Vector3(0, PI * 0.5, 0))
+	for sisi: float in [-1.0, 1.0]:
+		var p := atap + Vector3(0, 0.045, sisi * paruh * 0.5)
+		var sudut := Vector3(sisi * atan2(naik, paruh), 0, 0)
+		var bidang := Basis.from_euler(sudut)
+		d.piece(f, "dinding", p, Vector3(lebar * 0.98, 0.11, panjang_miring), "a95738", sudut)
+		for susun in 4:
+			var geser := panjang_miring * (float(susun) / 4.0 - 0.375)
+			d.piece(f, "dinding", p + bidang * Vector3(0, 0.075, geser),
+				Vector3(lebar * 0.98, 0.05, 0.065), "c07450", sudut)
+	d.link(f, "tabung", Vector3(-lebar * 0.49, tinggi + naik + 0.09, z_atap),
+		Vector3(lebar * 0.49, tinggi + naik + 0.09, z_atap), 0.14, "c07450")
+	var kaki := Vector3(lebar * 0.34, tinggi + naik, z_atap)
+	var puncak := kaki + Vector3.UP * (1.62 if gaya == 0 else 1.18)
+	d.link(f, "tabung", kaki, puncak, 0.065, STEEL)
+	for turun: float in [0.22, 0.48]:
+		var palang := puncak - Vector3.UP * turun
+		d.link(f, "tabung", palang - Vector3.RIGHT * 0.38, palang + Vector3.RIGHT * 0.38, 0.045, STEEL)
 
 func bangun_detail_toko(d, f: Transform3D, jumlah: int, slot: float) -> void:
 	var sisi := 1.0 if posisi_pipa_kanan else -1.0
@@ -250,6 +311,13 @@ func hidupkan(d, f: Transform3D, lantai: int, teluk: int, tb: float):
 		var y := 4.7 + l * 3.2 + 0.6
 		var w := tb * 0.85
 		d.piece(f, "benda", Vector3(x, y, 0.38), Vector3(w, 0.12, 0.7), aksen)
+		if fasad_berelief:
+			d.piece(f, "dinding", Vector3(x, y - 0.10, 0.35), Vector3(w * 0.94, 0.15, 0.62), warna)
+			for sisi: float in [-1.0, 1.0]:
+				var p := Vector3(x + sisi * w * 0.31, y - 0.18, 0.48)
+				d.link(f, "dinding", p - Vector3(0, 0.27, 0.37), p, 0.15, aksen)
+				d.piece(f, "dinding", Vector3(x + sisi * w * 0.49, y + 0.9, 0.42),
+					Vector3(0.04, 0.04, 0.56), "2a2f36")
 		d.piece(f, "dinding", Vector3(x, y + 0.9, 0.7), Vector3(w, 0.04, 0.04), "2a2f36")
 		var tiang := int(w / 0.18)
 		for k in tiang + 1:

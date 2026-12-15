@@ -171,3 +171,95 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
   Hilangkan `--dingin` untuk mengukur tiga kondisi.
 - Berhenti di tahap 1 untuk review. Tahap 2 cyberpunk, tahap 3 fasad,
   dan perpindahan atribusi OSM ke Kredit menunggu giliran.
+
+## Tahap 2 — Blok cyberpunk (siap dicek)
+
+- Blok contoh mencakup pertokoan di kedua sisi Jalan Braga, z 0–15 m.
+  `peta/blok_cyber_braga.gd` merakit 12 papan neon vertikal, dua hologram,
+  jembatan servis dengan layar iklan dua sisi, kabel, pipa dan uap.
+  `peta/ChunkJalanBraga.tscn` memasang modul dan mengarahkan orbit drone
+  di bawah jembatan lewat `peta/suasana_braga.gd`.
+- Tiga shader baru di `material/` mengatur layar, hologram, dan kabut.
+  `material/langit_malam.gdshader` menggelapkan langit di sekitar blok.
+  `basah.gdshader` dan `peta/chunk_jalan_braga.gd` menguatkan pantulan
+  aspal lokal. Dokumentasi ada di `PENCAHAYAAN.md` dan `MATERIAL.md`.
+
+Sedang 1920×1080, RTX 3050 Laptop, hujan aktif. Tiga detik per kamera
+tetap dan empat detik berlari dengan kontrol normal, dari z 1 ke 17,35.
+
+| Sudut | FPS sebelum | FPS sesudah | p95 sesudah (ms) | Maks sebelum → sesudah (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Masuk blok | 82,4 | 79,9 | 13,40 | 13,61 → 15,05 |
+| Etalase | 79,2 | 73,4 | 14,61 | 14,60 → 15,23 |
+| Arah balik | 74,7 | 72,2 | 14,71 | 14,65 → 15,17 |
+| Gang pertama | 63,6 | 63,1 | 16,27 | 17,25 → 16,76 |
+| Lari di bawah jembatan | — | 71,9 | 15,09 | — → 15,64 |
+
+- Screenshot [sebelum](preview/tahap2-cyberpunk/sebelum_cyber_masuk.png),
+  [sesudah](preview/tahap2-cyberpunk/sesudah_cyber_masuk.png),
+  [etalase](preview/tahap2-cyberpunk/sesudah_cyber_toko.png),
+  [arah balik](preview/tahap2-cyberpunk/sesudah_cyber_balik.png), dan
+  [gang pertama](preview/tahap2-cyberpunk/sesudah_awal.png).
+- Regresi motor dingin z 108–143,55, melintasi z 120, menghasilkan p95
+  11,302 ms dan maksimum 13,809 ms dari 407 frame. Maksimum uji tahap 1
+  12,522 ms. Kedua sampel memiliki nol frame di atas 16,67 ms.
+  [Log motor](preview/tahap2-cyberpunk/regresi_motor.log).
+- Godot mencatat kegagalan menulis cache shader saat startup dalam
+  sesi uji. Scene dan shader tetap tampil dan pengambilan data selesai.
+  Log pengukuran ada di `preview/tahap2-cyberpunk/`.
+- Ulangi pengukuran dengan
+  `godot --path . --script preview/.uji-malam/ukur_malam.gd -- --preset=sedang --points=awal,cyber_masuk,cyber_toko,cyber_balik,cyber_lintas`.
+  Untuk cek manual, susuri Jalan Braga lewat akses dari pelataran
+  gang pertama, lalu lihat jembatan dari kedua arah saat hujan aktif.
+- Berikutnya tunggu review blok contoh sebelum menyentuh fasad tahap 3
+  atau memperluas dekorasi. Pemindahan atribusi OSM ke Kredit masih antre.
+
+## Tahap 3 — Fasad Art Deco (siap dicek)
+
+- Empat gedung di blok contoh z 0–15, dua di setiap sisi, memakai
+  `fasad_berelief` di `peta/ChunkJalanBraga.tscn`. Modul
+  `komponen/gedung_art_deco.gd` memakai batch DetailGang untuk ceruk
+  jendela, sudut membulat, lis bertingkat, penyangga balkon, atap genteng
+  dan antena. Detail fasad memudar dengan jarak, dan bentuk atap tetap
+  terbaca dari jauh. `komponen/etalase.gd` menambah ambang, kusen dan
+  pegangan untuk pintu pajangan. Pintu itu elemen visual dan interior
+  etalase tetap memakai ruang yang sudah ada.
+- [Sebelum di trotoar](preview/tahap3-fasad/sebelum_cyber_toko.png),
+  [sesudah di trotoar](preview/tahap3-fasad/sesudah_cyber_toko.png),
+  [fasad dari arah Merapi](preview/tahap3-fasad/sesudah_art_deco_timur.png),
+  [atap sebelum](preview/tahap3-fasad/sebelum_art_deco_atap.png) dan
+  [atap sesudah](preview/tahap3-fasad/sesudah_art_deco_atap.png).
+
+Perbandingan pada Sedang 1920×1080, RTX 3050 Laptop, hujan aktif.
+Baseline memakai scene yang sama dengan `--tanpa-relief`. Sampel
+tiga detik per titik diam dan empat detik untuk lari.
+
+| Sampel | FPS baseline → hasil | p95 baseline → hasil (ms) | Maks baseline → hasil (ms) |
+| --- | ---: | ---: | ---: |
+| Gang awal | 63,3 → 61,8 | 17,34 → 17,19 | 19,05 → 18,66 |
+| Etalase | 75,3 → 67,1 | 14,20 → 15,78 | 14,76 → 21,82 |
+| Lari melintasi blok | 70,9 → 63,2 | 16,07 → 18,54 | 19,21 → 20,36 |
+| Arah Rumah Dansa | 70,6 → 65,4 | 15,38 → 16,44 | 16,53 → 20,36 |
+| Arah Merapi | 80,1 → 77,7 | 14,30 → 14,02 | 16,28 → 16,15 |
+| Atap | 85,0 → 77,4 | 13,43 → 15,01 | 15,00 → 16,62 |
+
+- Gang awal sempat 56,9 FPS pada percobaan pertama. Pengukuran A/B punya
+  beberapa frame di atas 16,67 ms. GPU mencapai 87 °C saat uji A/B.
+  Godot juga mencatat kegagalan tulis cache shader saat startup,
+  render selesai dan screenshot berhasil disimpan.
+- Setelah posisi pelat tahun dirapikan, uji akhir sudut blok mendapat
+  69,5–84,2 FPS dan gang awal 59,4 FPS (maks 18,59 ms).
+  [Log verifikasi akhir](preview/tahap3-fasad/verifikasi_akhir.log).
+- Uji khusus gang awal dengan urutan dibalik menghasilkan 60,1 FPS
+  (maks 19,97 ms) saat [relief aktif](preview/tahap3-fasad/gang_relief_aktif.log)
+  dan 60,0 FPS (maks 17,71 ms) saat
+  [relief nonaktif](preview/tahap3-fasad/gang_relief_nonaktif.log).
+  Target setiap frame di bawah 16,67 ms belum tercapai di gang awal.
+- Putaran kapsul kurir 25,30 detik, y terendah −0,003 m. Sembilan dari
+  sepuluh pengecekan batas lolos. Tes lama masih meminta pagar selatan
+  memblokir jalan, sementara pagar itu dilepas ketika koridor OSM aktif.
+- Ulangi dengan
+  `godot --path . --script preview/.uji-malam/ukur_malam.gd -- --preset=sedang --points=awal,cyber_toko,cyber_lintas,art_deco_barat,art_deco_timur,art_deco_atap`.
+  Log dan screenshot ada di `preview/tahap3-fasad/`.
+- Berhenti untuk review sebelum menerapkan relief ke ruas Braga lain.
+  Kredit OSM masih antre.

@@ -200,3 +200,12 @@ P1b menambah adegan bar terakota dan dua siluet dalam shader interior asli, tanp
 P2 memakai paving basah prosedural, jam, huruf BRAGA dan sepeda buatan proyek. Gerobak, Motor, LampuKlasik, model warga, dan obrolan CC0 menggunakan aset yang sudah tercatat.
 
 P3. Data peta lokal © OpenStreetMap contributors, [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Kredit yang dapat diklik ada di panel minimap, menuju [OpenStreetMap Copyright](https://www.openstreetmap.org/copyright). Lokasi kredit mengikuti [panduan OpenStreetMap Foundation untuk game](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines#Computer_games_and_simulations).
+
+Blok contoh cyberpunk memakai geometri dan shader prosedural asli proyek
+untuk papan neon, jembatan servis, kabel, pipa, layar iklan, hologram, dan
+kabut. Nama papan dan iklan fiktif. Partikel uap, drone, dan tekstur aspal
+memakai kembali modul dan aset Jalan Braga yang sudah ada.
+
+Fasad Art Deco blok contoh menggunakan geometri asli proyek dari Kit dan
+`DetailGang` untuk lis, sudut membulat, ceruk jendela, balkon, dan genteng.
+Pintu kaca memakai material kaca etalase yang sudah digunakan di Jalan Braga.

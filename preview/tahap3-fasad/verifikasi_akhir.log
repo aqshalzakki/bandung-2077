@@ -1,0 +1,38 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+Preset grafis sedang
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] ekstrak_mesh (res://peta/pejalan_braga.gd:140)
+       [1] _ready (res://peta/pejalan_braga.gd:98)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] bangun_kabut (res://peta/blok_cyber_braga.gd:140)
+       [1] _ready (res://peta/blok_cyber_braga.gd:25)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] bangun_kafe_dan_lukisan (res://peta/hidup_braga.gd:94)
+       [1] _ready (res://peta/hidup_braga.gd:38)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+   GDScript backtrace (most recent call first):
+       [0] bangun_kafe_dan_lukisan (res://peta/hidup_braga.gd:94)
+       [1] _ready (res://peta/hidup_braga.gd:38)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:711)
+BASE_SCENE_LOADED viewport=(1920, 1080) gpu=NVIDIA GeForce RTX 3050 Laptop GPU
+UKUR awal      59.4 FPS 16.84 ms p95 17.39 ms max 18.59 draw 742 objek 2572
+UKUR cyber_toko  69.5 FPS 14.40 ms p95 15.44 ms max 16.41 draw 310 objek 607
+UKUR art_deco_barat  70.9 FPS 14.10 ms p95 15.86 ms max 18.80 draw 338 objek 687
+UKUR art_deco_timur  74.5 FPS 13.42 ms p95 14.61 ms max 16.75 draw 536 objek 994
+UKUR art_deco_atap  84.2 FPS 11.88 ms p95 12.78 ms max 13.16 draw 548 objek 1133

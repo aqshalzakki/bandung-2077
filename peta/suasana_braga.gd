@@ -23,6 +23,8 @@ void fragment() {
 
 @export var lokasi_hologram := Vector3(13.1, 4.2, 4.9)
 @export_multiline var teks_hologram := "ANGKOT BRAGA\nHALTE  →"
+@export var orbit_drone := Vector3(18.0, 6.1, 6.0)
+@export var radius_drone := Vector2(1.67, 13.2)
 
 var drone := Node3D.new()
 var kucing := Node3D.new()
@@ -157,8 +159,8 @@ func _process(dt: float) -> void:
 		visible = p.x >= 8.5 or p.z <= -13.0 or p.z >= 14.0
 
 	var fase := jam * 0.27
-	drone.position = Vector3(18.0 + 1.67 * cos(fase), 6.1 + 0.25 * sin(fase * 2.0), 6.0 + 13.2 * sin(fase))
-	drone.rotation.y = atan2(-1.67 * sin(fase), 13.2 * cos(fase))
+	drone.position = orbit_drone + Vector3(radius_drone.x * cos(fase), 0.25 * sin(fase * 2.0), radius_drone.y * sin(fase))
+	drone.rotation.y = atan2(-radius_drone.x * sin(fase), radius_drone.y * cos(fase))
 	drone.rotation.z = 0.15 * cos(fase)
 	for i in LETAK_ROTOR.size():
 		var putar := jam * (43.0 if i % 2 == 0 else -43.0)
