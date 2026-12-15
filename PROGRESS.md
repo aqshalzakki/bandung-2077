@@ -764,3 +764,31 @@ berhenti untuk persetujuan, lalu AFK. Tidak ada izin commit/push.
   (pastikan cek lisensi sebelum dipakai untuk rilis komersial).
 - Rujukan tambahan koleksi SFX: `https://3dvalley.com/sound-effects`
   (cek lisensi per berkas sebelum dipakai untuk rilis komersial).
+
+## Shooter RPG Tahap 3 — Sistem Loot 4 Tier, 3 Tipe Senjata, Cyberware, Inventori & Auto-Save (siap dicek)
+
+- `komponen/data_rpg.gd` mengelola **4 tier rarity** (Umum Hijau, Langka Biru,
+  Epik Ungu, Legendaris Emas), **3 jenis senjata** (`PISTOL` KUJANG-9 semi-auto,
+  `SMG` SIKU-45 full-auto, `SHOTGUN` BEDIL-12 6 pelet menyebar) beserta elemen
+  **EMP** (+45% damage & stun ke Drone) dan **API** (damage bakar 3 tick),
+  **3 slot Cyberware pasif** (`OPTIK` Crit, `RANGKA` HP Maks, `KAKI` Lari),
+  Kredit, **Tas Misi**, **Stash Aman**, serta auto-save `user://save_rpg.json`.
+- `komponen/loot_dunia.gd` menampilkan loot 3D hasil musuh tumbang dengan
+  animasi *pop arc*, **pilar cahaya vertikal rarity** (tanpa lampu dinamis),
+  label nama saat dekat, auto-pickup, notifikasi toast HUD, dan chime berbeda
+  untuk Umum/Langka vs Epik/Legendaris.
+- Audio baru CC0 di `assets/audio/senjata/`: `smg_tembak.ogg` (PPSh),
+  `shotgun_tembak.ogg` (Mossberg, dari `FreeFirearmsSFXLibrary`), serta
+  `loot_drop.ogg`, `loot_epik.ogg`, dan `loot_ambil.ogg` (dicatat di
+  `assets/audio/SUMBER.json`).
+- `ui/inventori_cyber.gd` (buka dengan `Tab` atau `I`) menampilkan Senjata &
+  Cyberware terpasang, Statistik, Kredit, Tas Misi, tombol Simpan ke Stash, dan
+  Stash Aman.
+- Uji otomatis `preview/.uji-malam/uji_loot_rpg_tahap3.gd` pada Godot 4.8
+  Forward+, preset Sedang, 1920×1080 (RTX 3050 Laptop): `UJI_LOOT_RPG_TAHAP3
+  gagal=0`.
+- FPS rata-rata dengan 4 pilar loot aktif di Braga: **82,3 FPS** (12,15 ms,
+  p95 16,15 ms).
+- Screenshot verifikasi: `preview/loot-tahap-3/loot_pilar.png` dan
+  `inventori.png`. Belum commit/push; berhenti untuk review pengguna sebelum
+  Tahap 4 (Loop Gig, Fixer di Gang Braga & Ekstraksi).

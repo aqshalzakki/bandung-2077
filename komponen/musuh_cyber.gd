@@ -29,6 +29,8 @@ var bar_hp_isi: MeshInstance3D
 
 var sisa_flash := 0.0
 var sisa_stagger := 0.0
+var sisa_bakar := 0.0
+var tick_bakar := 0.0
 var cooldown_serang := 0.8
 var waktu_telegraph := 0.0
 var arah_strafe := 1.0
@@ -221,7 +223,7 @@ func bangun_bar_hp() -> void:
 	bar_hp_isi.material_override = mat_isi
 	bar_hp_root.add_child(bar_hp_isi)
 
-func terima_tembakan(damage: float, titik: Vector3, _normal: Vector3, arah: Vector3) -> void:
+func terima_tembakan(damage: float, titik: Vector3, _normal: Vector3, arah: Vector3, elemen := "", bonus_crit := 0.0) -> void:
 	if not hidup:
 		return
 	aggro = true
@@ -230,12 +232,17 @@ func terima_tembakan(damage: float, titik: Vector3, _normal: Vector3, arah: Vect
 		kritis = titik.distance_to(global_position) < 0.24
 	else:
 		kritis = titik.y >= global_position.y + 1.32
-	var dmg_akhir := roundi(damage * (1.75 if kritis else 1.0))
+	var mult_crit := (1.75 + bonus_crit) if kritis else 1.0
+	var mult_elemen := 1.45 if (elemen == "EMP" and tipe == Tipe.DRONE) else 1.0
+	var dmg_akhir := roundi(damage * mult_crit * mult_elemen)
 	hp = maxf(0.0, hp - float(dmg_akhir))
 
-	# Hit flash & stagger
+	# Hit flash & stagger (EMP menambah stun singkat)
 	sisa_flash = 0.08
-	sisa_stagger = 0.14
+	sisa_stagger = 0.60 if elemen == "EMP" else 0.14
+	if elemen == "API":
+		sisa_bakar = 1.85
+		tick_bakar = 0.55
 	for m in badan_mesh:
 		m.material_override = mat_flash
 
@@ -301,6 +308,19 @@ func _physics_process(dt: float) -> void:
 	if kurir == null or not is_instance_valid(kurir):
 		kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
 		return
+
+	if sisa_bakar > 0.0:
+		sisa_bakar -= dt
+		tick_bakar -= dt
+		if tick_bakar <= 0.0:
+			tick_bakar = 0.60
+			hp = maxf(0.0, hp - 6.0)
+			for hud in get_tree().get_nodes_in_group("hud_cyber"):
+				if hud.has_method("tampilkan_damage"):
+					hud.call("tampilkan_damage", global_position + Vector3(0.0, 1.3, 0.0), 6, false)
+			if hp <= 0.0:
+				mati(Vector3.BACK)
+				return
 
 	_perbarui_proyektil(dt)
 

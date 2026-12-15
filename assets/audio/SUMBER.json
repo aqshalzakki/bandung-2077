@@ -580,5 +580,75 @@
       "filters": "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.005,atrim=0:0.35,asetpts=PTS-STARTPTS,dynaudnorm=p=0.7:m=10,alimiter=limit=0.71",
       "peak_db": -3
     }
+  },
+  {
+    "file": "assets/audio/senjata/smg_tembak.ogg",
+    "author": "The Free Firearm Sound Library (CC0)",
+    "source_page": "https://github.com/buddingmonkey/FreeFirearmsSFXLibrary",
+    "source_file": "Master Tracks/PPSh/P_0.wav",
+    "license": "CC0-1.0",
+    "source_sha256": "fb02d60d729d70b3da56727f0541e0b62c69cc25ee0ab88b657ce120a36f2404",
+    "sha256": "ab77b3e48f496312ad67f51e4fd686e8044e19b454846b89280f7c167f01a185",
+    "duration": 0.28,
+    "channels": 1,
+    "processing": {
+      "filters": "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.002,atrim=0:0.28,asetpts=PTS-STARTPTS,equalizer=f=130:t=q:w=1.0:g=5,equalizer=f=3200:t=q:w=1.2:g=4,afade=t=out:st=0.19:d=0.09,alimiter=limit=0.90"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/shotgun_tembak.ogg",
+    "author": "The Free Firearm Sound Library (CC0)",
+    "source_page": "https://github.com/buddingmonkey/FreeFirearmsSFXLibrary",
+    "source_file": "Master Tracks/Mossberg/N_0.wav",
+    "license": "CC0-1.0",
+    "source_sha256": "b48e14c89349232c409c07f95b3445bf8c46aaf8c1b15f06317ac6d2859085d2",
+    "sha256": "baf1a7ec92e2acdedf36065afabd6673b66951c7787ab709a52b9aaf38e228a7",
+    "duration": 0.78,
+    "channels": 1,
+    "processing": {
+      "filters": "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.002,atrim=0:0.78,asetpts=PTS-STARTPTS,equalizer=f=85:t=q:w=1.0:g=8,equalizer=f=2400:t=q:w=1.1:g=4,afade=t=out:st=0.60:d=0.18,alimiter=limit=0.94"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/loot_drop.ogg",
+    "author": "Bandung 2077 (orisinal proyek)",
+    "source_page": "local",
+    "source_file": "loot_drop.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "a542d97ff79e6eeea7b506d6d249200392b227a8469db643ddf9286aa4488a44",
+    "sha256": "a542d97ff79e6eeea7b506d6d249200392b227a8469db643ddf9286aa4488a44",
+    "duration": 0.22,
+    "channels": 1,
+    "processing": {
+      "generator": "python-chime"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/loot_epik.ogg",
+    "author": "Bandung 2077 (orisinal proyek)",
+    "source_page": "local",
+    "source_file": "loot_epik.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "3b44f0b1ac9f4f42d5ede2f9cb0c32f9af32ecda65e85dd3cbeb49fe5c2b0b6b",
+    "sha256": "3b44f0b1ac9f4f42d5ede2f9cb0c32f9af32ecda65e85dd3cbeb49fe5c2b0b6b",
+    "duration": 0.78,
+    "channels": 1,
+    "processing": {
+      "generator": "python-chime"
+    }
+  },
+  {
+    "file": "assets/audio/senjata/loot_ambil.ogg",
+    "author": "Bandung 2077 (orisinal proyek)",
+    "source_page": "local",
+    "source_file": "loot_ambil.ogg",
+    "license": "CC0-1.0",
+    "source_sha256": "1f8640c2a66f8e65955a6638ef576f565627a6998005fc102a24b7d3512dac2f",
+    "sha256": "1f8640c2a66f8e65955a6638ef576f565627a6998005fc102a24b7d3512dac2f",
+    "duration": 0.24,
+    "channels": 1,
+    "processing": {
+      "generator": "python-chime"
+    }
   }
 ]

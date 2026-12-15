@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const TEMA := preload("res://ui/tema_cyber.gd")
 const PANEL := preload("res://ui/panel_chamfer.gd")
+const INVENTORI := preload("res://ui/inventori_cyber.gd")
 
 class BarSegmen extends Control:
 	var rasio := 1.0:
@@ -104,6 +105,10 @@ var kesehatan := 100
 var kilas_layar: ColorRect
 var sisa_kilas := 0.0
 var daftar_dmg_popup: Array[Dictionary] = []
+var panel_toast: MarginContainer
+var lbl_toast: Label
+var sisa_toast := 0.0
+var inventori: CanvasLayer
 
 var panel_kecepatan: MarginContainer
 var lbl_kecepatan: Label
@@ -161,9 +166,13 @@ func _ready() -> void:
 	bangun_senjata()
 	bangun_crosshair()
 	bangun_kilas_layar()
+	bangun_toast()
 	bangun_petunjuk()
 	bangun_debug()
 	bangun_dialog()
+	inventori = INVENTORI.new()
+	inventori.name = "InventoriCyber"
+	add_child(inventori)
 
 	if get_tree().get_script() == null and "--tanpa-menu" not in OS.get_cmdline_user_args():
 		# Petunjuk jalan kaki tampil sebentar setelah pemain masuk dari Menu Utama.
@@ -387,6 +396,34 @@ func bangun_kilas_layar() -> void:
 	kilas_layar.color = Color(1.0, 0.12, 0.28, 0.0)
 	root_ui.add_child(kilas_layar)
 
+func bangun_toast() -> void:
+	panel_toast = PANEL.new()
+	panel_toast.name = "ToastLoot"
+	panel_toast.potong = 8.0
+	panel_toast.warna_tepi = Color("39E58C")
+	panel_toast.aksen_kiri = true
+	panel_toast.aturlah_margin(14, 14, 7, 7)
+	panel_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	panel_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel_toast.offset_top = 74
+	panel_toast.visible = false
+	root_ui.add_child(panel_toast)
+
+	lbl_toast = Label.new()
+	lbl_toast.theme_type_variation = &"JudulCyber"
+	lbl_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel_toast.add_child(lbl_toast)
+
+func tampilkan_toast(teks: String, warna := Color("39E58C"), durasi := 2.4) -> void:
+	if panel_toast == null or lbl_toast == null:
+		return
+	lbl_toast.text = teks
+	lbl_toast.add_theme_color_override("font_color", warna)
+	panel_toast.warna_tepi = warna
+	panel_toast.visible = true
+	panel_toast.modulate.a = 1.0
+	sisa_toast = durasi
+
 func atur_medkit(jumlah: int) -> void:
 	if lbl_medkit != null:
 		lbl_medkit.text = "MEDKIT [V]  x%d" % maxi(0, jumlah)
@@ -561,7 +598,7 @@ func perbarui_teks_petunjuk(mengemudi: bool) -> void:
 	else:
 		lbl_petunjuk.text = (
 			"LS Gerak · RB Lari · LT Bidik · RT Tembak · X Reload · B Dash · Y/△ Naik · F1 Tutup" if gp
-			else "WASD Gerak · Shift Lari · Klik Kanan Bidik · Klik Kiri Tembak · R Reload · C Dash · E Kendaraan · F1 Tutup"
+			else "WASD Gerak · RMB Bidik · LMB Tembak · R Reload · C Dash · V Medkit · Tab Inventori · E Kendaraan"
 		)
 
 func atur_kesehatan(nilai: int) -> void:
@@ -706,6 +743,10 @@ func perbarui_popup_damage(dt: float) -> void:
 	if sisa_kilas > 0.0 and kilas_layar != null:
 		sisa_kilas = maxf(0.0, sisa_kilas - dt)
 		kilas_layar.color.a = clampf(sisa_kilas / 0.28, 0.0, 1.0) * 0.28
+	if sisa_toast > 0.0 and panel_toast != null:
+		sisa_toast = maxf(0.0, sisa_toast - dt)
+		panel_toast.visible = sisa_toast > 0.01
+		panel_toast.modulate.a = clampf(sisa_toast / 0.5, 0.0, 1.0)
 	var cam := get_viewport().get_camera_3d()
 	for i in range(daftar_dmg_popup.size() - 1, -1, -1):
 		var item: Dictionary = daftar_dmg_popup[i]

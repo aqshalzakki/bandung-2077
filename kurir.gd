@@ -7,6 +7,7 @@ const HEROINE = preload("res://assets/characters/heroine_game.glb")
 const SUARA_MENDARAT = preload("res://assets/audio/braga/mendarat.ogg")
 const SUARA_KENA = preload("res://assets/audio/braga/tabrak_npc.ogg")
 const SISTEM_TEMBAK = preload("res://komponen/sistem_tembak.gd")
+const DATA_RPG = preload("res://komponen/data_rpg.gd")
 # Kecepatan alami klip (dicetak assets/characters/bangun_heroine_game.py).
 # Klip direnggangkan supaya kaki menapak pas pada kecepatan JALAN dan LARI.
 const WALK_ALAMI = 1.1044 # m/s pada durasi asli WALK_DUR
@@ -39,6 +40,7 @@ var pakai_gamepad := false
 var joy_id := -1
 var sedang_mengemudi := false
 var sistem_tembak: Node3D
+var data_rpg: Node
 var baru_tangkap_kursor := false
 var dash_input_lalu := false
 var hp_maks := 100.0
@@ -110,6 +112,9 @@ func _ready():
 	sistem_tembak = SISTEM_TEMBAK.new()
 	sistem_tembak.name = "SistemTembak"
 	add_child(sistem_tembak)
+	data_rpg = DATA_RPG.new()
+	data_rpg.name = "DataRPG"
+	add_child(data_rpg)
 	hud()
 
 func _on_joy_changed(device: int, connected: bool) -> void:
@@ -377,7 +382,8 @@ func _physics_process(dt):
 		velocity.x = arah_d.x * laju_d
 		velocity.z = arah_d.z * laju_d
 	else:
-		var laju := 2.1 if sedang_bidik else (LARI if lari else JALAN)
+		var bonus_spd := float(data_rpg.call("bonus_lari")) if (data_rpg != null and data_rpg.has_method("bonus_lari")) else 0.0
+		var laju := 2.1 if sedang_bidik else ((LARI + bonus_spd) if lari else JALAN)
 		velocity.x = move_toward(velocity.x,dir.x*laju,dt*16)
 		velocity.z = move_toward(velocity.z,dir.z*laju,dt*16)
 	velocity.y -= GRAVITASI*dt

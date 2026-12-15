@@ -4,6 +4,7 @@ extends Node3D
 signal skuad_bersih()
 
 const MUSUH := preload("res://komponen/musuh_cyber.gd")
+const LOOT_DUNIA := preload("res://komponen/loot_dunia.gd")
 
 const FORMASI := [
 	{"tipe": 0, "pos": Vector3(15.8, 0.05, -8.5)},
@@ -42,9 +43,19 @@ func jumlah_hidup() -> int:
 			n += 1
 	return n
 
-func _on_musuh_tumbang(_musuh: Node3D, _pos: Vector3, _tipe: int) -> void:
+func _on_musuh_tumbang(_musuh: Node3D, pos: Vector3, tipe_m: int) -> void:
+	# Jatuhkan loot RPG ber-tier dari musuh yang tumbang
+	var kurir := get_tree().current_scene.find_child("Kurir", true, false)
+	var rpg: Node = kurir.get("data_rpg") as Node if kurir != null else null
+	if rpg != null and rpg.has_method("gulung_loot_musuh"):
+		var daftar_loot: Array = rpg.call("gulung_loot_musuh", tipe_m == 2)
+		for i in daftar_loot.size():
+			var l := LOOT_DUNIA.new()
+			add_child(l)
+			var sudut := float(i) * 2.4 + randf_range(-0.4, 0.4)
+			l.inisialisasi(daftar_loot[i], pos, Vector3(cos(sudut), 0.0, sin(sudut)))
 	if jumlah_hidup() == 0:
 		skuad_bersih.emit()
 		for h in get_tree().get_nodes_in_group("hud_cyber"):
 			if h.has_method("tampilkan_dialog"):
-				h.call("tampilkan_dialog", "FIXER BRAGA", "Skuad geng di Jalan Braga bersih! Mantap, siap untuk sistem loot di tahap berikutnya.", Color("39E58C"), 3.5)
+				h.call("tampilkan_dialog", "FIXER BRAGA", "Skuad geng di Jalan Braga bersih! Ambil loot bercahaya lalu tekan Tab/I untuk cek Inventori.", Color("39E58C"), 3.8)

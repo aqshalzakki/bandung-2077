@@ -11,6 +11,8 @@ const JUMLAH_IMPAK := 6
 
 const JALUR_SFX := {
 	"tembak": "res://assets/audio/senjata/pistol_tembak.ogg",
+	"tembak_smg": "res://assets/audio/senjata/smg_tembak.ogg",
+	"tembak_shotgun": "res://assets/audio/senjata/shotgun_tembak.ogg",
 	"kosong": "res://assets/audio/senjata/pistol_kosong.ogg",
 	"mag_keluar": "res://assets/audio/senjata/pistol_mag_keluar.ogg",
 	"mag_masuk": "res://assets/audio/senjata/pistol_mag_masuk.ogg",
@@ -31,6 +33,7 @@ var senjata_aktif: Dictionary = {
 	"jenis": "PISTOL",
 	"tier": "UMUM",
 	"warna_tier": Color("39E58C"),
+	"elemen": "",
 	"damage": 22.0,
 	"kapasitas_mag": 12,
 	"peluru": 12,
@@ -40,6 +43,10 @@ var senjata_aktif: Dictionary = {
 	"recoil_pitch": 0.032,
 	"recoil_yaw": 0.011,
 	"jarak": 75.0,
+	"otomatis": false,
+	"pelet": 1,
+	"sebar_bidik": 0.004,
+	"sebar_hip": 0.022,
 }
 
 # Status tempur
@@ -81,6 +88,7 @@ var lampiran_tangan: BoneAttachment3D
 var pivot_senjata: Node3D
 var mesh_slide: MeshInstance3D
 var mesh_mag: MeshInstance3D
+var mat_aksen_senjata: StandardMaterial3D
 var ujung_laras: Marker3D
 var flash_mesh: MeshInstance3D
 var flash_lampu: OmniLight3D
@@ -133,11 +141,12 @@ func bangun_model_pistol() -> void:
 	mat_grip.metallic = 0.25
 	mat_grip.roughness = 0.75
 
-	var mat_aksen := StandardMaterial3D.new()
-	mat_aksen.albedo_color = Color("00e5ff")
-	mat_aksen.emission_enabled = true
-	mat_aksen.emission = Color("00e5ff")
-	mat_aksen.emission_energy_multiplier = 2.4
+	mat_aksen_senjata = StandardMaterial3D.new()
+	mat_aksen_senjata.albedo_color = Color("00e5ff")
+	mat_aksen_senjata.emission_enabled = true
+	mat_aksen_senjata.emission = Color("00e5ff")
+	mat_aksen_senjata.emission_energy_multiplier = 2.4
+	var mat_aksen := mat_aksen_senjata
 
 	# Grip pegangan
 	var grip := MeshInstance3D.new()
@@ -314,6 +323,29 @@ func _buat_pemutar_3d(nama: String, vol_db: float) -> AudioStreamPlayer3D:
 	add_child(p)
 	return p
 
+func pasang_senjata(data: Dictionary) -> void:
+	var salin := data.duplicate(true)
+	if salin.has("warna_hex"):
+		salin["warna_tier"] = Color(str(salin["warna_hex"]))
+	elif not salin.has("warna_tier"):
+		salin["warna_tier"] = Color("39E58C")
+	senjata_aktif = salin
+	sedang_reload = false
+	waktu_reload = 0.0
+	var jenis := str(senjata_aktif.get("jenis", "PISTOL"))
+	if pivot_senjata != null:
+		if jenis == "SHOTGUN":
+			pivot_senjata.scale = Vector3(1.22, 1.15, 1.62)
+		elif jenis == "SMG":
+			pivot_senjata.scale = Vector3(1.08, 1.08, 1.30)
+		else:
+			pivot_senjata.scale = Vector3.ONE
+	if mat_aksen_senjata != null:
+		var col: Color = senjata_aktif["warna_tier"]
+		mat_aksen_senjata.albedo_color = col
+		mat_aksen_senjata.emission = col
+	status_berubah.emit()
+
 func aktifkan_siaga() -> void:
 	sisa_siaga = WAKTU_SIAGA
 
@@ -397,9 +429,13 @@ func coba_tembak() -> bool:
 		flash_lampu.visible = true
 		flash_lampu.light_energy = 3.2
 
-	# Suara tembak
+	# Suara tembak sesuai jenis senjata
 	if sfx_tembak != null:
-		sfx_tembak.stream = cache_sfx["tembak"]
+		var jenis := str(senjata_aktif.get("jenis", "PISTOL"))
+		var kunci_sfx := "tembak_shotgun" if jenis == "SHOTGUN" else ("tembak_smg" if jenis == "SMG" else "tembak")
+		if not cache_sfx.has(kunci_sfx):
+			kunci_sfx = "tembak"
+		sfx_tembak.stream = cache_sfx[kunci_sfx]
 		sfx_tembak.pitch_scale = randf_range(0.94, 1.06)
 		sfx_tembak.play()
 
@@ -421,47 +457,56 @@ func lakukan_raycast_tembakan() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var tengah := vp * 0.5
 	var asal_cam: Vector3 = cam.project_ray_origin(tengah)
-	var arah_cam: Vector3 = cam.project_ray_normal(tengah)
-	# Sedikit sebaran saat hip-fire; nyaris presisi saat membidik.
-	var sebar := 0.004 if membidik else 0.022
-	arah_cam = (arah_cam + Vector3(randf_range(-sebar, sebar), randf_range(-sebar, sebar), 0.0)).normalized()
+	var arah_cam_dasar: Vector3 = cam.project_ray_normal(tengah)
+	var sebar := float(senjata_aktif.get("sebar_bidik", 0.004)) if membidik else float(senjata_aktif.get("sebar_hip", 0.022))
+	var pelet := maxi(1, int(senjata_aktif.get("pelet", 1)))
+	var elemen := str(senjata_aktif.get("elemen", ""))
+	var bonus_crit := 0.0
+	var rpg: Node = kurir.get("data_rpg") as Node
+	if rpg != null and rpg.has_method("bonus_crit"):
+		bonus_crit = float(rpg.call("bonus_crit"))
 
-	var q_cam := PhysicsRayQueryParameters3D.create(asal_cam, asal_cam + arah_cam * jarak)
-	q_cam.exclude = [kurir.get_rid()]
-	var hit_cam := ruang.intersect_ray(q_cam)
-	var target_titik: Vector3 = hit_cam["position"] if not hit_cam.is_empty() else (asal_cam + arah_cam * jarak)
+	for _p in pelet:
+		var arah_cam := (arah_cam_dasar + Vector3(randf_range(-sebar, sebar), randf_range(-sebar, sebar), randf_range(-sebar * 0.5, sebar * 0.5))).normalized()
+		var q_cam := PhysicsRayQueryParameters3D.create(asal_cam, asal_cam + arah_cam * jarak)
+		q_cam.exclude = [kurir.get_rid()]
+		var hit_cam := ruang.intersect_ray(q_cam)
+		var target_titik: Vector3 = hit_cam["position"] if not hit_cam.is_empty() else (asal_cam + arah_cam * jarak)
 
-	var asal_laras := ujung_laras.global_position if (ujung_laras != null and ujung_laras.is_inside_tree()) else (kurir.global_position + Vector3(0.0, 1.38, 0.0))
-	var arah_laras := (target_titik - asal_laras).normalized()
-	var q_laras := PhysicsRayQueryParameters3D.create(asal_laras, asal_laras + arah_laras * minf(jarak, asal_laras.distance_to(target_titik) + 0.35))
-	q_laras.exclude = [kurir.get_rid()]
-	var hit := ruang.intersect_ray(q_laras)
+		var asal_laras := ujung_laras.global_position if (ujung_laras != null and ujung_laras.is_inside_tree()) else (kurir.global_position + Vector3(0.0, 1.38, 0.0))
+		var arah_laras := (target_titik - asal_laras).normalized()
+		var q_laras := PhysicsRayQueryParameters3D.create(asal_laras, asal_laras + arah_laras * minf(jarak, asal_laras.distance_to(target_titik) + 0.35))
+		q_laras.exclude = [kurir.get_rid()]
+		var hit := ruang.intersect_ray(q_laras)
 
-	var titik_akhir := target_titik
-	var normal := Vector3.UP
-	var kena := false
-	var sasaran: Object = null
-	if not hit.is_empty():
-		titik_akhir = hit["position"]
-		normal = hit["normal"]
-		kena = true
-		sasaran = hit["collider"]
-		munculkan_impak(titik_akhir, normal)
-		if sfx_impak != null:
-			sfx_impak.global_position = titik_akhir
-			sfx_impak.stream = cache_sfx["impak"]
-			sfx_impak.pitch_scale = randf_range(0.88, 1.15)
-			sfx_impak.play()
-		if sasaran != null and sasaran.has_method("terima_tembakan"):
-			sasaran.call("terima_tembakan", float(senjata_aktif["damage"]), titik_akhir, normal, arah_laras)
-			if not sasaran.is_in_group("musuh_cyber"):
+		var titik_akhir := target_titik
+		var normal := Vector3.UP
+		var kena := false
+		var sasaran: Object = null
+		if not hit.is_empty():
+			titik_akhir = hit["position"]
+			normal = hit["normal"]
+			kena = true
+			sasaran = hit["collider"]
+			munculkan_impak(titik_akhir, normal)
+			if _p == 0 and sfx_impak != null:
+				sfx_impak.global_position = titik_akhir
+				sfx_impak.stream = cache_sfx["impak"]
+				sfx_impak.pitch_scale = randf_range(0.88, 1.15)
+				sfx_impak.play()
+			if sasaran != null and sasaran.has_method("terima_tembakan"):
+				if sasaran.is_in_group("musuh_cyber"):
+					sasaran.call("terima_tembakan", float(senjata_aktif["damage"]), titik_akhir, normal, arah_laras, elemen, bonus_crit)
+				else:
+					sasaran.call("terima_tembakan", float(senjata_aktif["damage"]), titik_akhir, normal, arah_laras)
+					picu_hitmarker(false)
+			elif sasaran != null and sasaran.has_method("terima_hentakan_ringan"):
+				sasaran.call("terima_hentakan_ringan", 0.22)
 				picu_hitmarker(false)
-		elif sasaran != null and sasaran.has_method("terima_hentakan_ringan"):
-			sasaran.call("terima_hentakan_ringan", 0.22)
-			picu_hitmarker(false)
 
-	munculkan_tracer(asal_laras, titik_akhir)
-	tembakan_dilepas.emit(titik_akhir, normal, kena, sasaran)
+		munculkan_tracer(asal_laras, titik_akhir)
+		if _p == 0:
+			tembakan_dilepas.emit(titik_akhir, normal, kena, sasaran)
 
 func picu_hitmarker(kritis := false) -> void:
 	hitmarker_sisa = 0.22 if kritis else 0.16
@@ -550,8 +595,9 @@ func perbarui_fisika(dt: float, bidik_input: bool, tembak_input: bool, kecepatan
 			sedang_dash = false
 			sisa_dash = 0.0
 
-	# Semi-otomatis: tembak pada tepi tekan tombol (tap-friendly & cepat).
-	if tembak_input and not tombol_tembak_lalu:
+	# Semi-otomatis atau full-auto (untuk SMG)
+	var otomatis := bool(senjata_aktif.get("otomatis", false))
+	if tembak_input and (otomatis or not tombol_tembak_lalu):
 		coba_tembak()
 	tombol_tembak_lalu = tembak_input
 
