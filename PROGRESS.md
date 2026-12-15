@@ -399,3 +399,8 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
   cepat. Putaran kapsul 25,30 detik, y minimum −0,003 m. Pengecekan
   yang masih gagal di uji putaran lama adalah pagar selatan yang memang
   terbuka ke koridor OSM.
+
+## Catatan arah pengembangan
+
+- Misi antar paket (Tahap 7) ditunda dulu.
+- Fokus saat ini adalah gameplay sandbox dan memperkuat feel petualangan serta eksplorasi kota sebelum masuk ke sistem misi.
