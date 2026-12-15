@@ -95,7 +95,7 @@ func uji() -> void:
 		await create_timer(min_waktu).timeout
 		if k != "gang" and "--baseline" not in args:
 			if not osm.chunk_aktif.has(k):
-				osm.muat_chunk(k)
+				await osm.muat_chunk(k)
 			var chunk: Node3D = osm.chunk_aktif[k]
 			var detail = chunk.get_node("DetailOSM")
 			var gedung := 0

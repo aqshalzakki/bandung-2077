@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+Preset grafis sedang
+PROFIL_VIEWPORT (1920, 1080) GPU NVIDIA GeForce RTX 3050 Laptop GPU
+FRAME pelan {"cam_z":73.9525985717773,"chunk":[{"batch":748,"data":1699,"gedung":4687,"jalan":12737,"k":"-1,2","pasang":79}],"laju":2.54781246185303,"logic_ms":10.929,"ms":28.787,"physics_ms":0.943,"pipeline":[0,0,0,0],"z":77.1820526123047}
+FRAME pelan {"cam_z":73.9938278198242,"chunk":[{"batch":1227,"data":1308,"gedung":21100,"jalan":8211,"k":"0,2","pasang":35237}],"laju":2.56296253204346,"logic_ms":10.929,"ms":111.498,"physics_ms":0.943,"pipeline":[0,7,0,3],"z":77.2232894897461}
+RINGKAS pelan frame=224 p95=10.987 max=111.498 lewat16_67=2 z=74.0001907348633–77.2232894897461
+SPAWN_WARGA_PLAZA_US 2084
+RINGKAS ngebut frame=230 p95=11.82 max=12.279 lewat16_67=0 z=77.2665023803711–95.9962463378906
+SPAWN_WARGA_PLAZA_US 2084
+RINGKAS lintas frame=401 p95=11.708 max=12.037 lewat16_67=0 z=96.3972930908203–132.764266967773
+SPAWN_WARGA_PLAZA_US 2084

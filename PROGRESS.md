@@ -124,3 +124,50 @@ Target ≥60 FPS. Jika gagal tiga kali, catat dan lewati tugas yang gagal.
 - 87 foto dan tiga lembar kontak ada di preview/malam-final. Uji fasad terakhir 1.298 tapak, 2.335 muka, 0 tetangga kembar. Performa dan bukti fase akhir ada di LAPORAN_MALAM.md.
 - Sisa: verifikasi preferensi F6 lintas peluncuran, penelusuran setiap cabang/trotoar, dan pengurangan frame lambat di lebih banyak batas streaming. Jalan pintas Alun-alun beririsan dengan tapak sumber, rute uji mengitarinya.
 
+
+## Tahap 1 — Stutter motor z 120 (siap dicek)
+
+- Patokan historis Sedang 1080p: maksimum 38,38 ms, p95 13,55 ms.
+- Profil CLI Godot 4.8 (`--profiling`) dengan monitor `Performance`, waktu
+  antar-frame dari `RenderingServer.frame_post_draw`, dan penanda waktu
+  GDScript pada ruas, gedung, collision, batch, dan pemasangan node. Monitor
+  fisika adalah sampel bawaan Godot. Monitor pipeline menunjukkan jumlah
+  kompilasi, bukan lamanya. [Dokumentasi monitor Godot](https://docs.godotengine.org/en/stable/classes/class_performance.html)
+- Pembanding dingin memakai peta dan plaza dari `b156e2d` dengan penanda
+  waktu, dan rute yang sama dengan perbaikan. Area dasar disiapkan sebelum
+  pengukuran, sedangkan strip berikutnya (`0,2` dan dua tetangganya) mulai
+  kosong. Motor dan kamera melintasi batas z 120 di Sedang 1920×1080 pada
+  RTX 3050 Laptop. [Log sebelum](preview/stutter/pembanding-dingin.log) ·
+  [Log sesudah](preview/stutter/perbaikan-dingin.log).
+
+| Kondisi | Maksimum sebelum | Maksimum sesudah | p95 sebelum → sesudah |
+|---|---:|---:|---:|
+| Motor pelan, termasuk prefetch | 111,50 ms | 11,46 ms | 10,99 → 11,16 ms |
+| Motor ngebut, ruas yang sudah dekat | 12,28 ms | 12,93 ms | 11,82 → 12,14 ms |
+| Melintasi z 120 dengan strip dingin | 111,35 ms | 12,52 ms | 11,03 → 11,36 ms |
+
+- Tiga frame di atas 16,67 ms sebelum perbaikan pada uji lintas dingin, nol
+  dari 405 frame sesudah. Tiga pengulangan tambahan sesudah perbaikan
+  mencatat maksimum 12,34–13,45 ms, semuanya melewati z 120.
+- Frame lintas terburuk lama terjadi saat **prefetch** pada posisi motor
+  z 108,67. Untuk chunk `0,2`, thread utama mencatat 21,60 ms membuat
+  gedung dan 36,62 ms memasang node, dengan tujuh kompilasi pipeline
+  permukaan. Fisika terpantau 1,23 ms. Pemecahan batch saja belum cukup.
+  Trace tahap antara masih menangkap **72,71 ms** saat paving plaza pertama
+  dibuat, dengan empat kompilasi pipeline permukaan dan durasi spawn
+  warga 1,54 ms pada frame lain.
+- `peta/peta_osm.gd` kini mencicil jalan dan bangunan, dengan target kerja
+  1,4 ms per potongan dan satu pekerjaan chunk antrean pada satu waktu.
+  Dua plaza tetap disiapkan saat startup dan dipakai lagi saat chunk
+  dilepas atau dimuat. `peta/plaza_braga.gd` mengaktifkan lampu dan partikel
+  dekoratif dalam jarak 60 m. Ini memindahkan pembuatan plaza ke startup.
+- Regresi headless lolos untuk koridor, pijakan, 87 chunk/fasad, serta
+  pot/peti dan efek darah. Render gang 70,6 FPS, Plaza Braga 101,1 FPS,
+  dan Alun-alun 114,2 FPS. [Foto melintasi batas](preview/stutter/lintas.jpg).
+  Batas verifikasi: hasil ini untuk ruas dan durasi uji, belum mencakup
+  semua batas chunk serta semua suhu perangkat.
+- Ulangi uji dengan
+  `godot --path . --profiling --script preview/.uji-malam/profil_stutter_osm.gd -- --preset=sedang --dingin --foto=lintas`.
+  Hilangkan `--dingin` untuk mengukur tiga kondisi.
+- Berhenti di tahap 1 untuk review. Tahap 2 cyberpunk, tahap 3 fasad,
+  dan perpindahan atribusi OSM ke Kredit menunggu giliran.

@@ -15,6 +15,10 @@ var judul := "BRAGA"
 var pejalan: Array[Node3D] = []
 var kaki_pejalan: Array[Array] = []
 var fase := 0.0
+var lampu_dekat: Array[Light3D] = []
+var partikel_dekat: Array[GPUParticles3D] = []
+var aktif_dekat := true
+var profil_spawn_warga_us := 0
 var mat_batu := ShaderMaterial.new()
 
 func _ready() -> void:
@@ -39,7 +43,9 @@ func _ready() -> void:
 	box(-2.78, 0.79, -0.49, 0.11, 0.47, 1.42, KAYU)
 	for z in [-0.94, -0.04]:
 		box(-2.51, 0.28, z, 0.42, 0.45, 0.12, LOGAM)
+	var sebelum_warga := Time.get_ticks_usec()
 	bangun_warga()
+	profil_spawn_warga_us = Time.get_ticks_usec() - sebelum_warga
 	var suara := AudioStreamPlayer3D.new()
 	var sumber := AUDIO.duplicate() as AudioStreamOggVorbis
 	sumber.loop = true
@@ -52,6 +58,13 @@ func _ready() -> void:
 	add_child(suara)
 	for node in find_children("*", "GeometryInstance3D", true, false):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if node is GPUParticles3D and node.emitting:
+			partikel_dekat.append(node)
+			node.emitting = false
+	for node in find_children("*", "Light3D", true, false):
+		lampu_dekat.append(node)
+		node.hide()
+	aktif_dekat = false
 
 func pasang(scene: PackedScene, lokasi: Vector3, yaw: float) -> void:
 	var barang := scene.instantiate() as Node3D
@@ -171,10 +184,17 @@ func bangun_warga() -> void:
 
 func _process(dt: float) -> void:
 	var kamera := get_viewport().get_camera_3d()
-	if kamera == null or kamera.global_position.distance_squared_to(global_position) > 2500.0:
+	var dekat := kamera != null and kamera.global_position.distance_squared_to(global_position) <= 3600.0
+	if dekat != aktif_dekat:
+		aktif_dekat = dekat
+		for lampu in lampu_dekat:
+			lampu.visible = dekat
+		for partikel in partikel_dekat:
+			partikel.emitting = dekat
+	if not dekat:
 		return
 	fase += dt
-	for i in pejalan.size():
+	for i in mini(pejalan.size(), kaki_pejalan.size()):
 		var waktu := fase * 0.43 + i * 1.6
 		var n := pejalan[i]
 		n.position.z = -0.75 + sin(waktu) * 2.0

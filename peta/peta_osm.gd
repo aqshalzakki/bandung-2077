@@ -6,6 +6,7 @@ const PRESET := preload("res://peta/preset_osm.gd")
 const PLAZA := preload("res://peta/plaza_braga.gd")
 const FASAD := preload("res://peta/fasad_osm.gd")
 const DETAIL := preload("res://peta/detail_osm.gd")
+const ANGGARAN_CHUNK_US := 1400
 const JALUR_DATA := "res://assets/peta/osm_braga_asiaafrika.json"
 
 @export var radius_muat := 1
@@ -27,6 +28,10 @@ var isi_pemain: OmniLight3D
 var muatan: Array[String] = []
 var jeda_lampu := 0.0
 var fokus_lalu := Vector3.INF
+var chunk_sedang_muat := ""
+var posisi_plaza: Dictionary[String, Vector3] = {}
+var profil_chunk := false
+var jejak_chunk: Array[Dictionary] = []
 var warna_marka := Color("cdb47b")
 
 func _ready() -> void:
@@ -46,6 +51,7 @@ func _ready() -> void:
 	PRESET.siapkan_lampu(isi_pemain, PRESET.LAMPU_ISI)
 	add_child(isi_pemain)
 	muat_json()
+	siapkan_plaza_tetap()
 	kurir = get_node_or_null("../../Kurir") as Node3D
 	perbarui_streaming(true)
 
@@ -64,6 +70,24 @@ func muat_json() -> void:
 	gaya_gedung = FASAD.alokasikan_gaya(chunks_data)
 	var meta: Dictionary = data_osm.get("meta", {})
 	chunk_size = float(meta.get("chunk_size", 120.0))
+
+func siapkan_plaza_tetap() -> void:
+	# Hanya dua plaza unik. Tetap hidup lintas chunk agar pembuatan mesh,
+	# NPC dan pipeline paving selesai sebelum kontrol berpindah ke pemain.
+	for chunk in chunks_data.values():
+		for taman in chunk.get("taman", []):
+			var nama := str(taman.get("nama", ""))
+			if nama not in ["Taman Braga", "Alun-Alun Kota Bandung"] or posisi_plaza.has(nama):
+				continue
+			var braga := nama == "Taman Braga"
+			var pusat: Array = taman.pusat
+			var lokasi := Vector3(pusat[0], 0.035, float(pusat[1]) + 1.41)
+			posisi_plaza[nama] = lokasi
+			var plaza := PLAZA.new()
+			plaza.name = "PlazaBraga" if braga else "PlazaAlunAlun"
+			plaza.judul = "BRAGA" if braga else "ALUN-ALUN"
+			plaza.position = lokasi
+			add_child(plaza)
 
 func data_peta() -> Dictionary:
 	return data_osm
@@ -90,8 +114,11 @@ func _process(dt: float) -> void:
 	var fokus := posisi_fokus()
 	perbarui_streaming(false)
 	antre_chunk_di_depan(fokus, dt)
-	if not muatan.is_empty():
-		muat_chunk(muatan.pop_front())
+	if chunk_sedang_muat.is_empty() and not muatan.is_empty():
+		var k: String = muatan.pop_front()
+		if not chunk_aktif.has(k):
+			chunk_sedang_muat = k
+			muat_chunk(k, true)
 	var kamera := get_viewport().get_camera_3d()
 	if kamera != null:
 		var posisi := kamera.global_position - kamera.global_basis.z * 3.2
@@ -169,7 +196,7 @@ func perbarui_streaming(paksa: bool) -> void:
 		return
 	if muat_semua_untuk_foto:
 		for k in chunks_data.keys():
-			if not chunk_aktif.has(k):
+			if not chunk_aktif.has(k) and k != chunk_sedang_muat:
 				muat_chunk(str(k))
 		return
 
@@ -181,7 +208,7 @@ func perbarui_streaming(paksa: bool) -> void:
 
 	muatan.clear()
 	var pusat := "%d,%d" % [c_pusat.x, c_pusat.y]
-	if chunks_data.has(pusat) and not chunk_aktif.has(pusat):
+	if chunks_data.has(pusat) and not chunk_aktif.has(pusat) and pusat != chunk_sedang_muat:
 		muat_chunk(pusat)
 	for dx in range(-radius_muat, radius_muat + 1):
 		for dz in range(-radius_muat, radius_muat + 1):
@@ -206,9 +233,23 @@ func perbarui_streaming(paksa: bool) -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 
-func muat_chunk(k: String) -> void:
+func jeda_pembangunan(k: String, bagian: String, mulai: int) -> void:
+	if profil_chunk:
+		jejak_chunk.append({"k": k, "bagian": bagian, "kerja_us": Time.get_ticks_usec() - mulai})
+	await get_tree().process_frame
+
+func muat_chunk(k: String, bertahap := false) -> void:
+	if not bertahap and chunk_sedang_muat == k:
+		while chunk_sedang_muat == k:
+			await get_tree().process_frame
+	if chunk_aktif.has(k):
+		return
+	var mulai := Time.get_ticks_usec()
+	var mulai_potongan := mulai
 	var raw: Dictionary = chunks_data.get(k, {})
 	if raw.is_empty():
+		if bertahap:
+			chunk_sedang_muat = ""
 		return
 	var parts := k.split(",")
 	var cx := int(parts[0])
@@ -216,6 +257,10 @@ func muat_chunk(k: String) -> void:
 
 	var root_chunk := Node3D.new()
 	root_chunk.name = "ChunkOSM_%s" % k.replace(",", "_")
+	# Chunk antrean sudah punya induk, sehingga dibersihkan jika scene ditutup
+	# di tengah coroutine. Baru masukkan ke chunk_aktif setelah selesai.
+	if bertahap:
+		add_child(root_chunk)
 
 	# Lantai dasar berpijak chunk (berada 4 mm di bawah lantai Braga inti agar tidak z-fighting)
 	var sb_lantai := StaticBody3D.new()
@@ -256,6 +301,10 @@ func muat_chunk(k: String) -> void:
 					tapak.append(Vector2(pt[0], pt[1]))
 				detail.tapak_gedung.append(tapak)
 
+	if bertahap and Time.get_ticks_usec() - mulai_potongan >= ANGGARAN_CHUNK_US:
+		await jeda_pembangunan(k, "data", mulai_potongan)
+		mulai_potongan = Time.get_ticks_usec()
+	var siap_data := Time.get_ticks_usec() if profil_chunk else 0
 	# 1. Jalan & Trotoar
 	var jalan_list: Array = raw.get("jalan", [])
 	if not jalan_list.is_empty():
@@ -265,6 +314,9 @@ func muat_chunk(k: String) -> void:
 		for seg in jalan_list:
 			tambah_segmen_jalan(st_j, st_trotoar, st_marka, seg, detail)
 			jembatani_pijakan(sb_lantai, seg)
+			if bertahap and Time.get_ticks_usec() - mulai_potongan >= ANGGARAN_CHUNK_US:
+				await jeda_pembangunan(k, "jalan", mulai_potongan)
+				mulai_potongan = Time.get_ticks_usec()
 		var aspal := pasang_mesh(root_chunk, st_j, "JalanOSM", PRESET.ASPAL)
 		if aspal != null:
 			aspal.set_instance_shader_parameter("lembut_genangan", 1.0)
@@ -281,19 +333,13 @@ func muat_chunk(k: String) -> void:
 			var pts: Array = pk.get("pts", [])
 			tambah_poligon_datar(st_t, pts, 0.032, Color("2e6e48"))
 			var nama_taman := str(pk.get("nama", ""))
-			if nama_taman in ["Taman Braga", "Alun-Alun Kota Bandung"]:
-				var plaza := PLAZA.new()
-				var braga := nama_taman == "Taman Braga"
-				plaza.name = "PlazaBraga" if braga else "PlazaAlunAlun"
-				plaza.judul = "BRAGA" if braga else "ALUN-ALUN"
-				var pusat: Array = pk.pusat
-				plaza.position = Vector3(pusat[0], 0.035, float(pusat[1]) + 1.41)
-				root_chunk.add_child(plaza)
-				var ruang := Vector2(plaza.position.x, plaza.position.z)
-				if not braga:
+			if posisi_plaza.has(nama_taman):
+				var lokasi := posisi_plaza[nama_taman]
+				var ruang := Vector2(lokasi.x, lokasi.z)
+				if nama_taman != "Taman Braga":
 					detail.hijaukan_taman(pts, Rect2(ruang - Vector2(4.6, 9.0), Vector2(9.2, 13.8)))
 				for offset in [Vector3(2.65, 0, 5.0), Vector3(-2.35, 0, 5.6)]:
-					detail.tanam(plaza.position + offset)
+					detail.tanam(lokasi + offset)
 			else:
 				detail.hijaukan_taman(pts)
 		var mesh_t := st_t.commit()
@@ -305,6 +351,7 @@ func muat_chunk(k: String) -> void:
 			mi_t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root_chunk.add_child(mi_t)
 
+	var siap_jalan := Time.get_ticks_usec() if profil_chunk else 0
 	# 3. Massa dan fasad gedung, dengan satu collision per chunk.
 	var gedung_list: Array = raw.get("gedung", [])
 	if not gedung_list.is_empty():
@@ -313,6 +360,12 @@ func muat_chunk(k: String) -> void:
 		var col_faces := PackedVector3Array()
 		for b in gedung_list:
 			tambah_gedung_blockout(st_g, col_faces, b, detail)
+			if bertahap and Time.get_ticks_usec() - mulai_potongan >= ANGGARAN_CHUNK_US:
+				await jeda_pembangunan(k, "gedung", mulai_potongan)
+				mulai_potongan = Time.get_ticks_usec()
+		if bertahap:
+			await jeda_pembangunan(k, "sebelum mesh dan collision", mulai_potongan)
+			mulai_potongan = Time.get_ticks_usec()
 		var mesh_g := st_g.commit()
 		if mesh_g != null and mesh_g.get_surface_count() > 0:
 			var mi_g := MeshInstance3D.new()
@@ -332,9 +385,29 @@ func muat_chunk(k: String) -> void:
 			sb_g.add_child(col_g)
 			root_chunk.add_child(sb_g)
 
+	if bertahap and Time.get_ticks_usec() - mulai_potongan >= ANGGARAN_CHUNK_US:
+		await jeda_pembangunan(k, "collision", mulai_potongan)
+		mulai_potongan = Time.get_ticks_usec()
+	var siap_gedung := Time.get_ticks_usec() if profil_chunk else 0
 	detail.selesai()
-	add_child(root_chunk)
+	var siap_batch := Time.get_ticks_usec() if profil_chunk else 0
+	if not bertahap:
+		add_child(root_chunk)
 	chunk_aktif[k] = root_chunk
+	if bertahap:
+		chunk_sedang_muat = ""
+		var jarak := Vector2i(cx, cz) - chunk_terakhir
+		if maxi(absi(jarak.x), absi(jarak.y)) > radius_lepas:
+			chunk_aktif.erase(k)
+			root_chunk.queue_free()
+	if profil_chunk:
+		var akhir := Time.get_ticks_usec()
+		if bertahap:
+			jejak_chunk.append({"k": k, "bagian": "batch", "kerja_us": akhir - mulai_potongan})
+		else:
+			jejak_chunk.append({"k": k, "data": siap_data - mulai, "jalan": siap_jalan - siap_data,
+				"gedung": siap_gedung - siap_jalan, "batch": siap_batch - siap_gedung, "pasang": akhir - siap_batch})
+
 
 func permukaan() -> SurfaceTool:
 	var st := SurfaceTool.new()

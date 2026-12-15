@@ -16,7 +16,7 @@ func uji() -> void:
 	var visual := 0
 	for k in peta.chunks_data:
 		if not peta.chunk_aktif.has(k):
-			peta.muat_chunk(k)
+			await peta.muat_chunk(k)
 		var chunk: Node3D = peta.chunk_aktif[k]
 		var detail = chunk.get_node("DetailOSM")
 		var jumlah: int = peta.chunks_data[k].get("gedung", []).size()
