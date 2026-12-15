@@ -38,3 +38,6 @@ Seluruh font di `assets/fonts/` menggunakan lisensi **SIL Open Font License 1.1 
 - **rubberduck** — [sumber audio](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), CC0 1.0.
 
 Pemetaan berkas dan pengolahan lengkap: [MATERIAL.md](MATERIAL.md) dan [manifest audio](assets/audio/SUMBER.json).
+
+- **alphatone** — [Electronic Engine Idle 1](https://freesound.org/people/alphatone/sounds/561789/), CC0 1.0.
+- **faxcorp** — [Electricity Game Sound Pack](https://opengameart.org/content/electricity-game-sound-pack), CC0 1.0.

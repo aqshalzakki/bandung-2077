@@ -16,3 +16,6 @@ Lisensi: https://creativecommons.org/publicdomain/zero/1.0/
 - rubberduck: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx (CC0; diperiksa 15 Desember 2026).
 
 Lihat MATERIAL.md untuk adaptasi foley dan batas penggunaan rekaman obrolan.
+
+- **alphatone** — [Electronic Engine Idle 1](https://freesound.org/people/alphatone/sounds/561789/), CC0 1.0.
+- **faxcorp** — [Electricity Game Sound Pack](https://opengameart.org/content/electricity-game-sound-pack), CC0 1.0.

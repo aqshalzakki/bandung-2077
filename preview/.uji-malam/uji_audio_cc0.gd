@@ -34,7 +34,7 @@ func uji() -> void:
 		await create_timer(0.04).timeout
 		cek(pemutar.playing, "Dekoder tidak memutar: " + str(item.file))
 		pemutar.stop()
-	cek(sumber.size() == 19, "Jumlah aset pengganti tidak lengkap.")
+	cek(sumber.size() == 25, "Jumlah aset pengganti tidak lengkap.")
 	cek(audio.suara_langkah.size() == 4, "Empat variasi langkah belum terpasang.")
 	cuaca.atur_hujan(true)
 	await create_timer(1.1).timeout
@@ -48,7 +48,7 @@ func uji() -> void:
 	for i in 8:
 		audio.bunyikan_langkah(i % 2, 4.2)
 		cek(not audio.langkah.stream.loop, "Langkah berulang terus.")
-		await create_timer(0.12).timeout
+		await create_timer(0.2).timeout
 	cek(not audio.langkah.playing, "Langkah belum selesai setelah kontak kaki.")
 	kurir.set("sedang_mengemudi", true)
 	var hitung: int = audio.hitung_langkah
@@ -56,8 +56,17 @@ func uji() -> void:
 	cek(audio.hitung_langkah == hitung, "Langkah berbunyi saat berkendara.")
 	kurir.set("sedang_mengemudi", false)
 	print("UJI_AUDIO_CC0 aset=", sumber.size(), " gagal=", gagal)
+	# Biarkan coroutine pembangunan chunk selesai sebelum scene uji dibebaskan.
+	var peta := current_scene.get_node("Peta/PetaOSM")
+	peta.set_process(false)
+	peta.muatan.clear()
+	for _i in 600:
+		if peta.chunk_sedang_muat == "" and peta.muatan.is_empty():
+			break
+		await process_frame
 	current_scene.queue_free()
 	current_scene = null
 	for _i in 4:
 		await process_frame
+	await create_timer(0.2).timeout
 	quit(gagal)

@@ -1,0 +1,3 @@
+file 'mobil.wav'
+file 'motor.wav'
+file 'angkot.wav'

@@ -6,6 +6,7 @@ Memerlukan numpy dan ffmpeg. Jalankan dari root proyek.
 import hashlib
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -42,10 +43,13 @@ def onset(a):
 
 
 manifest = []
+ONLY = next((arg.removeprefix("--only=") for arg in sys.argv[1:] if arg.startswith("--only=")), "")
 
 
 def build(name, source, author, url, *, loop=0, channels=1, start=0,
           duration=None, filters="anull", peak=-3, rms=None, loudest=False):
+    if ONLY and name != ONLY and not (ONLY == "mesin" and name.startswith("mesin_")):
+        return
     a = decode(RAW / source, channels, filters)
     if loudest:
         # Ambil satu gesekan ban, bukan 17 contoh dengan jeda panjang.
@@ -100,7 +104,17 @@ build("masak_batagor", "masak.mp3", "DenisChardonnet", "https://bigsoundbank.com
       start=2, duration=17, loop=1, filters="highpass=f=140,lowpass=f=8500", rms=-19)
 build("kendaraan", "loop_generator_1.mp3", "YCbCr", "https://opengameart.org/content/generator-loop",
       loop=0.24, filters="highpass=f=60,lowpass=f=2400", rms=-19)
-build("klakson", "klakson.mp3", "Joseph SARDIN", "https://bigsoundbank.com/recent-car-horn-1-s0257.html", peak=-6)
+for nama, sumber, pembuat, halaman, awal, panjang, saring in [
+    ("mobil", "mesin_elektronik_alphatone.mp3", "alphatone", "https://freesound.org/people/alphatone/sounds/561789/", 5.3, 3.6, "highpass=f=90,lowpass=f=2100"),
+    ("motor", "charge.wav", "faxcorp", "https://opengameart.org/content/electricity-game-sound-pack", 0.2, 3.0, "highpass=f=260,lowpass=f=3200,acompressor=threshold=0.08:ratio=4:attack=5:release=80:makeup=1"),
+    ("angkot", "loop_generator_1.mp3", "YCbCr", "https://opengameart.org/content/generator-loop", 0, 5.0, "highpass=f=55,lowpass=f=1450"),
+]:
+    build(f"mesin_{nama}_diam", sumber, pembuat, halaman, start=awal, duration=panjang,
+          loop=0.2, filters=saring + ",lowpass=f=1300", rms=-19)
+    build(f"mesin_{nama}_beban", sumber, pembuat, halaman, start=awal, duration=panjang,
+          loop=0.2, filters=saring, rms=-19)
+build("klakson", "klakson.mp3", "Joseph SARDIN", "https://bigsoundbank.com/recent-car-horn-1-s0257.html",
+      start=0.06, duration=0.24, loop=0.025, peak=-6)
 build("pintu", "pintu.mp3", "Joseph SARDIN", "https://bigsoundbank.com/car-hood-closing-s0119.html", peak=-6)
 build("rem_basah", "rem.mp3", "Joseph SARDIN", "https://bigsoundbank.com/tire-squeal-s0500.html",
       loudest=True, duration=0.9, filters="highpass=f=150,lowpass=f=7000", peak=-6)
@@ -113,4 +127,10 @@ for name, source in [("pecah_kayu", "bfh1_wood_breaking_02.ogg"),
                      ("pecah_keramik", "bfh1_rock_breaking_02.ogg"),
                      ("pecah_kaca", "bfh1_glass_breaking_03.ogg")]:
     build(name, "breaking/" + source, "rubberduck", BREAK, peak=-4)
-(ROOT / "assets/audio/SUMBER.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+target = ROOT / "assets/audio/SUMBER.json"
+if ONLY:
+    replacements = {item["file"]: item for item in manifest}
+    old = json.loads(target.read_text())
+    manifest = [replacements.pop(item["file"], item) for item in old]
+    manifest.extend(replacements.values())
+target.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

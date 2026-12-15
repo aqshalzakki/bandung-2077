@@ -3,9 +3,9 @@ extends Node3D
 ## dibaca dari scene yang sudah berjalan.
 
 const SENYAP := -60.0
+const MESIN := preload("res://komponen/suara_mesin.gd")
 
 @export var suara_hujan: AudioStream
-@export var suara_kendaraan: AudioStream
 @export var suara_obrolan: AudioStream
 @export var suara_radio: AudioStream
 @export var suara_masak: AudioStream
@@ -25,8 +25,8 @@ var masak_gerobak: AudioStreamPlayer3D
 var ramai_gerobak: AudioStreamPlayer3D
 var ramai_gang: AudioStreamPlayer3D
 var radio_gang: AudioStreamPlayer3D
-var mesin_osm: AudioStreamPlayer3D
-var mesin: Array[AudioStreamPlayer3D] = []
+var mesin_osm: MESIN
+var mesin: Array[MESIN] = []
 var hitung_langkah := 0
 var jarak_langkah := 0.0
 var rangka: Skeleton3D
@@ -78,10 +78,19 @@ func _ready() -> void:
 	radio_gang.pitch_scale = 1.0
 
 	for kendaraan in get_tree().get_nodes_in_group("kendaraan_braga"):
-		var audio := buat_pemutar("BunyiMesin", suara_kendaraan, 18.0, kendaraan)
+		var audio := buat_mesin("BunyiMesin", 18.0, kendaraan, 1 if bool(kendaraan.get("adalah_motor")) else 2)
 		audio.position.y = 0.62
 		mesin.append(audio)
-	mesin_osm = buat_pemutar("MesinOSM", suara_kendaraan, 22.0, self)
+	mesin_osm = buat_mesin("MesinOSM", 22.0, self, 2)
+
+func buat_mesin(label: String, jarak: float, induk: Node, jenis: int) -> MESIN:
+	var audio := MESIN.new()
+	audio.name = label
+	audio.unit_size = 2.6
+	audio.max_distance = jarak
+	induk.add_child(audio)
+	audio.atur_jenis(jenis)
+	return audio
 
 func sebagai_loop(sumber: AudioStream) -> AudioStream:
 	if sumber is AudioStreamOggVorbis:
@@ -110,7 +119,7 @@ func _physics_process(dt: float) -> void:
 
 	# Hujan & dengung kota malam terdengar di seluruh peta.
 	var hujan_nyala := hujan != null and hujan.emitting
-	redam(pemutar_hujan, hujan_nyala, -17.5 if di_gang else -15.0, dt)
+	redam(pemutar_hujan, hujan_nyala, -25.5 if di_gang else -23.0, dt)
 	redam(pemutar_kota, true, -26.0 if di_gang else -22.0, dt)
 
 	# Radio Kopi Djawa & suasana ramai Gang Pertama.
@@ -123,10 +132,9 @@ func _physics_process(dt: float) -> void:
 	for audio in mesin:
 		var kendaraan := audio.get_parent()
 		var laju := float(kendaraan.get("laju"))
-		var motor := kendaraan.name == &"MotorLintas"
-		audio.pitch_scale = (1.30 if motor else 0.88) + laju * 0.075
 		var dekat := audio.global_position.distance_squared_to(posisi) < 324.0
-		redam(audio, dekat, -26.0 + laju * 1.3, dt)
+		dekat = dekat and not bool(kendaraan.get("dibajak"))
+		audio.perbarui_lalu(laju, dekat, dt, -21.0 + minf(laju * 1.3, 11.0))
 
 	if kehidupan_osm == null:
 		kehidupan_osm = get_tree().get_first_node_in_group("kehidupan_osm")
@@ -137,10 +145,10 @@ func _physics_process(dt: float) -> void:
 		var laju_osm := float(info_osm.get("laju", 0.0))
 		var motor_osm := bool(info_osm.get("motor", false))
 		mesin_osm.global_position = info_osm.get("pos", posisi)
-		mesin_osm.pitch_scale = (1.30 if motor_osm else 0.88) + laju_osm * 0.065
-		redam(mesin_osm, true, -27.0 + minf(laju_osm, 8.5) * 0.9, dt)
+		mesin_osm.atur_jenis(1 if motor_osm else 2)
+		mesin_osm.perbarui_lalu(laju_osm, true, dt, -22.0 + minf(laju_osm, 8.5) * 0.9)
 	else:
-		redam(mesin_osm, false, SENYAP, dt)
+		mesin_osm.perbarui_lalu(0.0, false, dt, SENYAP)
 
 	var titik_obrolan := Vector3.ZERO
 	if di_braga and pejalan != null:

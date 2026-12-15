@@ -120,13 +120,13 @@
     "source_file": "klakson.mp3",
     "license": "CC0-1.0",
     "source_sha256": "b380c65c6f2d017d6777ad9ec8ab982e7091b0ffae8c3c69e3035da022e00b18",
-    "sha256": "0ea56de00cf06b65ad9bb22cb44f263ec0917061ca12401c6049afca79f2e0e3",
-    "duration": 0.504,
+    "sha256": "be2ddd3f3c454e96cd16b9dedfdff3eb2953ea97f4cc4a1f8bf9b79a4d7340d6",
+    "duration": 0.215,
     "channels": 1,
     "processing": {
-      "start": 0,
-      "duration": null,
-      "crossfade": 0,
+      "start": 0.06,
+      "duration": 0.24,
+      "crossfade": 0.025,
       "filters": "anull",
       "peak_db": -6,
       "rms_db": null
@@ -358,6 +358,120 @@
       "filters": "anull",
       "peak_db": -4,
       "rms_db": null
+    }
+  },
+  {
+    "file": "assets/audio/braga/mesin_mobil_diam.ogg",
+    "author": "alphatone",
+    "source_page": "https://freesound.org/people/alphatone/sounds/561789/",
+    "source_file": "mesin_elektronik_alphatone.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "c17aae4be4cc6b60a33ce98a1a7e9ee8fa1697ed201cd23250006da3baa29c54",
+    "sha256": "b0974fd4d5e85eff98e402aa73d08b76728fbaaa4ac5bf0fc0dd3982b08fc296",
+    "duration": 3.4,
+    "channels": 1,
+    "processing": {
+      "start": 5.3,
+      "duration": 3.6,
+      "crossfade": 0.2,
+      "filters": "highpass=f=90,lowpass=f=2100,lowpass=f=1300",
+      "peak_db": -3,
+      "rms_db": -19
+    }
+  },
+  {
+    "file": "assets/audio/braga/mesin_mobil_beban.ogg",
+    "author": "alphatone",
+    "source_page": "https://freesound.org/people/alphatone/sounds/561789/",
+    "source_file": "mesin_elektronik_alphatone.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "c17aae4be4cc6b60a33ce98a1a7e9ee8fa1697ed201cd23250006da3baa29c54",
+    "sha256": "348a68af321ad160320a971f253878990ebe3906ee66c47cd9b4476dac10ebc4",
+    "duration": 3.4,
+    "channels": 1,
+    "processing": {
+      "start": 5.3,
+      "duration": 3.6,
+      "crossfade": 0.2,
+      "filters": "highpass=f=90,lowpass=f=2100",
+      "peak_db": -3,
+      "rms_db": -19
+    }
+  },
+  {
+    "file": "assets/audio/braga/mesin_motor_diam.ogg",
+    "author": "faxcorp",
+    "source_page": "https://opengameart.org/content/electricity-game-sound-pack",
+    "source_file": "charge.wav",
+    "license": "CC0-1.0",
+    "source_sha256": "397e4a4da793558cc541d9fce3da5791cb21dddadf31c02442e67f3a58cbe1c8",
+    "sha256": "c92e22b605845e6aa49a0a454580cf11cbba0016ddb8d2032afed340cc565891",
+    "duration": 2.8,
+    "channels": 1,
+    "processing": {
+      "start": 0.2,
+      "duration": 3.0,
+      "crossfade": 0.2,
+      "filters": "highpass=f=260,lowpass=f=3200,acompressor=threshold=0.08:ratio=4:attack=5:release=80:makeup=1,lowpass=f=1300",
+      "peak_db": -3,
+      "rms_db": -19
+    }
+  },
+  {
+    "file": "assets/audio/braga/mesin_motor_beban.ogg",
+    "author": "faxcorp",
+    "source_page": "https://opengameart.org/content/electricity-game-sound-pack",
+    "source_file": "charge.wav",
+    "license": "CC0-1.0",
+    "source_sha256": "397e4a4da793558cc541d9fce3da5791cb21dddadf31c02442e67f3a58cbe1c8",
+    "sha256": "acf42e40de281feaa8e6797a824544617cf081fcdf951e6ed3378917123929d7",
+    "duration": 2.8,
+    "channels": 1,
+    "processing": {
+      "start": 0.2,
+      "duration": 3.0,
+      "crossfade": 0.2,
+      "filters": "highpass=f=260,lowpass=f=3200,acompressor=threshold=0.08:ratio=4:attack=5:release=80:makeup=1",
+      "peak_db": -3,
+      "rms_db": -19
+    }
+  },
+  {
+    "file": "assets/audio/braga/mesin_angkot_diam.ogg",
+    "author": "YCbCr",
+    "source_page": "https://opengameart.org/content/generator-loop",
+    "source_file": "loop_generator_1.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "c5989e33550cefb84e7e224c531662d02530e0484caa814a7fa7e7bed39f2062",
+    "sha256": "2a75e6fbac9cb89cee15ac97baab6833af15a120ba1b371b9daa222085a8c6ef",
+    "duration": 4.8,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": 5.0,
+      "crossfade": 0.2,
+      "filters": "highpass=f=55,lowpass=f=1450,lowpass=f=1300",
+      "peak_db": -3,
+      "rms_db": -19
+    }
+  },
+  {
+    "file": "assets/audio/braga/mesin_angkot_beban.ogg",
+    "author": "YCbCr",
+    "source_page": "https://opengameart.org/content/generator-loop",
+    "source_file": "loop_generator_1.mp3",
+    "license": "CC0-1.0",
+    "source_sha256": "c5989e33550cefb84e7e224c531662d02530e0484caa814a7fa7e7bed39f2062",
+    "sha256": "98dee1fe68284c4e08354c72757485e268a12abdf58054a9672a5a4e1565eeb7",
+    "duration": 4.8,
+    "channels": 1,
+    "processing": {
+      "start": 0,
+      "duration": 5.0,
+      "crossfade": 0.2,
+      "filters": "highpass=f=55,lowpass=f=1450",
+      "peak_db": -3,
+      "rms_db": -19
     }
   }
 ]

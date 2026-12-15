@@ -6,7 +6,7 @@ extends VehicleBody3D
 const KERUSAKAN := preload("res://komponen/destructible/kerusakan_kendaraan.gd")
 const KIT := preload("res://bentuk.gd")
 const MODEL_KENDARAAN := preload("res://assets/vehicles/kendaraan_cyber.glb")
-const SUARA_MESIN := preload("res://assets/audio/braga/kendaraan.ogg")
+const MESIN := preload("res://komponen/suara_mesin.gd")
 const SUARA_TABRAK := preload("res://assets/audio/braga/tabrak.ogg")
 const SUARA_KLAKSON := preload("res://assets/audio/braga/klakson.ogg")
 const SUARA_PINTU := preload("res://assets/audio/braga/pintu.ogg")
@@ -32,8 +32,9 @@ var belok_uji := 0.0
 var rig_cam := Node3D.new()
 var arm_cam := SpringArm3D.new()
 var cam := Camera3D.new()
-var audio_mesin := AudioStreamPlayer3D.new()
+var audio_mesin := MESIN.new()
 var audio_sfx := AudioStreamPlayer3D.new()
+var audio_klakson := AudioStreamPlayer3D.new()
 var lampu_rem_mat: StandardMaterial3D
 var lampu_sorot: SpotLight3D
 var cipratan: GPUParticles3D
@@ -54,7 +55,6 @@ var cam_yaw := 0.0
 var cam_pitch := -0.18
 var jeda_interaksi := 0.0
 var jeda_tabrak := 0.0
-var jeda_klakson := 0.0
 var getar_kamera := 0.0
 var vel_lalu := Vector3.ZERO
 var gas_uji := 0.0
@@ -154,19 +154,27 @@ func _ready() -> void:
 
 	# Audio mesin & SFX fisik (tabrak, klakson, pintu)
 	audio_mesin.name = "SuaraMesin"
-	if SUARA_MESIN is AudioStreamOggVorbis:
-		var loop := SUARA_MESIN.duplicate() as AudioStreamOggVorbis
-		loop.loop = true
-		audio_mesin.stream = loop
 	audio_mesin.unit_size = 3.5
 	audio_mesin.max_distance = 22.0
 	audio_mesin.volume_db = -60.0
 	add_child(audio_mesin)
+	audio_mesin.atur_jenis(jenis)
 
 	audio_sfx.name = "SuaraFisik"
 	audio_sfx.unit_size = 4.0
 	audio_sfx.max_distance = 24.0
 	add_child(audio_sfx)
+
+	# Pemutar terpisah: klakson panjang tidak dipotong rem atau benturan.
+	audio_klakson.name = "SuaraKlakson"
+	var horn := SUARA_KLAKSON.duplicate() as AudioStreamOggVorbis
+	horn.loop = true
+	audio_klakson.stream = horn
+	audio_klakson.unit_size = 4.0
+	audio_klakson.max_distance = 24.0
+	audio_klakson.volume_db = -60.0
+	audio_klakson.pitch_scale = 1.0 if jenis == 0 else (1.24 if jenis == 1 else 0.82)
+	add_child(audio_klakson)
 
 	buat_cipratan_ban()
 	buat_percikan_tabrak()
@@ -487,6 +495,14 @@ func bunyikan_sfx(stream: AudioStream, db: float, pitch := 1.0) -> void:
 	audio_sfx.pitch_scale = pitch
 	audio_sfx.play()
 
+func perbarui_klakson(ditahan: bool, dt: float) -> void:
+	if ditahan and not audio_klakson.playing:
+		audio_klakson.volume_db = -35.0
+		audio_klakson.play()
+	audio_klakson.volume_db = move_toward(audio_klakson.volume_db, -16.5 if ditahan else -60.0, dt * 700.0)
+	if not ditahan and audio_klakson.volume_db <= -59.0:
+		audio_klakson.stop()
+
 func _unhandled_input(e: InputEvent) -> void:
 	if not dikendarai:
 		return
@@ -504,7 +520,8 @@ func _process(_dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	jeda_interaksi = maxf(0.0, jeda_interaksi - dt)
 	jeda_tabrak = maxf(0.0, jeda_tabrak - dt)
-	jeda_klakson = maxf(0.0, jeda_klakson - dt)
+	if not dikendarai or transisi != Transisi.DIAM or kurir == null:
+		perbarui_klakson(false, dt)
 	jeda_rem_sfx = maxf(0.0, jeda_rem_sfx - dt)
 	if kurir == null:
 		return
@@ -516,6 +533,7 @@ func _physics_process(dt: float) -> void:
 	interaksi_ditahan = ditahan
 
 	if transisi != Transisi.DIAM:
+		audio_mesin.perbarui(linear_velocity.length(), 0.0, dikendarai, dt, -12.0)
 		proses_transisi(dt)
 		vel_lalu = linear_velocity
 		return
@@ -550,10 +568,7 @@ func _physics_process(dt: float) -> void:
 	visual.rotation.x = lerpf(visual.rotation.x, 0.0, minf(dt * 6.0, 1.0))
 	cam.rotation.z = lerpf(cam.rotation.z, 0.0, minf(dt * 6.0, 1.0))
 	cipratan.emitting = false
-	if audio_mesin.playing:
-		audio_mesin.volume_db = move_toward(audio_mesin.volume_db, -60.0, dt * 60.0)
-		if audio_mesin.volume_db <= -59.0:
-			audio_mesin.stop()
+	audio_mesin.perbarui(0.0, 0.0, false, dt, -60.0)
 
 	var dekat := not bool(kurir.get("sedang_mengemudi")) and global_position.distance_to(kurir.global_position) < 3.4
 	if dekat:
@@ -610,8 +625,7 @@ func naik() -> void:
 		lampu_sorot.visible = true
 	if jenis != 1:
 		bunyikan_sfx(SUARA_PINTU, -21.0, 1.12)
-	if not audio_mesin.playing:
-		audio_mesin.play()
+	audio_mesin.perbarui(0.0, 0.0, true, 0.016, -12.0)
 	atur_prompt(self, "", false)
 
 func turun() -> void:
@@ -627,6 +641,7 @@ func turun() -> void:
 		atur_prompt(self, "Cari tempat yang lebih lapang untuk turun", true)
 		return
 	dikendarai = false
+	perbarui_klakson(false, 1.0)
 	atur_prompt(self, "", false)
 	jeda_interaksi = 0.55
 	pintu_bunyi_tutup = false
@@ -884,9 +899,7 @@ func proses_mengemudi(dt: float) -> void:
 		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_B):
 			tekan_klakson = true
 
-	if tekan_klakson and jeda_klakson <= 0.0:
-		jeda_klakson = 0.40
-		bunyikan_sfx(SUARA_KLAKSON, -16.5, 1.0 if jenis == 0 else (1.24 if jenis == 1 else 0.82))
+	perbarui_klakson(tekan_klakson, dt)
 
 	gas = clampf(gas, -1.0, 1.0)
 	belok = clampf(belok, -1.0, 1.0)
@@ -961,9 +974,7 @@ func proses_mengemudi(dt: float) -> void:
 	else:
 		kurir.global_position = global_position + Vector3.UP * 0.5
 
-	var pitch_dasar := 0.92 if jenis == 0 else (1.28 if jenis == 1 else 0.84)
-	audio_mesin.pitch_scale = pitch_dasar + laju * 0.095 + absf(gas) * 0.12
-	audio_mesin.volume_db = move_toward(audio_mesin.volume_db, -18.0 + minf(laju * 0.8, 6.0), dt * 40.0)
+	audio_mesin.perbarui(laju, gas_halus, true, dt, -12.0 + minf(laju * 0.8, 6.0))
 
 	var kualitas := get_node_or_null("../../../Kualitas")
 	if kualitas == null and get_parent() != null:

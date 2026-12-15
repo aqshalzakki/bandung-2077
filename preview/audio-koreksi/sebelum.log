@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+Preset grafis sedang
+BASE_SCENE_LOADED viewport=(1920, 1080) gpu=NVIDIA GeForce RTX 3050 Laptop GPU
+UKUR awal      78.5 FPS 12.75 ms p95 13.67 ms max 14.74 draw 1112 objek 1639
+FRAME_TIME titik=awal ulangan=1 n=236 p99=14.113 lewat16_67=0
+UKUR motor     84.9 FPS 11.78 ms p95 13.47 ms max 40.95 draw 854 objek 1477
+FRAME_TIME titik=motor ulangan=1 n=255 p99=14.836 lewat16_67=1

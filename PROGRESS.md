@@ -543,3 +543,60 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
   Indonesia; penutup kap diadaptasi untuk pintu mobil dan batu pecah untuk
   pot terakota. Kualitas rasa audio perlu dinilai user langsung. Tidak ada
   commit/push. Berhenti pada tahap audio untuk review.
+
+## Koreksi mix dan klakson tahan — siap dicek
+
+- Review pengguna: hujan menutupi mesin dan klakson mengulang bunyi pendek.
+  Hujan kini −8 dB dari mix sebelumnya, mesin kendaraan pemain +6 dB dan
+  mesin lalu lintas/OSM +5 dB. Batas volume lalu lintas melaju tetap dibatasi.
+- Klakson F / B gamepad memakai pemutar sendiri dengan nada stabil dari
+  rekaman CC0 yang sama. Loop body 0,215 detik dengan crossfade 25 ms,
+  tanpa jeda/beep ulang. Lepas tombol meredam dalam sekitar 65 ms; turun
+  kendaraan menghentikannya. Efek rem/benturan tetap dapat berbunyi bersamaan.
+- Uji `preview/.uji-malam/uji_klakson_tahan.gd`: mobil dan motor ditahan
+  1,5 detik, dilepas, ditekan lagi, dibunyikan bersamaan dengan benturan,
+  serta berhenti setelah turun; gagal=0. Uji 19 aset audio juga gagal=0.
+  Uji input harus memanggil flush_buffered_events setelah event sintetis.
+- Analisis klakson: setiap jendela 10 ms pada berkas terdengar kontinu
+  secara sinyal (RMS 0,186–0,241), peak 0,519, tanpa sampel clipping.
+- Sedang 1080p: gang 78,5 → 112,1 FPS (12,75 → 8,92 ms), sudut motor
+  84,9 → 105,9 FPS (11,78 → 9,44 ms). Ini pengukuran singkat dua peluncuran;
+  jumlah objek render berbeda sehingga tidak membuktikan peningkatan performa
+  akibat audio. Sesudah: gang dua frame >16,67 ms, maks 19,10 ms; motor nol,
+  maks 13,37 ms. Tidak ada perubahan geometri atau kualitas grafis pada tahap ini.
+- Log dan screenshot: `preview/audio-koreksi/`. Perubahan belum di-commit
+  atau di-push. Berhenti pada koreksi audio untuk didengar pengguna.
+
+## Mesin motor, mobil, dan angkot berbeda — siap didengar
+
+- Mix hujan/mesin dan klakson tahap sebelumnya disetujui pengguna.
+- Enam loop baru dari tiga sumber CC0 elektronik: mobil alphatone (Electronic
+  Engine Idle 1), motor faxcorp (Charge), angkot YCbCr (Generator). Bukan
+  simulasi rekaman kendaraan nyata. Sumber, hash, pengolahan dan lisensi ada
+  di MATERIAL.md, CREDITS.md dan assets/audio/SUMBER.json.
+- `komponen/suara_mesin.gd` dipakai bersama untuk kendaraan pemain/bajakan,
+  lalu lintas Braga, serta sumber terdekat OSM. Satu lapis idle dan satu
+  beban dicampur menurut gas/laju dengan perubahan pitch bertahap. Saat
+  lepas gas, beban turun tetapi dengung gulir mengikuti laju. Bobot amplitudo
+  berjumlah satu; kedua pemutar berhenti di luar jangkauan/ketika parkir.
+- Hujan tetap −25,5/−23 dB; mesin pemain tetap −12 sampai −6 dB; batas level
+  lalu lintas tetap. Source kendaraan.ogg lama tidak dirujuk runtime lagi.
+  Input kemudi, gas/rem, collision dan pencahayaan tidak berubah.
+- Uji profil: tiga sumber berbeda, idle/gas/meluncur, pitch halus, batas
+  level gabungan, stop kedua lapis, profil pemain/Braga/OSM; gagal=0.
+  Uji 25 aset audio dan regresi klakson tahan gagal=0. Regresi pengendaraan:
+  motor 28,9 m dan mobil 34,8 m, roda menapak, rem sebelum turun dan kamera
+  kembali ke kurir; gagal=0. Tes menunggu thread audio selesai sebelum quit.
+- Sedang 1920×1080 RTX 3050: gang 78,7 → 86,0 FPS (12,70 → 11,63 ms),
+  sudut motor 87,5 → 105,9 FPS (11,43 → 9,45 ms). Sesudah p95 gang 12,49 ms,
+  motor 11,45 ms; nol frame >16,67 ms pada kedua sampel tiga detik. Pengujian
+  singkat, jumlah objek render berbeda dan kondisi GPU tidak diisolasi:
+  angka ini tidak membuktikan peningkatan FPS akibat perubahan audio.
+- Log/screenshot ada di preview/mesin-berbeda. Contoh audio diambil langsung
+  dari modul Godot pada jarak 2 m: mobil.wav, motor.wav, angkot.wav, masing-
+  masing tujuh detik (diam 0–2, gas 2–5, lepas gas 5–7). Gabungan:
+  perbandingan-mesin.ogg, urutan mobil → motor → angkot. Ini demo modul
+  tanpa suara hujan/kota, bukan rekaman berkendara di peta.
+- Analisis keenam file: RMS −18,98 sampai −20,43 dBFS, tanpa clipping atau
+  jeda senyap. Rekaman pemutar juga diperiksa peak <1. Rasa suara tetap
+  memerlukan telinga pengguna. Tidak commit/push; berhenti untuk review.

@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://peta/suasana_braga.gd" id="5"]
 [ext_resource type="Script" path="res://peta/audio_braga.gd" id="6"]
 [ext_resource type="AudioStream" path="res://assets/audio/braga/hujan.ogg" id="7"]
-[ext_resource type="AudioStream" path="res://assets/audio/braga/kendaraan.ogg" id="8"]
 [ext_resource type="AudioStream" path="res://assets/audio/braga/obrolan.ogg" id="9"]
 [ext_resource type="AudioStream" path="res://assets/audio/braga/radio.ogg" id="10"]
 [ext_resource type="AudioStream" path="res://assets/audio/braga/langkah_1.ogg" id="11"]
@@ -52,7 +51,6 @@ script = ExtResource("15")
 [node name="AudioBraga" type="Node3D" parent="."]
 script = ExtResource("6")
 suara_hujan = ExtResource("7")
-suara_kendaraan = ExtResource("8")
 suara_obrolan = ExtResource("9")
 suara_radio = ExtResource("10")
 suara_masak = ExtResource("13")

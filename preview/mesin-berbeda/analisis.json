@@ -1,0 +1,38 @@
+[
+  {
+    "file": "mesin_angkot_beban.ogg",
+    "rms_db": -18.99,
+    "peak": 0.333,
+    "min_rms_50ms": 0.0572
+  },
+  {
+    "file": "mesin_angkot_diam.ogg",
+    "rms_db": -18.99,
+    "peak": 0.339,
+    "min_rms_50ms": 0.0571
+  },
+  {
+    "file": "mesin_mobil_beban.ogg",
+    "rms_db": -19.03,
+    "peak": 0.379,
+    "min_rms_50ms": 0.0896
+  },
+  {
+    "file": "mesin_mobil_diam.ogg",
+    "rms_db": -19.01,
+    "peak": 0.359,
+    "min_rms_50ms": 0.0918
+  },
+  {
+    "file": "mesin_motor_beban.ogg",
+    "rms_db": -20.43,
+    "peak": 0.654,
+    "min_rms_50ms": 0.0715
+  },
+  {
+    "file": "mesin_motor_diam.ogg",
+    "rms_db": -18.99,
+    "peak": 0.433,
+    "min_rms_50ms": 0.0762
+  }
+]

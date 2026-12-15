@@ -78,7 +78,7 @@ Sumber, nama berkas asli, pengolahan, dan SHA-256 setiap file ada di
 | `braga/obrolan.ogg` | [Joseph SARDIN & Axeline T.](https://bigsoundbank.com/small-restaurant-conversations-s3542.html) | 46 dtk, mono |
 | `braga/masak_batagor.ogg` | [DenisChardonnet](https://bigsoundbank.com/rissole-in-a-pan-s0314.html) | 16 dtk, mono |
 | `braga/kendaraan.ogg` | [YCbCr](https://opengameart.org/content/generator-loop) | 5.196 dtk, mono |
-| `braga/klakson.ogg` | [Joseph SARDIN](https://bigsoundbank.com/recent-car-horn-1-s0257.html) | 0.504 dtk, mono |
+| `braga/klakson.ogg` | [Joseph SARDIN](https://bigsoundbank.com/recent-car-horn-1-s0257.html) | 0.215 dtk, mono |
 | `braga/pintu.ogg` | [Joseph SARDIN](https://bigsoundbank.com/car-hood-closing-s0119.html) | 0.328 dtk, mono |
 | `braga/rem_basah.ogg` | [Joseph SARDIN](https://bigsoundbank.com/tire-squeal-s0500.html) | 0.736 dtk, mono |
 | `braga/langkah_1.ogg` | [Kenney](https://kenney.nl/assets/impact-sounds) | 0.1 dtk, mono |
@@ -246,3 +246,52 @@ Fasad Art Deco blok contoh menggunakan geometri asli proyek dari Kit dan
 Pintu kaca memakai material kaca etalase yang sudah digunakan di Jalan Braga.
 Ruas utara dan selatan memakai ulang modul relief, neon, kabel, hologram,
 dan varian aspal yang sama, dengan teks papan fiktif.
+
+### Koreksi hujan, mesin, dan klakson
+
+Setelah review audio: hujan diturunkan 8 dB (gang −25,5; luar −23 dB), mesin
+kendaraan pemain dinaikkan 6 dB (idle −12, melaju sampai −6 dB), mesin lalu
+lintas/OSM dinaikkan 5 dB. Laju tetap mengubah pitch dan level mesin.
+
+`klakson.ogg` kini bagian nada stabil dari rekaman CC0 yang sama: mulai
+0,06 dtk, panjang sumber 0,24 dtk, crossfade 25 ms; hasil 0,215 dtk berulang
+mulus tanpa jeda bunyi pendek. Pemutar `SuaraKlakson` terpisah dari rem/pintu/
+benturan. F (keyboard) atau B (gamepad) ditahan untuk klakson panjang;
+lepas tombol meredam lalu menghentikan dalam sekitar 65 ms. Turun kendaraan
+menghentikan klakson; tidak ada pemicu ulang tiap 0,4 detik. Manifest dan skrip
+pengolahan diperbarui. Contoh montase audio sebelumnya menggambarkan mix lama.
+
+### Mesin berbeda per kendaraan — tahap berikutnya
+
+Motor, mobil, dan angkot memakai sumber penggerak elektronik CC0 yang berbeda,
+bukan sekadar mengubah pitch satu berkas. Enam OGG mono 44,1 kHz baru:
+
+| Aset | Sumber CC0 | Durasi |
+|---|---|---|
+| `assets/audio/braga/mesin_mobil_diam.ogg` | [alphatone](https://freesound.org/people/alphatone/sounds/561789/) | 3.4 dtk |
+| `assets/audio/braga/mesin_mobil_beban.ogg` | [alphatone](https://freesound.org/people/alphatone/sounds/561789/) | 3.4 dtk |
+| `assets/audio/braga/mesin_motor_diam.ogg` | [faxcorp](https://opengameart.org/content/electricity-game-sound-pack) | 2.8 dtk |
+| `assets/audio/braga/mesin_motor_beban.ogg` | [faxcorp](https://opengameart.org/content/electricity-game-sound-pack) | 2.8 dtk |
+| `assets/audio/braga/mesin_angkot_diam.ogg` | [YCbCr](https://opengameart.org/content/generator-loop) | 4.8 dtk |
+| `assets/audio/braga/mesin_angkot_beban.ogg` | [YCbCr](https://opengameart.org/content/generator-loop) | 4.8 dtk |
+
+Mobil memakai bagian nada stabil Electronic Engine Idle 1 oleh alphatone
+(dari MP3 kualitas tinggi yang disediakan Freesound). Motor memakai Charge
+oleh faxcorp, disaring dan dikompres untuk penggerak ringan. Angkot memakai
+Generator (loop) oleh YCbCr dengan frekuensi lebih rendah. Ini desain suara
+kendaraan listrik fiktif, bukan rekaman model kendaraan nyata. Loop disambung
+dengan crossfade 0,2 detik; lapisan idle lebih teredam dan lapisan beban lebih
+terbuka. Target RMS −19 dBFS, dengan pembatas peak −3 dBFS.
+
+`komponen/suara_mesin.gd` mencampur dua lapisan dari input gas dan laju.
+Lepas gas meredam lapisan beban, sementara nada tetap mengikuti laju gulir
+sebelum turun kembali ke idle. Pitch dan campuran berubah bertahap. Bobot
+amplitudo kedua lapisan berjumlah satu agar level tidak berganda. Kedua
+pemutar berhenti setelah kendaraan parkir atau keluar jangkauan.
+
+Modul yang sama dipakai kendaraan pemain, kendaraan bajakan, lalu lintas
+Braga dan sumber kendaraan terdekat di OSM. Suara lalu lintas asal dipadamkan
+saat kendaraannya dibajak. Mix hujan (−25,5/−23 dB), klakson tahan, dan batas
+level mesin yang sudah disetujui tetap dipakai. `kendaraan.ogg` disimpan
+sebagai aset lama dan tidak lagi dirujuk scene/kode runtime. Manifest memuat
+25 aset (24 aktif + satu mesin lama).
