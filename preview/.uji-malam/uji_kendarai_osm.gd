@@ -46,7 +46,9 @@ func uji() -> void:
 		var p: Vector3 = kendaraan.global_position
 		kendaraan.gas_uji = 1.0 if lintas_cepat else 0.78
 		if lintas_cepat:
-			kendaraan.linear_velocity = arah * kendaraan.batas_kecepatan() * 0.93
+			var v_awal := arah * float(kendaraan.batas_kecepatan()) * 0.93
+			kendaraan.vel_lalu = v_awal
+			kendaraan.linear_velocity = v_awal
 		else:
 			await tunggu(48)
 		var awal := Time.get_ticks_usec()

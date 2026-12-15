@@ -61,15 +61,22 @@ func ukur(nama: String, z: float, gas: float, pemanasan: int, detik: float, pind
 		push_error("Motor dan kamera harus melintasi z 120.")
 		gagal = true
 	var waktu: Array[float] = []
+	var laju_puncak := 0.0
 	for i in data.size():
 		if i >= pemanasan:
 			waktu.append(data[i].ms)
+			laju_puncak = maxf(laju_puncak, data[i].laju)
 		if not data[i].chunk.is_empty() or data[i].ms > 16.67:
 			print("FRAME ", nama, " ", JSON.stringify(data[i]))
 	waktu.sort()
 	print("RINGKAS ", nama, " frame=", waktu.size(), " p95=", waktu[floori((waktu.size() - 1)*0.95)],
 		" max=", waktu.back(), " lewat16_67=", waktu.filter(func(v): return v > 16.67).size(),
-		" z=", z_awal, "–", z_akhir)
+		" kmh_puncak=", snappedf(laju_puncak * 3.6, 0.1), " z=", z_awal, "–", z_akhir)
+	if nama == "lintas":
+		var dekat := data.filter(func(frame): return absf(frame.z - 120.0) <= 2.0 or absf(frame.cam_z - 120.0) <= 2.0)
+		dekat.sort_custom(func(a, b): return a.ms > b.ms)
+		if not dekat.is_empty():
+			print("BATAS_Z120 ", JSON.stringify(dekat[0]))
 	var plaza := current_scene.find_child("PlazaBraga", true, false)
 	if plaza != null:
 		print("SPAWN_WARGA_PLAZA_US ", plaza.profil_spawn_warga_us)
@@ -119,7 +126,14 @@ func uji() -> void:
 	if not dingin:
 		await ukur("pelan", 74.0, 0.17, 12, 2.6)
 		await ukur("ngebut", 71.0, 0.95, 12, 2.75)
-	await ukur("lintas", 108.0, 0.78, 0, 4.4, not dingin)
+	if dingin and "--cepat" in OS.get_cmdline_user_args():
+		# Kondisi awal uji, bukan benturan yang perlu dilaporkan oleh kendaraan.
+		var v_awal := ARAH.normalized() * float(motor.batas_kecepatan()) * 0.93
+		motor.vel_lalu = v_awal
+		motor.linear_velocity = v_awal
+		await ukur("lintas", 108.0, 1.0, 0, 2.5, false)
+	else:
+		await ukur("lintas", 108.0, 0.78, 0, 4.4, not dingin)
 	var gambar := root.get_texture().get_image()
 	var out := "stutter"
 	for arg in OS.get_cmdline_user_args():

@@ -1,0 +1,60 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+Preset grafis sedang
+PROFIL_VIEWPORT (1920, 1080) GPU NVIDIA GeForce RTX 3050 Laptop GPU
+FRAME lintas {"cam_z":105.040008544922,"chunk":[{"bagian":"data","k":"-1,2","kerja_us":1574}],"laju":16.7128982543945,"logic_ms":17.883,"ms":9.675,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":108.269477844238}
+FRAME lintas {"cam_z":105.040008544922,"chunk":[{"bagian":"jalan","k":"-1,2","kerja_us":1690}],"laju":16.7128982543945,"logic_ms":17.883,"ms":10.543,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":108.269477844238}
+FRAME lintas {"cam_z":105.308525085449,"chunk":[{"bagian":"jalan","k":"-1,2","kerja_us":1597}],"laju":16.6872577667236,"logic_ms":17.883,"ms":11.905,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":108.537979125977}
+FRAME lintas {"cam_z":105.576652526855,"chunk":[{"bagian":"jalan","k":"-1,2","kerja_us":1617}],"laju":16.6642761230469,"logic_ms":17.883,"ms":10.472,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":108.806114196777}
+FRAME lintas {"cam_z":105.576652526855,"chunk":[{"bagian":"jalan","k":"-1,2","kerja_us":1692}],"laju":16.6642761230469,"logic_ms":17.883,"ms":11.807,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":108.806114196777}
+FRAME lintas {"cam_z":105.844459533691,"chunk":[{"bagian":"jalan","k":"-1,2","kerja_us":1501}],"laju":16.6441135406494,"logic_ms":17.883,"ms":11.704,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":109.073921203613}
+FRAME lintas {"cam_z":106.111991882324,"chunk":[{"bagian":"jalan","k":"-1,2","kerja_us":1414}],"laju":16.6269035339355,"logic_ms":17.883,"ms":11.505,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":109.341453552246}
+FRAME lintas {"cam_z":106.111991882324,"chunk":[{"bagian":"jalan","k":"-1,2","kerja_us":1408}],"laju":16.6269035339355,"logic_ms":17.883,"ms":11.667,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":109.341453552246}
+FRAME lintas {"cam_z":106.379302978516,"chunk":[{"bagian":"jalan","k":"-1,2","kerja_us":3794}],"laju":16.6127529144287,"logic_ms":17.883,"ms":13.23,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":109.608764648438}
+FRAME lintas {"cam_z":106.646446228027,"chunk":[{"bagian":"gedung","k":"-1,2","kerja_us":6018}],"laju":16.6017265319824,"logic_ms":17.883,"ms":15.503,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":109.875900268555}
+FRAME lintas {"cam_z":106.913444519043,"chunk":[{"bagian":"gedung","k":"-1,2","kerja_us":2687}],"laju":16.5938625335693,"logic_ms":17.883,"ms":10.485,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":110.142906188965}
+FRAME lintas {"cam_z":106.913444519043,"chunk":[{"bagian":"gedung","k":"-1,2","kerja_us":1409}],"laju":16.5938625335693,"logic_ms":17.883,"ms":11.561,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":110.142906188965}
+FRAME lintas {"cam_z":107.180381774902,"chunk":[{"bagian":"gedung","k":"-1,2","kerja_us":1613}],"laju":16.5891628265381,"logic_ms":17.883,"ms":10.909,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":110.40983581543}
+FRAME lintas {"cam_z":107.447280883789,"chunk":[{"bagian":"sebelum mesh dan collision","k":"-1,2","kerja_us":1218}],"laju":16.5875968933105,"logic_ms":17.883,"ms":10.403,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":110.676742553711}
+FRAME lintas {"cam_z":107.447280883789,"chunk":[{"bagian":"batch","k":"-1,2","kerja_us":2194},{"bagian":"data","k":"0,2","kerja_us":1805}],"laju":16.5875968933105,"logic_ms":17.883,"ms":10.437,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":110.676742553711}
+FRAME lintas {"cam_z":107.714210510254,"chunk":[{"bagian":"jalan","k":"0,2","kerja_us":1436}],"laju":16.5890960693359,"logic_ms":17.883,"ms":10.595,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":110.943672180176}
+FRAME lintas {"cam_z":107.98120880127,"chunk":[{"bagian":"jalan","k":"0,2","kerja_us":1661}],"laju":16.5935688018799,"logic_ms":17.883,"ms":10.987,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":111.210670471191}
+FRAME lintas {"cam_z":107.98120880127,"chunk":[{"bagian":"jalan","k":"0,2","kerja_us":1510}],"laju":16.5935688018799,"logic_ms":17.883,"ms":11.108,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":111.210670471191}
+FRAME lintas {"cam_z":108.248329162598,"chunk":[{"bagian":"jalan","k":"0,2","kerja_us":1681}],"laju":16.600887298584,"logic_ms":17.883,"ms":10.607,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":111.47779083252}
+FRAME lintas {"cam_z":108.515617370605,"chunk":[{"bagian":"jalan","k":"0,2","kerja_us":1932}],"laju":16.6109085083008,"logic_ms":17.883,"ms":10.694,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":111.745071411133}
+FRAME lintas {"cam_z":108.783088684082,"chunk":[{"bagian":"jalan","k":"0,2","kerja_us":2099}],"laju":16.6234588623047,"logic_ms":17.883,"ms":10.718,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":112.012550354004}
+FRAME lintas {"cam_z":108.783088684082,"chunk":[{"bagian":"jalan","k":"0,2","kerja_us":1640}],"laju":16.6234588623047,"logic_ms":17.883,"ms":11.745,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":112.012550354004}
+FRAME lintas {"cam_z":109.050819396973,"chunk":[{"bagian":"jalan","k":"0,2","kerja_us":1586}],"laju":16.6383438110352,"logic_ms":17.883,"ms":10.697,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":112.2802734375}
+FRAME lintas {"cam_z":109.318817138672,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":2930}],"laju":16.6553649902344,"logic_ms":17.883,"ms":10.69,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":112.548271179199}
+FRAME lintas {"cam_z":109.318817138672,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":1765}],"laju":16.6553649902344,"logic_ms":17.883,"ms":10.619,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":112.548271179199}
+FRAME lintas {"cam_z":109.587097167969,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":3211}],"laju":16.6733837127686,"logic_ms":17.883,"ms":10.549,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":112.816558837891}
+FRAME lintas {"cam_z":109.855651855469,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":2609}],"laju":16.6904163360596,"logic_ms":17.883,"ms":10.515,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":113.085113525391}
+FRAME lintas {"cam_z":109.855651855469,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":2045}],"laju":16.6904163360596,"logic_ms":17.883,"ms":10.522,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":113.085113525391}
+FRAME lintas {"cam_z":110.124458312988,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":3379}],"laju":16.7064208984375,"logic_ms":17.883,"ms":13.42,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":113.353927612305}
+FRAME lintas {"cam_z":110.393516540527,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":3301}],"laju":16.7214584350586,"logic_ms":17.883,"ms":13.511,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":113.622985839844}
+FRAME lintas {"cam_z":110.662818908691,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":1450}],"laju":16.7355899810791,"logic_ms":17.883,"ms":11.314,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":113.892272949219}
+FRAME lintas {"cam_z":110.662818908691,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":2024}],"laju":16.7355899810791,"logic_ms":17.883,"ms":11.204,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":113.892272949219}
+FRAME lintas {"cam_z":110.932312011719,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":1719}],"laju":16.7488803863525,"logic_ms":17.883,"ms":10.494,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":114.161773681641}
+FRAME lintas {"cam_z":111.202011108398,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":1708}],"laju":16.7613773345947,"logic_ms":17.883,"ms":10.544,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":114.43147277832}
+FRAME lintas {"cam_z":111.202011108398,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":1671}],"laju":16.7613773345947,"logic_ms":17.883,"ms":10.582,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":114.43147277832}
+FRAME lintas {"cam_z":111.471908569336,"chunk":[{"bagian":"gedung","k":"0,2","kerja_us":2597}],"laju":16.7731399536133,"logic_ms":17.883,"ms":10.133,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":114.701362609863}
+FRAME lintas {"cam_z":111.741966247559,"chunk":[{"bagian":"sebelum mesh dan collision","k":"0,2","kerja_us":1365}],"laju":16.7842102050781,"logic_ms":17.883,"ms":11.412,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":114.97142791748}
+FRAME lintas {"cam_z":111.741966247559,"chunk":[{"bagian":"batch","k":"0,2","kerja_us":2339},{"bagian":"jalan","k":"1,2","kerja_us":1645}],"laju":16.7842102050781,"logic_ms":17.883,"ms":10.091,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":114.97142791748}
+FRAME lintas {"cam_z":112.01220703125,"chunk":[{"bagian":"jalan","k":"1,2","kerja_us":1549}],"laju":16.7946319580078,"logic_ms":17.883,"ms":10.703,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":115.241661071777}
+FRAME lintas {"cam_z":112.282592773438,"chunk":[{"bagian":"jalan","k":"1,2","kerja_us":1574}],"laju":16.8044490814209,"logic_ms":17.883,"ms":11.739,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":115.512054443359}
+FRAME lintas {"cam_z":112.282592773438,"chunk":[{"bagian":"jalan","k":"1,2","kerja_us":1540}],"laju":16.8044490814209,"logic_ms":17.883,"ms":10.209,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":115.512054443359}
+FRAME lintas {"cam_z":112.553131103516,"chunk":[{"bagian":"jalan","k":"1,2","kerja_us":1493}],"laju":16.8137016296387,"logic_ms":17.883,"ms":10.761,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":115.782600402832}
+FRAME lintas {"cam_z":112.823822021484,"chunk":[{"bagian":"jalan","k":"1,2","kerja_us":1497}],"laju":16.8224201202393,"logic_ms":17.883,"ms":10.809,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":116.053283691406}
+FRAME lintas {"cam_z":112.823822021484,"chunk":[{"bagian":"jalan","k":"1,2","kerja_us":1578}],"laju":16.8224201202393,"logic_ms":17.883,"ms":10.619,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":116.053283691406}
+FRAME lintas {"cam_z":113.094627380371,"chunk":[{"bagian":"gedung","k":"1,2","kerja_us":2381}],"laju":16.830638885498,"logic_ms":17.883,"ms":10.122,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":116.324096679688}
+FRAME lintas {"cam_z":113.365577697754,"chunk":[{"bagian":"gedung","k":"1,2","kerja_us":2951}],"laju":16.8383846282959,"logic_ms":17.883,"ms":10.306,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":116.595039367676}
+FRAME lintas {"cam_z":113.365577697754,"chunk":[{"bagian":"gedung","k":"1,2","kerja_us":1866}],"laju":16.8383846282959,"logic_ms":17.883,"ms":11.576,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":116.595039367676}
+FRAME lintas {"cam_z":113.63663482666,"chunk":[{"bagian":"gedung","k":"1,2","kerja_us":3513}],"laju":16.8456897735596,"logic_ms":17.883,"ms":10.775,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":116.866096496582}
+FRAME lintas {"cam_z":113.907806396484,"chunk":[{"bagian":"gedung","k":"1,2","kerja_us":2400}],"laju":16.8525791168213,"logic_ms":17.883,"ms":10.838,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":117.137268066406}
+FRAME lintas {"cam_z":113.907806396484,"chunk":[{"bagian":"gedung","k":"1,2","kerja_us":1649}],"laju":16.8525791168213,"logic_ms":17.883,"ms":11.403,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":117.137268066406}
+FRAME lintas {"cam_z":114.179077148438,"chunk":[{"bagian":"sebelum mesh dan collision","k":"1,2","kerja_us":3}],"laju":16.8590812683105,"logic_ms":17.883,"ms":10.498,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":117.408538818359}
+FRAME lintas {"cam_z":114.45044708252,"chunk":[{"bagian":"batch","k":"1,2","kerja_us":2160}],"laju":16.8652114868164,"logic_ms":17.883,"ms":10.517,"physics_ms":1.437,"pipeline":[0,0,0,0],"z":117.679908752441}
+RINGKAS lintas frame=231 p95=11.576 max=15.503 lewat16_67=0 kmh_puncak=61.1 z=108.00057220459–148.780853271484
+BATAS_Z120 {"cam_z":121.527679443359,"chunk":[],"laju":16.9460525512695,"logic_ms":14.574,"ms":12.595,"physics_ms":1.406,"pipeline":[0,0,0,0],"z":124.757148742676}
+SPAWN_WARGA_PLAZA_US 1118

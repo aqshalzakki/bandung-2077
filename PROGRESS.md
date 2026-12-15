@@ -294,5 +294,50 @@ tiga detik per titik diam dan empat detik untuk lari.
 - Semua tes berjalan dengan `--headless --fixed-fps 60`. Angka 60 di
   perintah adalah laju simulasi uji. FPS GPU Sedang 1080p, lonjakan
   render, dan screenshot perlu dicek saat boleh membuka game.
-- Berikutnya review visual dan performa. Pemindahan atribusi OSM ke
-  Kredit masih antre.
+- Atribusi OSM tetap di lokasi semula sesuai arahan terbaru.
+
+## Verifikasi visual dan performa Jalan Braga
+
+Sedang 1920×1080, Vulkan Forward+, RTX 3050 Laptop, hujan aktif.
+Screenshot [utara](preview/verifikasi-braga/braga_utara.png),
+[tengah](preview/verifikasi-braga/braga_cyber_toko.png),
+[selatan](preview/verifikasi-braga/braga_selatan.png),
+[etalase Bioskop Surya](preview/verifikasi-braga/braga_rialto.png)
+dan [gang awal](preview/verifikasi-braga/braga_awal.png).
+
+| Sampel | FPS rata-rata | p95 (ms) | Maksimum (ms) |
+| --- | ---: | ---: | ---: |
+| Gang awal | 64,2 | 16,20 | 16,88 |
+| Etalase blok tengah | 73,0 | 15,40 | 16,67 |
+| Lari melintasi blok | 69,9 | 16,08 | 17,18 |
+| Jalan Braga utara | 71,8 | 15,70 | 16,78 |
+| Jalan Braga selatan | 67,5 | 15,80 | 16,95 |
+| Bioskop Surya | 79,1 | 14,95 | 17,13 |
+
+Motor diuji melintasi z 120 dengan strip berikut belum dimuat. Mayoritas
+frame di semua sudut visual berada di bawah 16,67 ms.
+
+| Skenario motor | Puncak km/j | p95 (ms) | Maksimum (ms) | Frame >16,67 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Gas normal, pertama | 60,5 | 12,93 | 27,49 | 4/383 |
+| Gas normal, ulang | 60,5 | 11,41 | 12,32 | 0/406 |
+| Dekat batas laju, pertama | 61,1 | 13,35 | 21,25 | 1/225 |
+| Dekat batas laju, ulang | 61,1 | 11,82 | 12,63 | 0/230 |
+| Dekat batas laju, verifikasi akhir | 61,1 | 11,58 | 15,50 | 0/231 |
+
+- Di sekitar z 120 (±2 m pada motor atau kamera), maksimum pada uji
+  di atas berada pada 11,17–14,16 ms. Frame 27,49 ms tercatat saat motor
+  di z 117,42 dan kamera di z 114,19, tanpa pekerjaan chunk atau kompilasi
+  pipeline yang tercatat di frame itu. Frame 21,25 ms terjadi di z 112,28
+  dengan satu potongan generasi jalan 1,88 ms dan nol kompilasi.
+  Kedua lonjakan tidak terulang dalam sampel ulangan.
+- Uji akhir menyelaraskan riwayat kecepatan dengan laju awal yang
+  ditetapkan profiler supaya motor tidak menerima kerusakan semu.
+  Maksimum sekitar z 120 adalah 12,60 ms. Uji headless cepat dengan
+  penyiapan yang sama lolos untuk motor dan mobil, termasuk rem dan turun.
+  [Screenshot motor dan HUD](preview/verifikasi-braga/motor-cepat-final.jpg),
+  [log akhir](preview/verifikasi-braga/motor-cepat-final.log).
+- Rata-rata semua titik visual di atas 60 FPS. Sebagian titik masih
+  sesekali melewati anggaran 16,67 ms, jadi hasil belum menunjukkan
+  60 FPS terkunci pada setiap frame. Angka ini hanya berlaku untuk
+  rute dan durasi yang diuji.
