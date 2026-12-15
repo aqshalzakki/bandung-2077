@@ -178,6 +178,8 @@ def main():
     objs = [
         desain.mobil(),
         desain.pintu(),
+        desain.interior(),
+        desain.setir(),
         desain.motor(),
         desain.stang(),
         build_angkot(mats),

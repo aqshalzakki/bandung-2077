@@ -165,3 +165,12 @@ suspensi dan pelek memakai logam dengan roughness sedang. Tidak menambah atau
 mengubah lampu kendaraan/environment game. Foto studio di preview/kendaraan-v2
 memakai lampu, SSAO dan bayangan khusus untuk memeriksa bentuk; foto game_*
 menggunakan pencahayaan game sebenarnya. Angka FPS diambil dari game.
+
+## Interior mobil — lanjutan AFK
+
+Dashboard dan tombol pintu memakai emisi slot Layar/Aksen yang sudah ada;
+tidak menambah lampu dinamis. Kabin menerima pencahayaan lingkungan game.
+Kaca mobil pemain kini transparan dengan alpha depth pre-pass (lihat
+MATERIAL.md), sehingga jok dan dashboard dapat terlihat dari luar.
+Seluruh foto di preview/interior-mobil diambil memakai environment game,
+termasuk foto dashboard dengan kamera uji di dekat pintu yang dibuka.

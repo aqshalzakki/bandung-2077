@@ -496,9 +496,18 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
 ### Kendaraan versi 2 (review 15 Desember 2026)
 
 Model aktif assets/vehicles/kendaraan_cyber.glb dibangun melalui
-buat_kendaraan.py + desain_kendaraan_v2.py: 7 mesh, 13.220 segitiga,
+buat_kendaraan.py + desain_kendaraan_v2.py: 9 mesh, 16.600 segitiga,
 7 nama/pivot rig lama dipertahankan. Mobil coupe dan motor streetfighter
 orisinal memakai pelek non-emissive dan ban/jok tersendiri. Bodi angkot tetap,
 pelek shared ikut berubah. Suara motor memakai Electric Scooter oleh IENBA
 (CC0), pilihan pengguna; lihat MATERIAL.md dan SUMBER.json. Foto, audio, dan
-hasil uji tahap ada di preview/kendaraan-v2 serta PROGRESS.md. Menunggu review.
+hasil uji tahap ada di preview/kendaraan-v2 serta PROGRESS.md.
+
+Lanjutan AFK: pengguna mengizinkan kedua tahap berikutnya tanpa jeda review.
+Pose motor memakai IK tangan/pijakan dan ayunan kaki saat naik/turun; mobil
+memiliki MobilInterior dan MobilSetir dengan visibility range 24 m, kaca
+transparan serta panel pintu bagian dalam. Foto/uji ada di
+preview/pose-pengendara dan preview/interior-mobil. Tujuh nama mesh/pivot lama
+tetap kompatibel; setir interior mengikuti input setir kendaraan. Pengemudi
+mobil masih disembunyikan saat berkendara seperti sebelumnya. Tidak ada
+commit/push atas pekerjaan AFK; rincian dan batas verifikasi di PROGRESS.md.

@@ -26,6 +26,7 @@ var adalah_bajak := false
 var visual := Node3D.new()
 var kursi := Node3D.new()
 var pintu_kiri: Node3D
+var setir_mobil: Node3D
 var stang_motor: Node3D
 var sudut_stang := 0.0
 var belok_uji := 0.0
@@ -65,6 +66,8 @@ var waktu_lihat := 0.0
 var waktu_pesan_turun := 0.0
 var kerusakan: Node
 var pintu_bunyi_tutup := false
+var indeks_pose: Dictionary = {}
+var sisi_naik := 1.0
 
 static var prompt_layer: CanvasLayer
 static var prompt_label: Label
@@ -191,7 +194,7 @@ func _ready() -> void:
 func ekstrak_mesh() -> Dictionary:
 	var src := MODEL_KENDARAAN.instantiate()
 	var hasil := {}
-	for nama in ["MobilBodi", "MobilPintuKiri", "MotorBodi", "MotorStang", "AngkotBodi", "RodaMobil", "RodaMotor"]:
+	for nama in ["MobilBodi", "MobilPintuKiri", "MobilInterior", "MobilSetir", "MotorBodi", "MotorStang", "AngkotBodi", "RodaMobil", "RodaMotor"]:
 		var node := src.find_child(nama, true, false) as MeshInstance3D
 		if node != null and node.mesh != null:
 			hasil[nama] = node.mesh
@@ -218,6 +221,11 @@ func siapkan_material_mesh(mi: MeshInstance3D) -> void:
 			dup.emission_enabled = true
 			dup.emission = Color(warna_aksen)
 			dup.emission_energy_multiplier = 2.2
+		elif nama == "Kaca" and jenis == 0:
+			dup.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+			dup.albedo_color = Color(0.10, 0.17, 0.21, 0.38)
+			dup.metallic = 0.12
+			dup.roughness = 0.12
 		elif nama == "Rem":
 			if lampu_rem_mat == null:
 				lampu_rem_mat = dup
@@ -340,6 +348,18 @@ func bangun_mobil(bagian: Dictionary) -> void:
 	add_child(col)
 
 	pasang_mesh(visual, bagian.get("MobilBodi"))
+	var interior := pasang_mesh(visual, bagian.get("MobilInterior"))
+	interior.name = "InteriorMobil"
+	interior.visibility_range_end = 24.0
+	interior.visibility_range_end_margin = 3.0
+	setir_mobil = Node3D.new()
+	setir_mobil.name = "PorosSetir"
+	setir_mobil.position = Vector3(0.31, 0.78, 0.24)
+	setir_mobil.rotation.x = -0.22
+	visual.add_child(setir_mobil)
+	var mesh_setir := pasang_mesh(setir_mobil, bagian.get("MobilSetir"))
+	mesh_setir.visibility_range_end = 24.0
+	mesh_setir.visibility_range_end_margin = 3.0
 	pintu_kiri = Node3D.new()
 	pintu_kiri.name = "PintuKiri"
 	pintu_kiri.position = Vector3(0.78, 0.58, 0.58)
@@ -381,7 +401,7 @@ func bangun_motor(bagian: Dictionary) -> void:
 	stang_motor.name = "StangMotor"
 	stang_poros.add_child(stang_motor)
 	pasang_mesh(stang_motor, bagian.get("MotorStang"))
-	kursi.position = Vector3(0, 0.06, 0.02)
+	kursi.position = Vector3(0, 0.06, -0.14)
 	kursi.rotation = Vector3(0, PI, 0)
 	buat_lampu_sorot(Vector3(0, -0.04, 0.22), 14.0, 2.5, stang_motor, Vector3(0.04, PI, 0))
 
@@ -513,6 +533,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _process(_dt: float) -> void:
 	if dikendarai and jenis == 1 and transisi == Transisi.DIAM and kurir != null:
+		kursi.position.z = -0.14 + minf(absf(sudut_stang) * 0.20, 0.135)
 		kurir.global_transform = kursi.global_transform
 		kurir.velocity = Vector3.ZERO
 		terapkan_pose_duduk(1.0, clampf(sudut_stang / 0.55, -1.0, 1.0), clampf(-visual.rotation.z / 0.40, -1.0, 1.0))
@@ -611,8 +632,11 @@ func naik() -> void:
 	if kurir.tree != null:
 		kurir.tree.active = false
 	asal_tf = kurir.global_transform
+	if jenis == 1:
+		kursi.position.z = -0.14
+	sisi_naik = 1.0 if to_local(asal_tf.origin).x >= 0.0 else -1.0
 	tujuan_tf = kursi.global_transform
-	dur_transisi = 0.68 if jenis == 0 else (0.52 if jenis == 1 else 0.55)
+	dur_transisi = 0.68 if jenis == 0 else (0.90 if jenis == 1 else 0.55)
 	t_transisi = 0.0
 	transisi = Transisi.NAIK
 	cam_yaw = 0.0
@@ -665,7 +689,8 @@ func turun() -> void:
 	kurir.process_mode = Node.PROCESS_MODE_INHERIT
 	if kurir.tree != null:
 		kurir.tree.active = false
-	dur_transisi = 0.58 if jenis == 0 else (0.45 if jenis == 1 else 0.55)
+	sisi_naik = 1.0 if to_local(keluar).x >= 0.0 else -1.0
+	dur_transisi = 0.58 if jenis == 0 else (0.82 if jenis == 1 else 0.55)
 	t_transisi = 0.0
 	transisi = Transisi.TURUN
 
@@ -697,7 +722,6 @@ func proses_transisi(dt: float) -> void:
 	brake = 24.0
 	t_transisi += dt
 	var u := clampf(t_transisi / dur_transisi, 0.0, 1.0)
-	var s := smoothstep(0.0, 1.0, u)
 
 	if transisi == Transisi.NAIK:
 		if jenis != 1:
@@ -712,10 +736,7 @@ func proses_transisi(dt: float) -> void:
 			terapkan_pose_duduk(gerak)
 			kurir.visible = u < 0.76
 		else:
-			var tf := asal_tf.interpolate_with(tujuan_tf, s)
-			tf.origin.y += sin(s * PI) * 0.24
-			kurir.global_transform = tf
-			terapkan_pose_duduk(s)
+			pose_transisi_motor(u, true)
 		if u >= 1.0:
 			transisi = Transisi.DIAM
 			dikendarai = true
@@ -740,10 +761,7 @@ func proses_transisi(dt: float) -> void:
 			kurir.global_transform = asal_tf.interpolate_with(tujuan_tf, gerak)
 			terapkan_pose_duduk(1.0 - gerak)
 		else:
-			var tf := asal_tf.interpolate_with(tujuan_tf, s)
-			tf.origin.y += sin(s * PI) * 0.20
-			kurir.global_transform = tf
-			terapkan_pose_duduk(1.0 - s)
+			pose_transisi_motor(u, false)
 		if u >= 1.0:
 			transisi = Transisi.DIAM
 			if pintu_kiri != null:
@@ -765,21 +783,50 @@ func proses_transisi(dt: float) -> void:
 			if cam_kurir != null:
 				cam_kurir.current = true
 
+func indeks_tulang(nama: String) -> int:
+	if not indeks_pose.has(nama):
+		indeks_pose[nama] = kurir_skel.find_bone(nama)
+	return int(indeks_pose[nama])
+
+func pose_transisi_motor(u: float, naik_motor: bool) -> void:
+	var t := u if naik_motor else 1.0 - u
+	var lantai := asal_tf.origin if naik_motor else tujuan_tf.origin
+	var sadel := kursi.global_transform
+	var samping := to_global(Vector3(sisi_naik * 0.62, 0.0, -0.14))
+	samping.y = lantai.y
+	var mendekat := smoothstep(0.0, 0.30, t)
+	var menunggang := smoothstep(0.30, 1.0, t)
+	var tf := Transform3D(lantai_tf_basis(naik_motor).slerp(sadel.basis, smoothstep(0.0, 0.65, t)), lantai.lerp(samping, mendekat).lerp(sadel.origin, menunggang))
+	tf.origin.y += sin(menunggang * PI) * 0.13
+	kurir.global_transform = tf
+	terapkan_pose_duduk(smoothstep(0.20, 0.94, t))
+	# Kaki di seberang motor melintasi belakang jok, bukan menembus tangki.
+	var ayun := sin(smoothstep(0.27, 0.96, t) * PI)
+	if ayun > 0.01:
+		var kiri := sisi_naik < 0.0
+		var nama := "Left" if kiri else "Right"
+		var target := visual.to_global(Vector3(-sisi_naik * lerpf(0.38, 0.25, menunggang), 0.43 + ayun * 0.49, -0.18 - ayun * 0.25))
+		var kutub := (kurir_skel.global_basis.inverse() * visual.global_basis * Vector3(-sisi_naik, 0.1, 0.5)).normalized()
+		arahkan_lengan_ke_grip("mixamorig_"+nama+"UpLeg", "mixamorig_"+nama+"Leg", "mixamorig_"+nama+"Foot", target, ayun, kutub)
+
+func lantai_tf_basis(naik_motor: bool) -> Basis:
+	return asal_tf.basis if naik_motor else tujuan_tf.basis
+
 func putar_tulang(nama: String, euler: Vector3) -> void:
 	if kurir_skel == null:
 		return
-	var idx := kurir_skel.find_bone(nama)
+	var idx := indeks_tulang(nama)
 	if idx < 0:
 		return
 	var rest_q := kurir_skel.get_bone_rest(idx).basis.get_rotation_quaternion()
 	kurir_skel.set_bone_pose_rotation(idx, rest_q * Quaternion.from_euler(euler))
 
-func arahkan_lengan_ke_grip(nama_arm: String, nama_fore: String, nama_hand: String, target_global: Vector3, bobot: float) -> void:
+func arahkan_lengan_ke_grip(nama_arm: String, nama_fore: String, nama_hand: String, target_global: Vector3, bobot: float, kutub := Vector3.ZERO) -> void:
 	if kurir_skel == null:
 		return
-	var arm_idx := kurir_skel.find_bone(nama_arm)
-	var fore_idx := kurir_skel.find_bone(nama_fore)
-	var hand_idx := kurir_skel.find_bone(nama_hand)
+	var arm_idx := indeks_tulang(nama_arm)
+	var fore_idx := indeks_tulang(nama_fore)
+	var hand_idx := indeks_tulang(nama_hand)
 	if arm_idx < 0 or fore_idx < 0 or hand_idx < 0:
 		return
 
@@ -802,6 +849,8 @@ func arahkan_lengan_ke_grip(nama_arm: String, nama_fore: String, nama_hand: Stri
 
 	# Vektor kutub siku: mengarah ke luar, ke bawah, dan ke belakang (-Z lokal skeleton)
 	var pole := Vector3((1.0 if p_sh.x >= 0.0 else -1.0) * 0.55, -0.75, -0.40).normalized()
+	if kutub != Vector3.ZERO:
+		pole = kutub
 	var ortho := pole - dir_d * pole.dot(dir_d)
 	if ortho.length_squared() < 0.0001:
 		ortho = Vector3.DOWN.cross(dir_d)
@@ -836,6 +885,46 @@ func arahkan_lengan_ke_grip(nama_arm: String, nama_fore: String, nama_hand: Stri
 	kurir_skel.set_bone_pose_rotation(fore_idx, q_fore_rest.slerp(q_fore_target, bobot) if bobot < 0.999 else q_fore_target)
 	kurir_skel.force_update_bone_child_transform(fore_idx)
 
+func arahkan_ujung(nama: String, ujung: String, arah_global: Vector3, bobot: float) -> void:
+	var idx := indeks_tulang(nama)
+	var tip := indeks_tulang(ujung)
+	if idx < 0 or tip < 0:
+		return
+	var g := kurir_skel.get_bone_global_pose(idx)
+	var arah := (kurir_skel.get_bone_global_pose(tip).origin - g.origin).normalized()
+	var tujuan := (kurir_skel.global_basis.inverse() * arah_global).normalized()
+	var induk := kurir_skel.get_bone_parent(idx)
+	var lokal := kurir_skel.get_bone_global_pose(induk).basis.inverse() * Basis(Quaternion(arah, tujuan)) * g.basis
+	kurir_skel.set_bone_pose_rotation(idx, kurir_skel.get_bone_pose_rotation(idx).slerp(lokal.orthonormalized().get_rotation_quaternion(), bobot))
+	kurir_skel.force_update_bone_child_transform(idx)
+
+func putar_tubuh_global(nama: String, sudut: float) -> void:
+	var idx := indeks_tulang(nama)
+	if idx < 0:
+		return
+	var g := kurir_skel.get_bone_global_pose(idx)
+	var p := kurir_skel.get_bone_global_pose(kurir_skel.get_bone_parent(idx))
+	var delta := Basis(Quaternion(visual.global_basis.y.normalized(), sudut))
+	var lokal := p.basis.inverse() * kurir_skel.global_basis.inverse() * delta * kurir_skel.global_basis * g.basis
+	kurir_skel.set_bone_pose_rotation(idx, lokal.orthonormalized().get_rotation_quaternion())
+	kurir_skel.force_update_bone_child_transform(idx)
+
+func tangan_motor(nama: String, sisi: float, bobot: float) -> void:
+	var arah := (stang_motor.global_basis * Vector3(0, -0.15, 1)).normalized()
+	var pegangan := stang_motor.to_global(Vector3(sisi * 0.26, 0.10, -0.09))
+	var pergelangan := pegangan - arah * 0.055 + stang_motor.global_basis.y * 0.012
+	var kutub := (kurir_skel.global_basis.inverse() * visual.global_basis * Vector3(sisi, -0.5, -0.25)).normalized()
+	arahkan_lengan_ke_grip("mixamorig_"+nama+"Arm", "mixamorig_"+nama+"ForeArm", "mixamorig_"+nama+"Hand", pergelangan, bobot, kutub)
+	var hand := indeks_tulang("mixamorig_"+nama+"Hand")
+	if hand < 0:
+		return
+	var x := stang_motor.global_basis.x
+	var target := (kurir_skel.global_basis.inverse() * Basis(x, arah, x.cross(arah))).orthonormalized()
+	var induk := kurir_skel.get_bone_parent(hand)
+	var lokal := kurir_skel.get_bone_global_pose(induk).basis.inverse() * target
+	kurir_skel.set_bone_pose_rotation(hand, kurir_skel.get_bone_pose_rotation(hand).slerp(lokal.get_rotation_quaternion(), bobot))
+	putar_tulang("mixamorig_"+nama+"HandIndex1", Vector3(0.65 * bobot, 0, 0))
+
 func terapkan_pose_duduk(bobot := 1.0, belok := 0.0, miring := 0.0) -> void:
 	if kurir_skel == null:
 		return
@@ -843,16 +932,22 @@ func terapkan_pose_duduk(bobot := 1.0, belok := 0.0, miring := 0.0) -> void:
 	var w := clampf(bobot, 0.0, 1.0)
 	if w <= 0.001:
 		return
-	putar_tulang("mixamorig_Spine", Vector3(0.30 if jenis == 1 else 0.16, belok * 0.14, -miring * 0.12) * w)
-	putar_tulang("mixamorig_Spine1", Vector3(0.22 if jenis == 1 else 0.14, belok * 0.16, -miring * 0.10) * w)
+	putar_tulang("mixamorig_Spine", Vector3(0.42 + absf(belok)*.08 if jenis == 1 else 0.16, 0.0 if jenis == 1 else belok * 0.10, -miring * 0.12) * w)
+	putar_tulang("mixamorig_Spine1", Vector3(0.30 + absf(belok)*.04 if jenis == 1 else 0.14, 0.0 if jenis == 1 else belok * 0.10, -miring * 0.10) * w)
 	putar_tulang("mixamorig_Head", Vector3(-0.14 if jenis == 1 else -0.08, belok * 0.32, -miring * 0.10) * w)
 	putar_tulang("mixamorig_LeftUpLeg", Vector3(1.18, 0.0, -0.40) * w)
 	putar_tulang("mixamorig_RightUpLeg", Vector3(1.18, 0.0, 0.40) * w)
 	putar_tulang("mixamorig_LeftLeg", Vector3(-1.26, 0.0, 0.0) * w)
 	putar_tulang("mixamorig_RightLeg", Vector3(-1.26, 0.0, 0.0) * w)
 	if jenis == 1 and stang_motor != null:
-		arahkan_lengan_ke_grip("mixamorig_LeftArm", "mixamorig_LeftForeArm", "mixamorig_LeftHand", stang_motor.to_global(Vector3(0.25, 0.09, -0.10)), w)
-		arahkan_lengan_ke_grip("mixamorig_RightArm", "mixamorig_RightForeArm", "mixamorig_RightHand", stang_motor.to_global(Vector3(-0.25, 0.09, -0.10)), w)
+		putar_tubuh_global("mixamorig_Spine", sudut_stang * .75 * w)
+		for info in [["Left", 1.0],["Right", -1.0]]:
+			var nama: String = info[0]
+			var sisi: float = info[1]
+			var kutub := (kurir_skel.global_basis.inverse() * visual.global_basis * Vector3(sisi * 0.8, 0.0, 1.0)).normalized()
+			arahkan_lengan_ke_grip("mixamorig_"+nama+"UpLeg", "mixamorig_"+nama+"Leg", "mixamorig_"+nama+"Foot", visual.to_global(Vector3(sisi * 0.255, 0.43, -0.18)), w, kutub)
+			arahkan_ujung("mixamorig_"+nama+"Foot", "mixamorig_"+nama+"ToeBase", visual.global_basis * Vector3(0, -0.1, 1), w)
+			tangan_motor(nama, sisi, w)
 	else:
 		putar_tulang("mixamorig_LeftArm", Vector3(-0.14, 0.0, 1.18) * w)
 		putar_tulang("mixamorig_RightArm", Vector3(-0.14, 0.0, -1.18) * w)
@@ -923,6 +1018,8 @@ func proses_mengemudi(dt: float) -> void:
 
 	var sudut_maks := (0.48 if jenis == 0 else (0.54 if jenis == 1 else 0.46)) / (1.0 + laju * 0.065)
 	steering = move_toward(steering, belok * sudut_maks, dt * 4.2)
+	if setir_mobil != null:
+		setir_mobil.rotation.z = lerpf(setir_mobil.rotation.z, -steering * 1.6, minf(dt * 9.0, 1.0))
 	if jenis == 1:
 		sudut_stang = lerpf(sudut_stang, steering * 1.25, minf(dt * 12.0, 1.0))
 		if stang_motor != null:

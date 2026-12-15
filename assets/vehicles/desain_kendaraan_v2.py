@@ -107,8 +107,9 @@ class DesainKendaraan:
         pieces = [
             # Struktur tengah menyisakan ruang nyata di belakang ban.
             (loft([(-1.68,.60,.32,.52,.55,.57),(-1.35,.66,.32,.72,.61,.76),
-                   (-.65,.67,.32,.80,.61,.84),(.60,.67,.32,.81,.61,.85),
-                   (1.33,.66,.32,.74,.60,.79),(1.68,.59,.34,.63,.55,.67)]),0),
+                   (-.65,.67,.32,.80,.61,.84)]),0),
+            (loft([(.98,.66,.32,.78,.60,.82),(1.33,.66,.32,.74,.60,.79),
+                   (1.68,.59,.34,.63,.55,.67)]),0),
             (box((1.32,2.96,.095),(0,0,.29),bevel=.025),1),
             # Kap dengan dua bidang lipat, bukan box bertumpuk.
             (loft([(-1.56,.57,.55,.61,.46,.64),(-.70,.61,.76,.80,.43,.855)]),0),
@@ -145,7 +146,17 @@ class DesainKendaraan:
                     a = i*math.pi/12
                     profile.append((cy+.38*math.cos(a),.44+.38*math.sin(a)))
             profile.extend([(-1.43,.36),(-1.66,.36)])
-            pieces.append((prism([(x,y,z) for y,z in profile],0,.105),0))
+            if side < 0:
+                pieces.append((prism([(x,y,z) for y,z in profile],0,.105),0))
+            else:
+                # Bukaan pintu nyata: tidak ada dinding bodi di belakang panel.
+                depan=[(-1.66,.56),(-1.40,.77),(-.58,.86),(-.58,.36),(-.66,.36)]
+                depan += [(-1.04+.38*math.cos(i*math.pi/12),.44+.38*math.sin(i*math.pi/12)) for i in range(13)]
+                depan += [(-1.43,.36),(-1.66,.36)]
+                belakang=[(.70,.87),(1.48,.79),(1.66,.64),(1.66,.36),(1.42,.36)]
+                belakang += [(1.04+.38*math.cos(i*math.pi/12),.44+.38*math.sin(i*math.pi/12)) for i in range(13)]
+                belakang += [(.66,.36),(.70,.36)]
+                pieces.extend([(prism([(x,y,z) for y,z in p],0,.105),0) for p in [depan,belakang]])
             for cy in [-1.04,1.04]:
                 pieces.append((ring_x(.385,.018,(side*.852,cy,.44),.022,0,math.pi,20),1))
             pieces.extend([
@@ -171,16 +182,71 @@ class DesainKendaraan:
     def pintu(self):
         box = self.box
         pieces = [
-            (prism([(.851,-.57,.52),(.851,-.57,.81),(.851,.69,.82),(.851,.69,.52)],0,.024),0),
+            (prism([(.851,-.57,.43),(.851,-.57,.81),(.851,.69,.82),(.851,.69,.43)],0,.024),0),
             (prism([(.662,-.51,.84),(.555,-.25,1.175),(.555,.60,1.20),(.663,.93,.84)],0,.013),2),
             (tube((.66,-.51,.84),(.55,-.25,1.19),.018),0),
             (tube((.55,-.25,1.19),(.55,.60,1.21),.017),0),
             (tube((.55,.60,1.21),(.66,.93,.84),.019),0),
             (box((.025,.13,.026),(.87,.40,.775),bevel=.005),8),
             (box((.014,.99,.009),(.868,.03,.518),bevel=.001),1),
+            # Panel dalam, sandaran lengan dan gagang ikut bergerak dengan pintu.
+            (box((.042,1.14,.30),(.811,.04,.63),bevel=.015),9),
+            (box((.09,.43,.05),(.755,.14,.70),bevel=.014),1),
+            (box((.023,.13,.035),(.778,-.20,.75),bevel=.005),8),
+            (box((.018,.08,.016),(.701,-.015,.73),bevel=.003),10),
+            (box((.018,.38,.055),(.781,.20,.50),bevel=.005),1),
         ]
         pivot = Vector((-.78,.58,-.58))
         return self.finish("MobilPintuKiri",[(offset(fn,pivot),mat) for fn,mat in pieces])
+
+    def interior(self):
+        box=self.box
+        pieces=[
+            (box((1.32,1.69,.07),(0,.16,.365),bevel=.015),9),
+            (box((.15,.92,.20),(0,.16,.47),bevel=.025),1),
+            (loft([(-.69,.62,.59,.76,.60,.80),(-.38,.59,.62,.77,.53,.80)]),1),
+            (box((.28,.13,.10),(.31,-.39,.83),rot=(-.18,0,0),bevel=.018),1),
+            (box((.23,.01,.065),(.31,-.313,.845),rot=(-.18,0,0),bevel=.005),10),
+            (box((.21,.018,.14),(0,-.305,.735),rot=(-.13,0,0),bevel=.008),1),
+            (box((.17,.012,.10),(0,-.290,.745),rot=(-.13,0,0),bevel=.004),10),
+            (box((.085,.12,.025),(0,-.07,.59),bevel=.008),8),
+            (box((.05,.05,.025),(0,-.10,.615),bevel=.005),1),
+            (box((1.30,.08,.39),(0,1.00,.61),bevel=.02),9),
+            (box((1.26,.06,.07),(0,.96,.91),bevel=.014),1),
+            (box((.025,1.18,.32),(-.67,.06,.62),bevel=.015),9),
+            (box((.07,.42,.05),(-.62,.13,.70),bevel=.012),1),
+            (box((.018,.13,.035),(-.625,-.20,.75),bevel=.005),8),
+        ]
+        for side in [-1,1]:
+            x=side*.32
+            pieces.extend([
+                (box((.47,.59,.12),(x,.35,.49),rot=(.06,0,0),bevel=.035),9),
+                (box((.38,.43,.025),(x,.31,.56),rot=(.06,0,0),bevel=.015),1),
+                (box((.46,.13,.44),(x,.65,.79),rot=(-.14,0,0),bevel=.03),9),
+                (box((.31,.03,.30),(x,.568,.80),rot=(-.14,0,0),bevel=.015),1),
+                (box((.25,.12,.16),(x,.70,1.065),rot=(-.14,0,0),bevel=.023),9),
+                (tube((x-.07,.68,.96),(x-.07,.70,1.03),.012,8),8),
+                (tube((x+.07,.68,.96),(x+.07,.70,1.03),.012,8),8),
+                (box((.07,.04,.18),(x,-.26,.44),rot=(-.15,0,0),bevel=.006),7),
+                (box((.16,.015,.04),(side*.46,-.321,.745),bevel=.006),1),
+            ])
+            for i in range(4):
+                pieces.append((box((.004,.018,.025),(side*.46-.045+i*.03,-.308,.745),bevel=.001),8))
+        for i in range(7):
+            pieces.append((box((.018,.008,.010+i*.003),(.22+i*.028,-.304,.84),bevel=.001),3))
+        return self.finish("MobilInterior",pieces)
+
+    def setir(self):
+        # Mesh berpusat pada poros lokal; runtime memasang dan memutarnya.
+        rot=Matrix.Rotation(math.pi/2,4,'Z')
+        def ring(bm):
+            ring_x(.153,.027,thickness=.023,segments=28)(bm)
+            bmesh.ops.transform(bm,verts=list(bm.verts),matrix=rot)
+        pieces=[(ring,9),(self.box((.11,.05,.09),(0,0,0),bevel=.015),1),
+                (self.box((.035,.012,.012),(0,-.03,.01),bevel=.002),3)]
+        for a in [0,math.pi,math.pi*1.5]:
+            pieces.append((tube((0,0,0),(.135*math.cos(a),0,.135*math.sin(a)),.017,8),8))
+        return self.finish("MobilSetir",pieces)
 
     def motor(self):
         box, cyl = self.box,self.cyl

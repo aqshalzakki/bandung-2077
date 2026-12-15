@@ -118,9 +118,10 @@ laporan historis tidak lagi menggambarkan file audio aktif.
 
 Dibuat prosedural di proyek dengan [buat_kendaraan.py](assets/vehicles/buat_kendaraan.py)
 dan [desain_kendaraan_v2.py](assets/vehicles/desain_kendaraan_v2.py), Blender 5.3
-headless, lisensi milik proyek. Versi aktif berisi 7 mesh: `MobilBodi`,
+headless, lisensi milik proyek. Versi aktif berisi 9 mesh: `MobilBodi`,
 `MobilPintuKiri`, `MotorBodi`, `MotorStang`, `AngkotBodi`, `RodaMobil`, `RodaMotor`;
-13.220 segitiga dan 13 material. Nama/pivot mengikuti rig Godot lama.
+serta `MobilInterior` dan `MobilSetir`; 16.600 segitiga dan 13 material.
+Nama/pivot lama mengikuti rig Godot yang sudah ada.
 Bodi mobil menjadi coupe bersudut, kaca mengikuti kabin, fender memiliki
 lengkung roda terbuka, pintu kiri tetap mesh terpisah. Motor memiliki fairing
 berlapis, baterai, rangka, swingarm, suspensi, grip dan spion. Ban gelap, pelek
@@ -232,7 +233,7 @@ Seluruh aset berikut dibuat langsung di dalam proyek (tanpa aset luar berhak cip
 | Resource | Pemakaian | Sumber |
 |---|---|---|
 | `assets/characters/npc_warga.glb` | Model NPC organik (1.784 segitiga) untuk pejalan kaki Braga, Gang Pertama, pengunjung kafe, dan pengendara motor lalu lintas. | Dibuat prosedural oleh `assets/characters/buat_npc.py` (Blender 5.3). |
-| `assets/vehicles/kendaraan_cyber.glb` | 7 mesh kendaraan beveled cyberpunk (`MobilBodi`, `MobilPintuKiri`, `AngkotBodi`, `MotorBodi`, `MotorStang`, `RodaMobil`, `RodaMotor`, total 13.220 segitiga) untuk kendaraan yang bisa dikendarai maupun 5 kendaraan lalu lintas aktif. | Dibuat prosedural oleh `assets/vehicles/buat_kendaraan.py` (Blender 5.3). |
+| `assets/vehicles/kendaraan_cyber.glb` | 9 mesh kendaraan beveled cyberpunk (`MobilBodi`, `MobilPintuKiri`, `MobilInterior`, `MobilSetir`, `AngkotBodi`, `MotorBodi`, `MotorStang`, `RodaMobil`, `RodaMotor`, total 16.600 segitiga) untuk kendaraan yang bisa dikendarai maupun 5 kendaraan lalu lintas aktif. | Dibuat prosedural oleh `assets/vehicles/buat_kendaraan.py` + `desain_kendaraan_v2.py` (Blender 5.3). |
 | `material/langit_malam.gdshader` | Shader langit malam Bandung 2077 dengan awan hujan bergerak & pendar kota (`!AT_CUBEMAP_PASS` agar ringan). | Shader asli proyek. |
 | `material/sorot_kabut.gdshader` | Kerucut cahaya aditif Fresnel untuk lampu jalan dan lampu klasik. | Shader asli proyek. |
 | `material/darah.gdshader` + `komponen/efek_gore.gd` | Shader genangan darah mengilap prosedural dan pengelola pool partikel semburan darah + decal genangan. | Shader dan modul asli proyek. |
@@ -320,3 +321,20 @@ Sumber/hash baru ada di SUMBER.json; bangun ulang lewat olah_audio_cc0.py.
 Suara Charge lama sudah tidak dipakai. Volume hujan/mesin dan klakson tahan
 mengikuti mix yang sebelumnya disetujui. Sampel demo tahap sebelumnya masih
 menggunakan suara motor lama.
+
+### Interior mobil — lanjutan AFK 15 Desember 2026
+
+`assets/vehicles/desain_kendaraan_v2.py` membuat geometri asli proyek untuk
+dua jok, sandaran kepala, lantai kabin, konsol, pedal, dashboard, ventilasi,
+panel pintu, serta setir terpisah. Tidak memakai aset kendaraan pihak ketiga.
+Bangun ulang bersama `buat_kendaraan.py`: GLB sekarang 9 mesh / 16.600
+segitiga, 13 slot material; tujuh nama mesh dan pivot lama dipertahankan.
+Mesh baru `MobilInterior` dan `MobilSetir` menggunakan material matte Jok /
+Gelap, logam MesinLogam dan layar Layar yang sudah ada. Tidak menambah tekstur.
+
+Slot Kaca khusus mobil pemain memakai alpha 0,38, metallic 0,12, roughness
+0,12, dengan alpha depth pre-pass agar kabin terlihat dari luar. Nama slot
+Kaca tetap dipakai sistem pecah kaca. Interior/setir menghilang di atas 24 m
+(margin 3 m); detail panel pintu mengikuti pintunya. Foto game sebenarnya
+ada di `preview/interior-mobil/{tertutup,pintu_terbuka,dashboard}.png`.
+Audio motor IENBA dan mix hujan/klakson yang disetujui tetap dipakai.

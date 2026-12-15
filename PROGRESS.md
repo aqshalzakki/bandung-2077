@@ -637,3 +637,71 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
   akan dihapus di Blender 6; ekspor GLB dan impor Godot berhasil. Uji kendarai
   lama kadang mencatat resource audio masih dipakai saat shutdown; tidak ada
   kegagalan uji gameplay. Belum commit/push. Berhenti untuk review pengguna.
+
+## AFK tahap 1 — pose motor dan naik/turun
+
+Pengguna mengizinkan seluruh pekerjaan yang diusulkan berjalan bertahap tanpa
+berhenti untuk persetujuan, lalu AFK. Tidak ada izin commit/push.
+
+- Posisi duduk dipindah ke jok; kedua kaki memakai IK dua ruas ke pijakan,
+  lutut mengarah keluar fairing. Telapak tangan diarahkan ke bar, jari index
+  ditekuk pada rig yang tersedia. Bahu mengikuti belokan dan tubuh bergeser
+  kecil di atas jok supaya tangan tidak terlepas saat stang berputar.
+- Transisi prosedural 0,90 s naik / 0,82 s turun mendekat lewat sisi motor,
+  lalu kaki seberang diayunkan melalui belakang jok. Karakter GLB asli dan
+  kontrol berjalan tidak diubah. Cache indeks tulang ditambahkan.
+- Uji pose dengan stang 0 dan ±0,65 rad: galat pergelangan netral <0,01 mm,
+  terburuk 6,1 mm; kaki pada target <8 mm, lutut tidak menyilang. Uji turun
+  mengembalikan collision/AnimationTree/kontrol, lalu dapat naik lagi; gagal=0.
+  Uji pengendaraan motor dan mobil lama diperpanjang menunggu transisi baru;
+  bergerak, rem, turun dan kamera kembali lolos.
+- FPS Sedang 1080p: gang 76,4 → 77,4 (13,08 → 12,92 ms), sudut motor
+  84,2 → 84,5 (11,88 → 11,83 ms). Ini sampel kamera tetap, bukan uji seluruh
+  suhu/rute. Screenshot, pose log dan fase naik ada di preview/pose-pengendara.
+- Lanjut tahap 2 interior mobil sesuai izin AFK pengguna. Animasi merupakan
+  pose/IK prosedural, bukan klip mocap baru. Uji lama sesekali mencatat resource
+  audio masih dipakai ketika shutdown; tidak ada kegagalan logika pengendaraan.
+
+## AFK tahap 2 — interior mobil (selesai)
+
+- Dua jok dengan sandaran kepala, lantai kabin, konsol, pedal, dashboard,
+  ventilasi, layar instrumen, panel dalam pintu dan setir berporos terpisah
+  dibangun dari geometri asli proyek. Bodi tengah dilubangi untuk kabin dan
+  bukaan pintu; panel dalam mengikuti pintu yang sudah dapat dibuka.
+- Kaca mobil transparan alpha 0,38 dengan depth pre-pass. Setir mengikuti
+  steering kendaraan. Interior/setir memakai visibility range 24 m, tanpa
+  lampu dinamis/tekstur tambahan. GLB 9 mesh, 16.600 segitiga, 13 slot material;
+  tujuh nama mesh/pivot lama tetap tersedia. Generator/impor dan Python AST
+  berhasil. MATERIAL.md, PENCAHAYAAN.md dan AGENTS.md diperbarui.
+- Uji interior `uji_interior_mobil.gd`: dua mesh berkaca transparan, interior
+  tersedia, setir bergerak dan kembali ke tengah; gagal=0. Screenshot kondisi
+  tertutup, pintu terbuka, dan dashboard ada di preview/interior-mobil.
+- Pengemudi mobil masih disembunyikan saat berkendara seperti sebelumnya;
+  tahap ini menambah interior dan gerak setir, bukan pose karakter mobil atau
+  kamera kokpit baru. Pose motor tetap prosedural pada rig yang sudah ada.
+
+### Verifikasi akhir kedua tahap
+
+- `uji_pose_pengendara.gd` dengan `--prefix=sesudah`: tangan mengikuti grip
+  pada stang 0 / ±0,65 rad, kaki di pijakan, lutut di luar bodi, kontrol pulih
+  setelah turun dan dapat naik lagi. Foto termasuk tiga fase ayunan kaki.
+  Log akhir: preview/pose-pengendara/sesudah.log.
+- `uji_kendarai_osm.gd` (render, Sedang, 1920×1080, RTX 3050 Laptop): motor
+  110,6 FPS, p95 10,82 ms, maksimum 14,26 ms; mobil 113,3 FPS, p95 10,09 ms,
+  maksimum 11,59 ms. Bergerak 30,0 / 36,2 m dengan roda menyentuh jalan;
+  naik, rem sebelum turun, kamera kembali dan posisi turun lolos, gagal=0.
+  Foto dan log: preview/interior-mobil/berkendara dan berkendara.log.
+- Kamera tetap setelah interior, sampel 3 s: awal 75,6 FPS / 13,23 ms,
+  p95 14,89 ms; cyber_toko 92,5 FPS / 10,81 ms; sudut motor 89,6 FPS /
+  11,16 ms. Rerata semua titik di atas 60 FPS, tetapi ada 2 frame awal
+  >16,67 ms (maksimum 19,34 ms) dan 1 frame sudut motor 40,35 ms. Ini bukan
+  jaminan setiap frame/rute/suhu selalu 60 FPS. Data di interior-mobil/fps.log.
+- `uji_gameplay_osm.gd` headless: sentuhan ringan, kerusakan tingkat 1–3,
+  asap/lampu rusak mobil dan motor, pot/peti serta pengembalian pool lolos,
+  gagal=0. `git diff --check` lolos (Git mengingatkan konversi LF ke CRLF).
+- Batas lingkungan uji: Godot kadang gagal menulis cache shader
+  (`_save_to_cache`, f.is_null) dan log user:// di lingkungan ini; render dan
+  uji tetap selesai. Uji gameplay lama masih mencatat resource/ObjectDB saat
+  keluar. Tidak ada parse error atau kegagalan assertion pada hasil akhir.
+- Kedua tahap AFK selesai tanpa commit/push. Audio IENBA, mix hujan dan
+  klakson tahan tetap memakai hasil yang telah disetujui pengguna.

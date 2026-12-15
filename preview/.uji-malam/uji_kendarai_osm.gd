@@ -41,7 +41,7 @@ func uji() -> void:
 		kendaraan.sleeping = false
 		await tunggu(25)
 		kendaraan.naik()
-		await tunggu(48)
+		await tunggu(70)
 		cek(kendaraan.dikendarai and root.get_camera_3d() == kendaraan.cam, nama + " naik dan pakai kamera kendaraan")
 		var p: Vector3 = kendaraan.global_position
 		kendaraan.gas_uji = 1.0 if lintas_cepat else 0.78
@@ -67,9 +67,13 @@ func uji() -> void:
 			var p95 := durasi_frame[floori((durasi_frame.size() - 1) * 0.95)]
 			cek(fps >= 60.0, "%s berjalan %.1f FPS, p95 %.2f ms, maksimum %.2f ms" %
 				[nama, fps, p95, durasi_frame.back()])
-			DirAccess.make_dir_recursive_absolute("res://preview/malam-p4a/")
+			var folder := "res://preview/malam-p4a/"
+			for arg in OS.get_cmdline_user_args():
+				if arg.begins_with("--out="):
+					folder = arg.trim_prefix("--out=").trim_suffix("/") + "/"
+			DirAccess.make_dir_recursive_absolute(folder)
 			var prefix := "lintas-" if lintas else ""
-			root.get_texture().get_image().save_jpg("res://preview/malam-p4a/%s%s.jpg" % [prefix, nama], 0.86)
+			root.get_texture().get_image().save_jpg(folder+"%s%s.jpg" % [prefix, nama], 0.86)
 		else:
 			await tunggu(76 if lintas_cepat else 145)
 		var jarak: float = p.distance_to(kendaraan.global_position)
