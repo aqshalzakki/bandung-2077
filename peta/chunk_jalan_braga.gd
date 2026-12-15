@@ -98,3 +98,74 @@ func _ready():
 	uap_kopi.amount = 4
 	pasang(UAP_BRAGA, Vector3(21.81, 0.02, -7.5)).name = "UapGotUtara"
 	pasang(UAP_BRAGA, Vector3(14.19, 0.02, 22.9)).name = "UapGotSelatan"
+	dekorasi_khas_braga()
+
+func dekorasi_khas_braga() -> void:
+	var d := DETAIL.instantiate()
+	d.name = "DekorasiKhasBraga"
+	add_child(d)
+	var f := Transform3D.IDENTITY
+	var aksen := ["e85d4a", "36b8c4", "ebb938", "8f5cd9", "52b86a", "f07090"]
+
+	# 1. Tiga lapak lukisan trotoar khas Jalan Braga menempel di tepi dinding.
+	var lapak_titik := [
+		[12.18, -1.5, PI * 0.5],
+		[12.18, 11.2, PI * 0.5],
+		[23.82, 1.5, -PI * 0.5],
+	]
+	for k_idx in lapak_titik.size():
+		var item: Array = lapak_titik[k_idx]
+		var lx: float = item[0]
+		var lz: float = item[1]
+		var yaw: float = item[2]
+		var keluar := 1.0 if lx < 18.0 else -1.0
+		var rot_k := Vector3(-0.14, yaw, 0.0)
+		for p_idx in 3:
+			var pz := lz + (p_idx - 1) * 0.72
+			var pos := Vector3(lx + keluar * 0.06, 0.52, pz)
+			d.piece(f, "dinding", pos, Vector3(0.66, 0.86, 0.05), "4e3524", rot_k)
+			d.piece(f, "poster", pos + Vector3(keluar * 0.032, 0.0, 0.0), Vector3(0.58, 0.78, 1.0),
+				aksen[(k_idx * 3 + p_idx) % aksen.size()], rot_k,
+				Color(p_idx % 3, fmod((k_idx * 3 + p_idx) * 0.29, 0.5), 0.55, 0.0))
+			for s in [-0.22, 0.22]:
+				var dasar := Vector3(lx + keluar * 0.16, 0.08, pz + s)
+				var atas := Vector3(lx + keluar * 0.04, 0.92, pz + s)
+				d.link(f, "tabung", dasar, atas, 0.032, "3d281b")
+
+	# 2. Bollard besi cor klasik sepanjang kerb trotoar (hindari mulut gang kedua z 14.5..20.0).
+	for side_x in [13.84, 22.16]:
+		for i in 10:
+			var bz := -13.0 + i * 4.5
+			if side_x < 18.0 and bz >= 14.5 and bz <= 20.0:
+				continue
+			d.link(f, "tabung", Vector3(side_x, 0.08, bz), Vector3(side_x, 0.68, bz), 0.11, "1c2129")
+			d.piece(f, "dinding", Vector3(side_x, 0.56, bz), Vector3(0.14, 0.04, 0.14), "c8a052")
+			d.piece(f, "daun", Vector3(side_x, 0.72, bz), Vector3(0.15, 0.15, 0.15), "28303b")
+
+	# 3. Tempat sampah pilah 3 warna khas Bandung di tepi kerb.
+	for ts in [[13.68, -7.2], [22.32, 12.2]]:
+		var tx: float = ts[0]
+		var tz: float = ts[1]
+		d.piece(f, "dinding", Vector3(tx, 0.14, tz), Vector3(0.30, 0.12, 0.92), "1c2129")
+		var warna_pilah := ["2f8a4c", "d9a738", "b83c3c"]
+		for b in 3:
+			var bz := tz + (b - 1) * 0.28
+			d.link(f, "tabung", Vector3(tx, 0.18, bz), Vector3(tx, 0.72, bz), 0.22, warna_pilah[b])
+			d.piece(f, "dinding", Vector3(tx, 0.74, bz), Vector3(0.24, 0.05, 0.24), "1c2129")
+
+	# 4. Planter box (pot bunga trotoar kota kembang).
+	for pb in [[13.68, 13.2], [22.32, -11.5]]:
+		var px: float = pb[0]
+		var pz: float = pb[1]
+		d.piece(f, "dinding", Vector3(px, 0.29, pz), Vector3(0.55, 0.42, 1.15), "383d46")
+		for s in [-0.30, 0.0, 0.30]:
+			d.piece(f, "daun", Vector3(px, 0.62, pz + s), Vector3(0.46, 0.38, 0.46), "2f6e49")
+			d.piece(f, "daun", Vector3(px + 0.08 * (1.0 if px < 18.0 else -1.0), 0.76, pz + s),
+				Vector3(0.18, 0.16, 0.18), "e05a7a" if int(absf(s * 10.0)) % 2 == 0 else "f0c14b")
+
+	d.build()
+	for m in d.get_children():
+		if m is GeometryInstance3D:
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.visibility_range_end = 36.0
+			m.visibility_range_end_margin = 4.0

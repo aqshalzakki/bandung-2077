@@ -55,6 +55,7 @@ func _ready() -> void:
 	muat_json()
 	siapkan_plaza_tetap()
 	siapkan_plang_bandung()
+	siapkan_landmark_bandung()
 	kurir = get_node_or_null("../../Kurir") as Node3D
 	perbarui_streaming(true)
 	var kehidupan := KEHIDUPAN.new()
@@ -233,6 +234,230 @@ func siapkan_plang_bandung() -> void:
 			lbl.visibility_range_end = 48.0
 			lbl.visibility_range_end_margin = 4.0
 			plang.add_child(lbl)
+
+func siapkan_landmark_bandung() -> void:
+	var wadah := Node3D.new()
+	wadah.name = "LandmarkBandung"
+	add_child(wadah)
+	buat_bendera_kaa(wadah)
+	buat_jpo_kutipan(wadah)
+	buat_menara_masjid_raya(wadah, 0, Vector3(-268.0, 0.0, 444.0))
+	buat_menara_masjid_raya(wadah, 1, Vector3(-276.0, 0.0, 492.0))
+	buat_halte_tmb(wadah, "HalteTMB_AsiaAfrika", Vector3(36.0, 0.0, 444.5), PI + 0.12, "HALTE TMB  •  ASIA AFRIKA")
+	buat_halte_tmb(wadah, "HalteTMB_Braga", Vector3(108.5, 0.0, 260.0), -PI * 0.5, "HALTE TMB  •  BRAGA - NARIPAN")
+
+func buat_mat_landmark(hex: String, roughness := 0.55, metallic := 0.0, emisi := 0.0, alpha := 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(hex)
+	if alpha < 1.0:
+		m.albedo_color.a = alpha
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = roughness
+	m.metallic = metallic
+	if emisi > 0.0:
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = emisi
+	return m
+
+func buat_kotak_landmark(induk: Node3D, pos: Vector3, ukuran: Vector3, mat: Material, jarak := 90.0, rot := Vector3.ZERO) -> MeshInstance3D:
+	var bm := BoxMesh.new()
+	bm.size = ukuran
+	var mi := MeshInstance3D.new()
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = jarak
+	mi.visibility_range_end_margin = 6.0
+	induk.add_child(mi)
+	return mi
+
+func buat_silinder_landmark(induk: Node3D, pos: Vector3, r_atas: float, r_bawah: float, tinggi: float, mat: Material, segmen := 12, jarak := 90.0) -> MeshInstance3D:
+	var cm := CylinderMesh.new()
+	cm.top_radius = r_atas
+	cm.bottom_radius = r_bawah
+	cm.height = tinggi
+	cm.radial_segments = segmen
+	cm.rings = 1
+	var mi := MeshInstance3D.new()
+	mi.mesh = cm
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = jarak
+	mi.visibility_range_end_margin = 6.0
+	induk.add_child(mi)
+	return mi
+
+func buat_bendera_kaa(induk: Node3D) -> void:
+	var grup := Node3D.new()
+	grup.name = "BenderaKAA"
+	induk.add_child(grup)
+
+	var awal := Vector2(-13.79, 431.78)
+	var akhir := Vector2(29.06, 436.66)
+	var u := (akhir - awal).normalized()
+	var utara := Vector2(u.y, -u.x)
+	var yaw := atan2(u.x, u.y)
+
+	var mat_tiang := buat_mat_landmark("d9dfe6", 0.35, 0.7)
+	var mat_alas := buat_mat_landmark("2d323b", 0.6)
+	var mat_plakat := buat_mat_landmark("1f2630", 0.45)
+	var mat_neon := buat_mat_landmark("ffd088", 0.3, 0.0, 1.5)
+	var warna_kaa := [
+		["d62828", "f4f4f4"],
+		["1b7a43", "f4f4f4"],
+		["e09f24", "1d6fa5"],
+		["1d6fa5", "f4f4f4"],
+		["e76f28", "2b8a4e"],
+		["22559c", "f2c94c"],
+	]
+
+	for i in 6:
+		var t := 0.22 + i * 0.11
+		var p2 := awal.lerp(akhir, t) + utara * 7.1
+		var pos := Vector3(p2.x, 0.0, p2.y)
+		var tiang := Node3D.new()
+		tiang.position = pos
+		tiang.rotation.y = yaw
+		grup.add_child(tiang)
+		buat_kotak_landmark(tiang, Vector3(0.0, 0.22, 0.0), Vector3(0.32, 0.44, 0.32), mat_alas, 90.0)
+		buat_silinder_landmark(tiang, Vector3(0.0, 3.2, 0.0), 0.035, 0.055, 6.0, mat_tiang, 10, 90.0)
+		var pasang_w: Array = warna_kaa[i]
+		buat_kotak_landmark(tiang, Vector3(0.0, 5.88, 0.56), Vector3(0.04, 0.30, 1.05), buat_mat_landmark(str(pasang_w[0]), 0.65), 90.0)
+		buat_kotak_landmark(tiang, Vector3(0.0, 5.58, 0.56), Vector3(0.04, 0.30, 1.05), buat_mat_landmark(str(pasang_w[1]), 0.65), 90.0)
+
+	var p_plakat := awal.lerp(akhir, 0.49) + utara * 7.25
+	var plakat := Node3D.new()
+	plakat.name = "PlakatGedungMerdeka"
+	plakat.position = Vector3(p_plakat.x, 0.0, p_plakat.y)
+	plakat.rotation.y = atan2(-utara.x, -utara.y)
+	grup.add_child(plakat)
+	buat_kotak_landmark(plakat, Vector3(0.0, 0.72, 0.0), Vector3(3.4, 1.44, 0.28), mat_plakat, 90.0)
+	buat_kotak_landmark(plakat, Vector3(0.0, 1.47, 0.0), Vector3(3.5, 0.06, 0.32), mat_neon, 90.0)
+	var lbl := Label3D.new()
+	lbl.font = KIT.FONT_DECO
+	lbl.font_size = 96
+	lbl.pixel_size = 0.22 / 96.0
+	lbl.outline_size = 0
+	lbl.text = "GEDUNG MERDEKA  •  KAA 1955"
+	lbl.modulate = Color("fff2d6")
+	lbl.double_sided = false
+	lbl.position = Vector3(0.0, 0.95, 0.16)
+	lbl.visibility_range_end = 90.0
+	plakat.add_child(lbl)
+
+func buat_jpo_kutipan(induk: Node3D) -> void:
+	var jpo := Node3D.new()
+	jpo.name = "JPO_KutipanBandung"
+	var u := (Vector2(-102.2, 421.76) - Vector2(-44.76, 428.09)).normalized()
+	jpo.position = Vector3(-68.0, 0.0, 425.5)
+	jpo.rotation.y = atan2(u.x, u.y)
+	induk.add_child(jpo)
+
+	var mat_baja := buat_mat_landmark("252c37", 0.48, 0.55)
+	var mat_kaca := buat_mat_landmark("4f7b94", 0.18, 0.2, 0.0, 0.45)
+	var mat_lampu := buat_mat_landmark("ffcf86", 0.3, 0.0, 1.8)
+	var mat_aksen := buat_mat_landmark("42fff0", 0.3, 0.0, 1.3)
+
+	for sx in [-7.8, 7.8]:
+		buat_kotak_landmark(jpo, Vector3(sx, 3.1, 0.0), Vector3(0.55, 6.2, 0.85), mat_baja, 110.0)
+		buat_kotak_landmark(jpo, Vector3(sx, 0.35, 0.0), Vector3(0.85, 0.70, 1.15), mat_baja, 110.0)
+	buat_kotak_landmark(jpo, Vector3(0.0, 5.40, 0.0), Vector3(16.4, 0.85, 1.50), mat_baja, 110.0)
+	buat_kotak_landmark(jpo, Vector3(0.0, 4.95, 0.0), Vector3(15.0, 0.06, 0.28), mat_lampu, 110.0)
+	for sz in [-0.68, 0.68]:
+		buat_kotak_landmark(jpo, Vector3(0.0, 6.32, sz), Vector3(16.2, 0.92, 0.06), mat_kaca, 110.0)
+		buat_kotak_landmark(jpo, Vector3(0.0, 6.80, sz), Vector3(16.4, 0.08, 0.10), mat_baja, 110.0)
+		buat_kotak_landmark(jpo, Vector3(0.0, 5.02, sz * 1.12), Vector3(15.6, 0.04, 0.04), mat_aksen, 110.0)
+
+	for sisi_z in [-1.0, 1.0]:
+		var lbl := Label3D.new()
+		lbl.font = KIT.FONT_DECO
+		lbl.font_size = 96
+		lbl.pixel_size = 0.28 / 96.0
+		lbl.outline_size = 0
+		lbl.text = "DAN BANDUNG BAGIKU BUKAN CUMA MASALAH GEOGRAFIS"
+		lbl.modulate = Color("fff3d9")
+		lbl.double_sided = false
+		lbl.position = Vector3(0.0, 5.42, 0.78 * sisi_z)
+		if sisi_z < 0.0:
+			lbl.rotation.y = PI
+		lbl.visibility_range_end = 110.0
+		jpo.add_child(lbl)
+
+func buat_menara_masjid_raya(induk: Node3D, idx: int, pos: Vector3) -> void:
+	var menara := Node3D.new()
+	menara.name = "MenaraMasjidRaya_%d" % idx
+	menara.position = pos
+	induk.add_child(menara)
+
+	var mat_batu := buat_mat_landmark("ded8cc", 0.68)
+	var mat_hijau := buat_mat_landmark("2f6e49", 0.45)
+	var mat_emas := buat_mat_landmark("d4a94e", 0.28, 0.75, 0.35)
+	var mat_jendela := buat_mat_landmark("ffcf86", 0.25, 0.0, 1.35)
+
+	buat_kotak_landmark(menara, Vector3(0.0, 2.5, 0.0), Vector3(6.0, 5.0, 6.0), mat_batu, 420.0)
+	buat_kotak_landmark(menara, Vector3(0.0, 5.1, 0.0), Vector3(6.3, 0.45, 6.3), mat_hijau, 420.0)
+	buat_kotak_landmark(menara, Vector3(0.0, 22.5, 0.0), Vector3(4.8, 35.0, 4.8), mat_batu, 420.0)
+	for tingkat in 7:
+		var y := 9.0 + tingkat * 4.4
+		buat_kotak_landmark(menara, Vector3(0.0, y, 0.0), Vector3(5.04, 0.24, 5.04), mat_hijau, 420.0)
+		buat_kotak_landmark(menara, Vector3(0.0, y + 1.9, 0.0), Vector3(4.96, 1.6, 1.5), mat_jendela, 420.0)
+		buat_kotak_landmark(menara, Vector3(0.0, y + 1.9, 0.0), Vector3(1.5, 1.6, 4.96), mat_jendela, 420.0)
+	buat_kotak_landmark(menara, Vector3(0.0, 40.4, 0.0), Vector3(5.8, 1.3, 5.8), mat_hijau, 420.0)
+	buat_kotak_landmark(menara, Vector3(0.0, 43.0, 0.0), Vector3(4.0, 4.0, 4.0), mat_jendela, 420.0)
+	buat_kotak_landmark(menara, Vector3(0.0, 45.2, 0.0), Vector3(4.7, 0.5, 4.7), mat_emas, 420.0)
+
+	var kubah := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 2.2
+	sm.height = 4.0
+	sm.radial_segments = 14
+	sm.rings = 8
+	kubah.mesh = sm
+	kubah.material_override = mat_emas
+	kubah.position = Vector3(0.0, 47.0, 0.0)
+	kubah.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	kubah.visibility_range_end = 420.0
+	menara.add_child(kubah)
+	buat_silinder_landmark(menara, Vector3(0.0, 49.6, 0.0), 0.05, 0.16, 2.0, mat_emas, 8, 420.0)
+
+func buat_halte_tmb(induk: Node3D, nama: String, pos: Vector3, yaw: float, teks_rute: String) -> void:
+	var halte := Node3D.new()
+	halte.name = nama
+	halte.position = pos
+	halte.rotation.y = yaw
+	induk.add_child(halte)
+
+	var mat_biru := buat_mat_landmark("1a4b8c", 0.38, 0.45)
+	var mat_kuning := buat_mat_landmark("f2c230", 0.35, 0.25)
+	var mat_kaca := buat_mat_landmark("5d8fb0", 0.15, 0.2, 0.0, 0.45)
+	var mat_neon := buat_mat_landmark("42fff0", 0.3, 0.0, 1.5)
+	var mat_bangku := buat_mat_landmark("775142", 0.65)
+
+	for sx in [-2.1, 2.1]:
+		buat_silinder_landmark(halte, Vector3(sx, 1.35, -0.55), 0.07, 0.07, 2.7, mat_biru, 8, 70.0)
+	buat_kotak_landmark(halte, Vector3(0.0, 1.25, -0.62), Vector3(4.1, 2.1, 0.06), mat_kaca, 70.0)
+	buat_kotak_landmark(halte, Vector3(0.0, 2.72, 0.05), Vector3(4.8, 0.14, 1.65), mat_biru, 70.0, Vector3(-0.08, 0.0, 0.0))
+	buat_kotak_landmark(halte, Vector3(0.0, 2.82, 0.72), Vector3(4.85, 0.18, 0.22), mat_kuning, 70.0)
+	buat_kotak_landmark(halte, Vector3(0.0, 2.68, 0.85), Vector3(4.6, 0.05, 0.05), mat_neon, 70.0)
+	buat_kotak_landmark(halte, Vector3(0.0, 0.46, -0.25), Vector3(2.8, 0.08, 0.45), mat_bangku, 70.0)
+	for bx in [-1.1, 1.1]:
+		buat_kotak_landmark(halte, Vector3(bx, 0.23, -0.25), Vector3(0.08, 0.46, 0.36), mat_biru, 70.0)
+
+	var lbl := Label3D.new()
+	lbl.font = KIT.FONT_MONO
+	lbl.font_size = 96
+	lbl.pixel_size = 0.16 / 96.0
+	lbl.outline_size = 0
+	lbl.text = teks_rute
+	lbl.modulate = Color("d8f8ff")
+	lbl.double_sided = false
+	lbl.position = Vector3(0.0, 2.48, 0.86)
+	lbl.visibility_range_end = 70.0
+	halte.add_child(lbl)
 
 func data_peta() -> Dictionary:
 	return data_osm

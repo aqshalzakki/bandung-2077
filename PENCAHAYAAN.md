@@ -149,3 +149,8 @@ roughness dengan transisi di kedua ujung Jalan Braga.
   nama jalan Bandung memakai strip emissive cyan tipis, sedangkan kendaraan
   OSM memakai lampu depan dan lampu rem emissive (terang saat mengerem)
   tanpa menambah `OmniLight3D` atau bayangan.
+- `peta/detail_osm.gd`, `peta/chunk_jalan_braga.gd`, dan `peta/peta_osm.gd`
+  (`LandmarkBandung`): lampu PJU klasik heritage, meja kafe outdoor, JPO
+  kutipan Asia Afrika, menara kembar Masjid Raya Bandung, plakat KAA, serta
+  halte TMB hanya memakai permukaan emissive dan batch tanpa bayangan (`0`
+  lampu dinamis tambahan).

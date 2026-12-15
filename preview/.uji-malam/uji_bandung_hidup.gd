@@ -30,6 +30,20 @@ func uji() -> void:
 		push_error("PlangBandung: diharapkan 11, terpasang %d" % jumlah_plang)
 		gagal += 1
 
+	# 1b. LandmarkBandung & DekorasiKhasBraga harus terpasang
+	var landmark_wadah := root.get_node_or_null("Peta/PetaOSM/LandmarkBandung")
+	if landmark_wadah == null:
+		push_error("LandmarkBandung tidak ditemukan.")
+		gagal += 1
+	else:
+		for nama_lm in ["BenderaKAA", "JPO_KutipanBandung", "MenaraMasjidRaya_0", "MenaraMasjidRaya_1", "HalteTMB_AsiaAfrika", "HalteTMB_Braga"]:
+			if landmark_wadah.get_node_or_null(nama_lm) == null:
+				push_error("Landmark hilang: " + nama_lm)
+				gagal += 1
+	if root.get_node_or_null("Peta/ChunkJalanBraga/DekorasiKhasBraga") == null:
+		push_error("DekorasiKhasBraga tidak ditemukan di ChunkJalanBraga.")
+		gagal += 1
+
 	# 2. Di Gang Awal, KehidupanOSM harus tersembunyi
 	await process_frame
 	if kehidupan.visible:

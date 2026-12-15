@@ -58,12 +58,36 @@ func tepi_jalan(a: Vector3, b: Vector3, setengah: float) -> void:
 			if sel_perabot.has(sel) or not aman(p):
 				continue
 			sel_perabot[sel] = true
-			lampu_jalan(p, -kanan * tanda_sisi)
-			var bola_pos := p - u * 1.1
-			if setengah >= 3.5 and p.z >= 330.0 and p.z <= 495.0 and p.x >= -460.0 and p.x <= 80.0 and aman(bola_pos):
-				kotak(Transform3D.IDENTITY, "dinding", bola_pos + Vector3.UP * 0.16, Vector3(0.42, 0.32, 0.42), "383d46")
-				kotak(Transform3D.IDENTITY, "daun", bola_pos + Vector3.UP * 0.56, Vector3(0.56, 0.56, 0.56), "8e8a82")
-				kotak(Transform3D.IDENTITY, "dinding", bola_pos + Vector3.UP * 0.33, Vector3(0.46, 0.04, 0.46), "b89554")
+			var heritage := setengah >= 3.0 or (p.z >= 25.0 and p.z <= 520.0 and p.x >= -460.0 and p.x <= 180.0)
+			if heritage:
+				lampu_klasik_bandung(p, -kanan * tanda_sisi)
+			else:
+				lampu_jalan(p, -kanan * tanda_sisi)
+			if setengah >= 3.5 and p.z >= 330.0 and p.z <= 505.0 and p.x >= -460.0 and p.x <= 80.0:
+				for geser_u in [-1.1, 3.8]:
+					var bola_pos := p + u * float(geser_u)
+					if aman(bola_pos):
+						bola_batu_asia_afrika(bola_pos)
+			if p.x >= 10.0 and p.x <= 125.0 and p.z >= 32.0 and p.z <= 285.0:
+				var bol_pos := p - u * 1.0
+				if aman(bol_pos):
+					bollard_klasik(bol_pos)
+				if posmod(floori(p.z / 12.0), 2) == 0:
+					var spot_lukis: Vector3 = p + kanan * float(tanda_sisi) * 0.55 - u * 1.8
+					if aman(spot_lukis):
+						lapak_lukisan(spot_lukis, -kanan * float(tanda_sisi), u)
+				else:
+					var spot_kafe: Vector3 = p + kanan * float(tanda_sisi) * 0.45 - u * 1.8
+					if aman(spot_kafe):
+						meja_kafe(spot_kafe, rot.y)
+			if setengah >= 3.0:
+				var perabot_pos := p + u * 3.8
+				if aman(perabot_pos):
+					var pola := posmod(sel.x + sel.y, 3)
+					if pola == 0:
+						tempat_sampah_pilah(perabot_pos, rot.y)
+					elif pola == 1:
+						planter_bunga(perabot_pos, rot.y)
 			var bangku := p + u * 2.0
 			if aman(bangku):
 				kotak(Transform3D(Basis.from_euler(rot), bangku), "dinding", Vector3(0, 0.54, 0), Vector3(0.48, 0.09, 1.6), KAYU)
@@ -85,6 +109,68 @@ func lampu_jalan(p: Vector3, arah: Vector3) -> void:
 	kotak(Transform3D.IDENTITY, "dinding", ujung + Vector3.UP * 0.12, Vector3(0.48, 0.16, 0.43), "202935")
 	kotak(Transform3D.IDENTITY, "led", ujung, Vector3(0.37, 0.05, 0.35), "ffe2aa")
 	calon_jalan.append(ujung - Vector3.UP * 0.2)
+
+func lampu_klasik_bandung(p: Vector3, arah: Vector3) -> void:
+	# Lampu PJU besi cor klasik khas Jalan Braga, Asia Afrika, dan Alun-Alun.
+	kotak(Transform3D.IDENTITY, "dinding", p + Vector3.UP * 0.27, Vector3(0.36, 0.55, 0.36), "1c222b")
+	kotak(Transform3D.IDENTITY, "dinding", p + Vector3.UP * 0.58, Vector3(0.26, 0.12, 0.26), "242b36")
+	detail.link(Transform3D.IDENTITY, "tabung", p + Vector3.UP * 0.55, p + Vector3.UP * 4.55, 0.11, "1c222b")
+	var siku := p + arah * 0.42 + Vector3.UP * 4.35
+	var ujung := p + arah * 1.05 + Vector3.UP * 4.46
+	detail.link(Transform3D.IDENTITY, "tabung", p + Vector3.UP * 4.10, siku, 0.07, "1c222b")
+	detail.link(Transform3D.IDENTITY, "tabung", siku, ujung, 0.065, "1c222b")
+	detail.link(Transform3D.IDENTITY, "tabung", p + Vector3.UP * 4.52, p + arah * 0.55 + Vector3.UP * 4.52, 0.045, "b89554")
+	kotak(Transform3D.IDENTITY, "dinding", ujung + Vector3.UP * 0.02, Vector3(0.34, 0.10, 0.34), "1c222b")
+	kotak(Transform3D.IDENTITY, "led", ujung - Vector3.UP * 0.12, Vector3(0.24, 0.22, 0.24), "ffe2aa")
+	kotak(Transform3D.IDENTITY, "dinding", ujung - Vector3.UP * 0.24, Vector3(0.18, 0.05, 0.18), "1c222b")
+	calon_jalan.append(ujung - Vector3.UP * 0.3)
+
+func bola_batu_asia_afrika(p: Vector3) -> void:
+	kotak(Transform3D.IDENTITY, "dinding", p + Vector3.UP * 0.16, Vector3(0.42, 0.32, 0.42), "2a2e36")
+	kotak(Transform3D.IDENTITY, "dinding", p + Vector3.UP * 0.33, Vector3(0.46, 0.04, 0.46), "c9a252")
+	kotak(Transform3D.IDENTITY, "daun", p + Vector3.UP * 0.56, Vector3(0.56, 0.56, 0.56), "3e424a")
+
+func bollard_klasik(p: Vector3) -> void:
+	detail.link(Transform3D.IDENTITY, "tabung", p, p + Vector3.UP * 0.68, 0.11, "1c2129")
+	kotak(Transform3D.IDENTITY, "dinding", p + Vector3.UP * 0.55, Vector3(0.14, 0.04, 0.14), "c8a052")
+	kotak(Transform3D.IDENTITY, "daun", p + Vector3.UP * 0.72, Vector3(0.15, 0.15, 0.15), "28303b")
+
+func lapak_lukisan(p: Vector3, hadap: Vector3, u: Vector3) -> void:
+	var yaw := atan2(hadap.x, hadap.z)
+	var rot := Vector3(-0.14, yaw, 0.0)
+	var aksen := ["e85d4a", "36b8c4", "ebb938", "8f5cd9", "52b86a"]
+	for i in 3:
+		var pos := p + u * ((i - 1) * 0.68) + Vector3.UP * 0.46
+		detail.piece(Transform3D.IDENTITY, "dinding", pos, Vector3(0.60, 0.80, 0.05), "4e3524", rot)
+		detail.piece(Transform3D.IDENTITY, "poster", pos + hadap * 0.032, Vector3(0.52, 0.72, 1.0),
+			aksen[i % aksen.size()], rot, Color(i % 3, fmod(i * 0.31, 0.5), 0.55, 0.0))
+
+func meja_kafe(p: Vector3, yaw: float) -> void:
+	var f := Transform3D(Basis(Vector3.UP, yaw), p)
+	detail.link(f, "tabung", Vector3.ZERO, Vector3(0.0, 0.72, 0.0), 0.08, "1e242d")
+	kotak(f, "dinding", Vector3(0.0, 0.03, 0.0), Vector3(0.36, 0.05, 0.36), "1e242d")
+	kotak(f, "daun", Vector3(0.0, 0.74, 0.0), Vector3(0.68, 0.06, 0.68), "6e4a35")
+	kotak(f, "led", Vector3(0.0, 0.83, 0.0), Vector3(0.10, 0.12, 0.10), "ffd088")
+	for sz in [-0.46, 0.46]:
+		kotak(f, "dinding", Vector3(0.0, 0.44, sz), Vector3(0.34, 0.05, 0.34), "5c3d2c")
+		detail.link(f, "tabung", Vector3(0.0, 0.0, sz), Vector3(0.0, 0.44, sz), 0.06, "1e242d")
+
+func tempat_sampah_pilah(p: Vector3, yaw: float) -> void:
+	var f := Transform3D(Basis(Vector3.UP, yaw), p)
+	kotak(f, "dinding", Vector3(0.0, 0.06, 0.0), Vector3(0.30, 0.12, 0.90), "1c2129")
+	var warna_pilah := ["2f8a4c", "d9a738", "b83c3c"]
+	for i in 3:
+		var z := (i - 1) * 0.27
+		detail.link(f, "tabung", Vector3(0.0, 0.10, z), Vector3(0.0, 0.64, z), 0.21, warna_pilah[i])
+		kotak(f, "dinding", Vector3(0.0, 0.66, z), Vector3(0.23, 0.05, 0.23), "1c2129")
+
+func planter_bunga(p: Vector3, yaw: float) -> void:
+	var f := Transform3D(Basis(Vector3.UP, yaw), p)
+	kotak(f, "dinding", Vector3(0.0, 0.21, 0.0), Vector3(0.52, 0.42, 1.08), "383d46")
+	for i in 3:
+		var z := (i - 1) * 0.28
+		kotak(f, "daun", Vector3(0.0, 0.54, z), Vector3(0.44, 0.36, 0.44), "2f6e49")
+		kotak(f, "daun", Vector3(0.0, 0.68, z), Vector3(0.18, 0.16, 0.18), "e05a7a" if i % 2 == 0 else "f0c14b")
 
 func tanam(p: Vector3) -> void:
 	detail.link(Transform3D.IDENTITY, "tabung", p, p + Vector3.UP * 2.7, 0.19, "634539")

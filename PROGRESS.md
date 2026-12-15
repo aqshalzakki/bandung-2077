@@ -433,3 +433,34 @@ strip berikut belum dimuat. Puncak 60,5 km/j di semua sampel.
 | Alun-Alun Bandung (`alun_alun`) | 123,4 | 8,10 | 9,28 | 10,09 | 0/371 |
 
 - Screenshot: [gang awal](preview/bandung-hidup/inti_awal.png), [Taman Braga](preview/bandung-hidup/taman_braga.png), [Jl. Asia Afrika](preview/bandung-hidup/asia_afrika.png), [Alun-Alun Bandung](preview/bandung-hidup/alun_alun.png).
+
+## Dekorasi realistis Jalan Braga dan jalan utama Bandung
+
+- **Trotoar Jalan Braga inti (`peta/chunk_jalan_braga.gd`)**: menambah `DekorasiKhasBraga` (3 lapak lukisan trotoar miring bersandar ke dinding dengan kanvas multi-warna, bollard besi cor hitam aksen emas sepanjang kerb di luar mulut gang kedua, tempat sampah pilah 3 warna Bandung, serta planter box bunga warna-warni; `cast_shadow = OFF`, `visibility_range_end = 36 m`, tanpa collision).
+- **Perabot jalan realistis di ruas OSM (`peta/detail_osm.gd`)**:
+  - Lampu PJU besi cor klasik heritage Bandung di jalan utama (`setengah >= 3,0 m`) serta kawasan Braga, Asia Afrika, dan Alun-Alun; jalan kecil tetap memakai lampu tiang biasa agar kontras kawasan terjaga.
+  - Bola batu granit hitam berpinggiran kuningan di koridor Jalan Asia Afrika dan Alun-Alun.
+  - Bollard klasik, lapak lukisan trotoar, dan meja-kursi kafe outdoor berlampu hangat di koridor Jalan Braga OSM.
+  - Tempat sampah pilah 3 warna dan planter box bunga kota kembang di ruas utama. Semua memakai batch `DetailGang` tanpa bayangan.
+- **Landmark ikonik Bandung (`peta/peta_osm.gd`, `PetaOSM/LandmarkBandung`)**:
+  - `BenderaKAA` + `PlakatGedungMerdeka` (`GEDUNG MERDEKA • KAA 1955`): 6 tiang bendera peserta KAA di trotoar utara depan Gedung Merdeka.
+  - `JPO_KutipanBandung`: jembatan penyeberangan melintang Jalan Asia Afrika bertuliskan *"DAN BANDUNG BAGIKU BUKAN CUMA MASALAH GEOGRAFIS"*.
+  - `MenaraMasjidRaya_0` & `MenaraMasjidRaya_1`: menara kembar setinggi ~50 m berkubah emas di sisi barat Alun-Alun Bandung (`visibility_range_end = 420 m`).
+  - `HalteTMB_AsiaAfrika` & `HalteTMB_Braga`: dua halte Trans Metro Bandung di tepi trotoar aman.
+- **Verifikasi & performa (Sedang 1920×1080, Forward+, RTX 3050 Laptop, hujan aktif)**:
+  - Uji headless lolos (`gagal=0`): `uji_bandung_hidup.gd` (`plang=11 warga=18 kend=6`), `uji_p6.gd` (trotoar barat/timur Braga `44,60/44,60 m` bebas hambatan), `uji_fasad_osm.gd`, `uji_koridor_osm.gd`, `uji_kendarai_osm.gd`, dan `uji_gameplay_osm.gd`.
+  - Motor dingin melewati `z=120`: `455` frame, `p95=11,76 ms`, `max=16,22 ms`, `0` frame >16,67 ms ([foto](preview/stutter/bandung-dekor-z120.jpg)).
+
+| Titik ukur | FPS rata-rata | Rata-rata (ms) | p95 (ms) | Maks (ms) | Frame >16,67 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gang awal (`awal`) | 77,5 | 12,91 | 14,50 | 20,49 | 1/233 |
+| Etalase Braga (`cyber_toko`) | 91,1 | 10,97 | 12,48 | 13,09 | 0/274 |
+| Lintas Braga (`cyber_lintas`) | 88,9 | 11,25 | 12,54 | 13,81 | 0/356 |
+| Braga utara (`utara`) | 89,9 | 11,13 | 12,09 | 14,24 | 0/270 |
+| Braga selatan (`selatan`) | 83,1 | 12,04 | 13,06 | 14,39 | 0/250 |
+| Koridor Braga OSM (`braga_selatan`) | 106,3 | 9,41 | 10,59 | 11,34 | 0/319 |
+| Depan Gedung Merdeka (`gedung_merdeka`) | 111,4 | 8,97 | 9,68 | 10,41 | 0/335 |
+| JPO Asia Afrika (`jpo_asia_afrika`) | 115,3 | 8,67 | 9,48 | 10,00 | 0/346 |
+| Alun-Alun / Masjid Raya (`alun_alun`) | 109,9 | 9,10 | 11,43 | 12,57 | 0/330 |
+
+- Screenshot: [etalase Braga](preview/bandung-dekor/inti_cyber_toko.png), [Braga OSM](preview/bandung-dekor/braga_selatan.png), [Gedung Merdeka & KAA](preview/bandung-dekor/gedung_merdeka.png), [JPO Asia Afrika](preview/bandung-dekor/jpo_asia_afrika.png), [Alun-Alun & Masjid Raya](preview/bandung-dekor/alun_alun.png).

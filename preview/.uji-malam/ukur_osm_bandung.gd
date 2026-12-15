@@ -1,14 +1,15 @@
 extends SceneTree
 
 const TITIK := [
-	["taman_braga", Vector3(96.0, 0.05, 255.0), -0.35, -0.05],
-	["asia_afrika", Vector3(-12.0, 0.05, 432.0), -1.25, -0.04],
-	["alun_alun", Vector3(-205.0, 0.05, 472.0), 0.45, -0.05],
+	["braga_selatan", Vector3(61.0, 0.05, 165.0), -2.85, -0.04],
+	["gedung_merdeka", Vector3(-12.0, 0.05, 432.0), -1.25, -0.04],
+	["jpo_asia_afrika", Vector3(-36.0, 0.05, 429.0), 1.45, 0.03],
+	["alun_alun", Vector3(-205.0, 0.05, 472.0), 1.55, 0.04],
 ]
 
 var kurir: CharacterBody3D
 var peta: Node
-var tujuan := "preview/bandung-hidup"
+var tujuan := "preview/bandung-dekor"
 var indeks := 0
 var fase := 0 # 0: tunggu streaming, 1: pemanasan, 2: ukur
 var batas_waktu := 0
