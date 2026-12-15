@@ -358,3 +358,12 @@ ter-normalisasi (-3 dB peak). Hash SHA-256 dan parameter filter tercatat di
   `https://github.com/buddingmonkey/FreeFirearmsSFXLibrary` — rujukan resmi
   untuk kebutuhan SFX senjata api tambahan (pistol, SMG, shotgun, reload,
   selongsong, mekanik) berlisensi CC0 pada tahap-tahap berikutnya.
+- **Kenney Audio Assets (CC0):**
+  `https://kenney.nl/assets/category:Audio` — rujukan resmi untuk SFX UI,
+  *hitmarker*, *loot chime*, sci-fi, impact, dan audio RPG berlisensi CC0.
+- **Lots of Sounds (Soundboard):**
+  `https://www.lotsofsounds.com/soundboard` — rujukan tambahan SFX cepat
+  (cek ketentuan lisensi per berkas sebelum dipakai untuk rilis komersial).
+- **3D Valley Sound Effects:**
+  `https://3dvalley.com/sound-effects` — rujukan tambahan koleksi efek suara
+  (cek ketentuan lisensi per berkas sebelum dipakai untuk rilis komersial).

@@ -758,3 +758,9 @@ berhenti untuk persetujuan, lalu AFK. Tidak ada izin commit/push.
 - Rujukan utama tambahan untuk SFX senjata (pistol, SMG, shotgun, reload,
   mekanik): `https://github.com/buddingmonkey/FreeFirearmsSFXLibrary` (CC0,
   dapat diambil per berkas untuk Tahap 3 dan seterusnya).
+- Rujukan utama SFX UI, *hitmarker*, *loot chime*, sci-fi, impact & RPG:
+  `https://kenney.nl/assets/category:Audio` (CC0).
+- Rujukan tambahan soundboard SFX: `https://www.lotsofsounds.com/soundboard`
+  (pastikan cek lisensi sebelum dipakai untuk rilis komersial).
+- Rujukan tambahan koleksi SFX: `https://3dvalley.com/sound-effects`
+  (cek lisensi per berkas sebelum dipakai untuk rilis komersial).
