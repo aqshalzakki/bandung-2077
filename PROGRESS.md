@@ -1,5 +1,22 @@
 # Progres malam — Bandung 2077
 
+## Dekorasi Penuh ChunkSimpang Standar Gang Braga (siap dicek) — 16 Desember 2026
+
+- **Dekorasi `peta/chunk_simpang.gd`**:
+  - Menambahkan kanopi bergaris + strip neon sepanjang fasad selatan kanan (`x = 2.8..11.8`) dan kiri (`x = -6.8..-2.8`) di `z = -15.08` menghadap simpang, jendela lantai atas memakai `interior.gdshader` + kusen/ambang, pintu & rolling door bergaris, meteran listrik, unit AC luar, tempat sampah/peti/pot ber-collision di tepi dinding, serta 2 lapis kabel gantung + bohlam hangat menyeberangi mulut gang.
+  - Menambahkan `PapanNeon` (`"CIKAPUNDUNG"`, `"PASAR 24J"`), `PapanReklame` (`"WARUNG MALAM • 77"`), `Motor` parkir (`D 2077 CKP`), dan `Uap` saluran ventilasi.
+- **Performa & Visual (`preview/.uji-malam/ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop, `--kamera-tetap`)**:
+
+  | Titik | BEFORE FPS / ms (p95 / max) | AFTER FPS / ms (p95 / max) | Draw / Objek (BEFORE → AFTER) |
+  |---|---:|---:|---|
+  | `awal` | 65,7 / 15,23 (15,95 / 16,79) | 65,3 / 15,32 (16,29 / 17,34) | 1116 / 2579 → 1144 / 2662 |
+  | `cyber_toko` | 65,6 / 15,25 (16,39 / 25,04) | 65,5 / 15,28 (16,40 / 17,97) | 952 / 2166 → 964 / 2185 |
+  | `warga` | 69,5 / 14,40 (15,56 / 17,30) | 68,6 / 14,57 (15,74 / 16,23) | 838 / 1967 → 867 / 2016 |
+  | `kendaraan` | 61,9 / 16,15 (17,03 / 17,99) | 61,0 / 16,39 (17,21 / 17,86) | 1354 / 2929 → 1358 / 2933 |
+
+- Nol error/warning skrip atau shader di `preview/dekor-simpang/sesudah.log` dan `foto_sesudah.log`, seluruh 4 titik lolos **≥ 60 FPS** pada preset Sedang 1920×1080.
+- Kolase perbandingan Before vs After tersedia di `preview/dekor-simpang/banding_before_after.png`. Menunggu persetujuan pengguna. Belum commit/push.
+
 ## Dekorasi Penuh ChunkGangKedua Standar Gang Braga (siap dicek) — 16 Desember 2026
 
 - **Dekorasi `peta/chunk_gang_kedua.gd`**:
