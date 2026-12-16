@@ -54,7 +54,7 @@ func uji() -> void:
 	if hud != null:
 		hud.visible = true
 
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	var zona := current_scene.get_node_or_null("ZonaKonflikBraga")
 	cek(zona != null, "ZonaKonflikBraga terpasang di Braga.tscn")
 	if zona != null and int(zona.call("jumlah_hidup")) == 0 and zona.has_method("munculkan_skuad"):

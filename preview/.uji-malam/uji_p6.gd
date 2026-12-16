@@ -17,7 +17,7 @@ func _initialize() -> void:
 
 func _physics_process(_delta: float) -> bool:
 	if kurir == null:
-		kurir = root.find_child("Kurir", true, false)
+		kurir = root.find_child("MC", true, false)
 		return false
 	var braga := current_scene.get_node("Peta/ChunkJalanBraga")
 	var etalase := 0

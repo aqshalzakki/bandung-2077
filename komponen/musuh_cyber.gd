@@ -68,7 +68,7 @@ func _ready() -> void:
 	konfigurasi_tipe()
 	bangun_visual()
 	bangun_bar_hp()
-	kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+	kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 
 func konfigurasi_tipe() -> void:
 	match tipe:
@@ -531,7 +531,7 @@ func _physics_process(dt: float) -> void:
 		return
 
 	if kurir == null or not is_instance_valid(kurir):
-		kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+		kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 		return
 
 	if sisa_bakar > 0.0:

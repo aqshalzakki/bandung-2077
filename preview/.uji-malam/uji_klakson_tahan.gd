@@ -21,7 +21,7 @@ func uji() -> void:
 	change_scene_to_file("res://Braga.tscn")
 	await process_frame
 	await process_frame
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	kurir.set_physics_process(false)
 	kurir.joy_id = -1
 	for nama in ["MobilBraga", "MotorBraga"]:

@@ -20,7 +20,7 @@ func uji() -> void:
 	change_scene_to_file("res://Braga.tscn")
 	await process_frame
 	await process_frame
-	var kurir = current_scene.get_node("Kurir")
+	var kurir = current_scene.get_node("MC")
 	if "--batas-laju" in OS.get_cmdline_user_args():
 		await uji_batas_laju(kurir)
 		print("HASIL gagal=", gagal)

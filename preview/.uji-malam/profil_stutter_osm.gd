@@ -99,7 +99,7 @@ func uji() -> void:
 	await process_frame
 	osm = current_scene.get_node("Peta/PetaOSM")
 	motor = current_scene.find_child("MotorBraga", true, false)
-	var kurir := current_scene.get_node("Kurir") as Node3D
+	var kurir := current_scene.get_node("MC") as Node3D
 	var dingin := "--dingin" in OS.get_cmdline_user_args()
 	if dingin:
 		# Siapkan lantai sekitar start, tetapi cegah prefetch saat kamera

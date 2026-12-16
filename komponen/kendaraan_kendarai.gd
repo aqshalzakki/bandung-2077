@@ -122,11 +122,11 @@ func _ready() -> void:
 	max_contacts_reported = 6
 	body_entered.connect(_on_body_entered)
 
-	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
+	kurir = get_node_or_null("../../../MC") as CharacterBody3D
 	if kurir == null and get_parent() != null:
-		kurir = get_parent().get_node_or_null("Kurir") as CharacterBody3D
+		kurir = get_parent().get_node_or_null("MC") as CharacterBody3D
 	if kurir == null and get_tree() != null and get_tree().current_scene != null:
-		kurir = get_tree().current_scene.get_node_or_null("Kurir") as CharacterBody3D
+		kurir = get_tree().current_scene.get_node_or_null("MC") as CharacterBody3D
 	cuaca_hujan = get_node_or_null("../../../Cuaca/Hujan") as GPUParticles3D
 	if cuaca_hujan == null and get_tree() != null and get_tree().current_scene != null:
 		cuaca_hujan = get_tree().current_scene.get_node_or_null("Cuaca/Hujan") as GPUParticles3D
@@ -824,7 +824,19 @@ func proses_transisi(dt: float) -> void:
 			if cam_kurir != null:
 				cam_kurir.current = true
 
+func _pastikan_skel_mc() -> void:
+	if kurir == null:
+		return
+	if kurir_skel == null or not is_instance_valid(kurir_skel):
+		var skels := kurir.find_children("*", "Skeleton3D", true, false)
+		if not skels.is_empty():
+			kurir_skel = skels[0] as Skeleton3D
+			indeks_pose.clear()
+
 func indeks_tulang(nama: String) -> int:
+	_pastikan_skel_mc()
+	if kurir_skel == null:
+		return -1
 	if not indeks_pose.has(nama):
 		indeks_pose[nama] = kurir_skel.find_bone(nama)
 	return int(indeks_pose[nama])
@@ -833,6 +845,7 @@ func transform_kursi() -> Transform3D:
 	return Transform3D(kursi.global_basis.orthonormalized(), kursi.global_position)
 
 func siapkan_pose_mobil() -> void:
+	_pastikan_skel_mc()
 	if kurir_skel == null:
 		return
 	pose_mobil_asal.clear()

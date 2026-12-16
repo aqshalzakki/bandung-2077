@@ -57,7 +57,7 @@ func _ready() -> void:
 	siapkan_plaza_tetap()
 	siapkan_plang_bandung()
 	siapkan_landmark_bandung()
-	kurir = get_node_or_null("../../Kurir") as Node3D
+	kurir = get_node_or_null("../../MC") as Node3D
 	perbarui_streaming(true)
 	var kehidupan := KEHIDUPAN.new()
 	kehidupan.name = "KehidupanOSM"

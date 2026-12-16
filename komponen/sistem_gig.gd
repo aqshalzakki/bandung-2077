@@ -96,7 +96,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("sistem_gig")
-	kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+	kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 	bangun_terminal_fixer()
 	bangun_pilar_ekstraksi()
 	sfx_ekstraksi = AudioStreamPlayer.new()
@@ -408,7 +408,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _process(_dt: float) -> void:
 	if kurir == null or not is_instance_valid(kurir):
-		kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+		kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 		return
 
 	var rpg: Node = kurir.get("data_rpg") as Node

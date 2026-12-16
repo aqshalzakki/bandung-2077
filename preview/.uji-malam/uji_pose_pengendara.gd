@@ -20,7 +20,7 @@ func uji() -> void:
 	change_scene_to_file("res://Braga.tscn")
 	await process_frame
 	await process_frame
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	var motor := current_scene.find_child("MotorBraga", true, false)
 	kurir.global_position = motor.global_position + Vector3(1.1,0,0)
 	await create_timer(0.5).timeout

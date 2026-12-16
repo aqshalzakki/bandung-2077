@@ -176,7 +176,7 @@ const RINGKAS_KAWASAN := {
 func _ready() -> void:
 	layer = 5
 	peta_osm = get_node_or_null("../Peta/PetaOSM")
-	kurir = get_node_or_null("../Kurir") as Node3D
+	kurir = get_node_or_null("../MC") as Node3D
 
 	wadah = Control.new()
 	wadah.name = "WadahMinimap"

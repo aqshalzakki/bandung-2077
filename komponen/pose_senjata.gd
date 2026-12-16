@@ -5,7 +5,7 @@ var sistem_tembak: Node3D
 func _process_modification() -> void:
 	if not is_instance_valid(sistem_tembak):
 		return
-	var kurir: CharacterBody3D = sistem_tembak.get("kurir")
+	var kurir: CharacterBody3D = sistem_tembak.get("MC")
 	if kurir == null:
 		return
 	sistem_tembak.call("perbarui_koreksi_rok")

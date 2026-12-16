@@ -156,7 +156,7 @@ var menit_malam := 21.0 * 60.0 + 30.0
 func _ready() -> void:
 	layer = 6
 	add_to_group("hud_cyber")
-	kurir = get_node_or_null("../Kurir") as CharacterBody3D
+	kurir = get_node_or_null("../MC") as CharacterBody3D
 	kualitas = get_node_or_null("../Kualitas")
 	cuaca = get_node_or_null("../Cuaca")
 	minimap_hud = get_node_or_null("../MinimapHUD")

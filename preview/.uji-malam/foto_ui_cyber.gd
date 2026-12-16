@@ -25,7 +25,7 @@ func jalankan() -> void:
 	kualitas.call("terapkan", 1) # Sedang
 	var hud := current_scene.get_node("HudCyber")
 	var menu := current_scene.get_node("MenuCyber")
-	var kurir := current_scene.get_node("Kurir") as CharacterBody3D
+	var kurir := current_scene.get_node("MC") as CharacterBody3D
 
 	# 1. Menu Utama
 	menu.call("buka_menu_utama")

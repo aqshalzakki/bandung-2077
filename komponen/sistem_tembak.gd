@@ -127,11 +127,22 @@ func _ready() -> void:
 func pasang_ke_skeleton() -> void:
 	if kurir == null:
 		return
-	skel = kurir.model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var target_root: Node = kurir.get("badan_aktif") as Node
+	if target_root == null or not is_instance_valid(target_root):
+		target_root = kurir.model
+	skel = target_root.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skel == null:
 		return
+	mesh_rok = null
+	koreksi_rok = PackedInt32Array()
+	lampiran_tangan = null
+	pivot_senjata = null
+	mesh_slide = null
+	mesh_mag = null
+	flash_mesh = null
+	flash_lampu = null
 	indeks_tulang.clear()
-	for m in kurir.model.find_children("*", "MeshInstance3D", true, false):
+	for m in target_root.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh is ArrayMesh and m.mesh.get_blend_shape_count() >= 2:
 			var kiri: int = m.find_blend_shape_by_name("RokLututL")
 			var kanan: int = m.find_blend_shape_by_name("RokLututR")

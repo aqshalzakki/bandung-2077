@@ -31,7 +31,7 @@ func _initialize() -> void:
 
 func _physics_process(_delta: float) -> bool:
 	if kurir == null:
-		kurir = root.find_child("Kurir", true, false)
+		kurir = root.find_child("MC", true, false)
 		if kurir != null:
 			kurir.set_physics_process(false)
 		return false

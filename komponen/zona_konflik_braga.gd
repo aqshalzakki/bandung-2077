@@ -85,7 +85,7 @@ func jumlah_hidup() -> int:
 
 func _on_musuh_tumbang(_musuh: Node3D, pos: Vector3, tipe_m: int) -> void:
 	# Jatuhkan loot RPG ber-tier dari musuh yang tumbang
-	var kurir := get_tree().current_scene.find_child("Kurir", true, false)
+	var kurir := get_tree().current_scene.find_child("MC", true, false)
 	var rpg: Node = kurir.get("data_rpg") as Node if kurir != null else null
 	if rpg != null and rpg.has_method("gulung_loot_musuh"):
 		var daftar_loot: Array = rpg.call("gulung_loot_musuh", tipe_m == 2)

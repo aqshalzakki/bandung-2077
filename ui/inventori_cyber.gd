@@ -103,7 +103,7 @@ var btn_simpan_stash: Button
 func _ready() -> void:
 	layer = 12
 	visible = false
-	kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+	kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 	bangun_ui()
 
 func _buat_badge(teks: String, warna: Color) -> PanelContainer:
@@ -352,7 +352,7 @@ func _pastikan_rpg() -> Node:
 	if rpg != null and is_instance_valid(rpg):
 		return rpg
 	if kurir == null:
-		kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+		kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 	if kurir != null:
 		rpg = kurir.get("data_rpg") as Node
 	return rpg

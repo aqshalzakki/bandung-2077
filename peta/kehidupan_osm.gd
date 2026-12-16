@@ -49,7 +49,7 @@ var info_mesin_cache := {"aktif": false, "pos": Vector3.ZERO, "laju": 0.0, "moto
 func _ready() -> void:
 	add_to_group("kehidupan_osm")
 	peta_osm = get_parent()
-	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
+	kurir = get_node_or_null("../../../MC") as CharacterBody3D
 	cuaca = get_node_or_null("../../../Cuaca")
 
 	wadah_warga = Node3D.new()

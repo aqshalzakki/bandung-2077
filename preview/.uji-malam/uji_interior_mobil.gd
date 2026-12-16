@@ -16,7 +16,7 @@ func uji() -> void:
 	await process_frame
 	await process_frame
 	var mobil := current_scene.find_child("MobilBraga", true, false)
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	kurir.set_physics_process(false)
 	kurir.visible = false
 	await create_timer(0.7).timeout

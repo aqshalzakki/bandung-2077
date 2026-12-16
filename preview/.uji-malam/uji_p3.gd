@@ -24,7 +24,7 @@ func _initialize() -> void:
 
 func siap() -> void:
 	lalu_lintas = current_scene.get_node_or_null(LOKASI)
-	kurir = current_scene.get_node_or_null("Kurir")
+	kurir = current_scene.get_node_or_null("MC")
 	if lalu_lintas == null or kurir == null:
 		push_error("LaluLintasBraga/Kurir belum terhubung ke scene utama.")
 		quit(1)

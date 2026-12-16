@@ -1,6 +1,13 @@
 # Progres — Bandung 2077
 
-**Status Terkini (16 Desember 2026):** Overhaul Grafik Tahap 1–4, perapihan `karakter/` lama, shader bodi kendaraan (`bodi_kendaraan.gdshader`), upgrade geometri & material NPC (`npc_warga.glb` + `npc_warga.gdshader`), uji regresi 5 skrip (`EXIT=0`), dekorasi penuh `ChunkGangKedua` & `ChunkSimpang` standar Gang Braga, serta Layar Kredit & Lisensi di menu telah selesai (≥ 60 FPS pada preset *Sedang* `1920×1080`). Riwayat progres lama diarsipkan utuh di [`docs/arsip/PROGRESS_ARSIP_2026-12.md`](docs/arsip/PROGRESS_ARSIP_2026-12.md).
+**Status Terkini (16 Desember 2026):** Overhaul Grafik Tahap 1–4, perapihan `karakter/` lama, shader bodi kendaraan (`bodi_kendaraan.gdshader`), upgrade geometri & material NPC (`npc_warga.glb` + `npc_warga.gdshader`), uji regresi, dekorasi penuh `ChunkGangKedua` & `ChunkSimpang`, Layar Kredit & Lisensi di menu, serta **Pemilih Karakter MC (Female / Male)** + penggantian nama node `Kurir` → `MC` telah selesai (≥ 60 FPS pada preset *Sedang* `1920×1080`). Riwayat progres lama diarsipkan utuh di [`docs/arsip/PROGRESS_ARSIP_2026-12.md`](docs/arsip/PROGRESS_ARSIP_2026-12.md).
+
+## Pemilih Karakter MC (Female / Male) & Rename Node Kurir → MC (siap dicek) — 16 Desember 2026
+
+- **Aset Karakter Male (`assets/characters/neon_sentinel_game.glb`)**: dirakit via `assets/characters/neon_sentinel/bangun_neon_sentinel.py` dari Meshy + 6 animasi Mixamo (`idle`, `walk`, `run`, `crouch_idle`, `crouch_walk`, `lompat_awal/udara/mendarat`, tekstur PBR 1K).
+- **Pilih Karakter (`kualitas.gd`, `kurir.gd`, `ui/menu_cyber.gd`, `komponen/sistem_tembak.gd`, `komponen/kendaraan_kendarai.gd`)**: menambahkan pilihan `KARAKTER` (**Female** / **Male**) di Menu Utama & Pengaturan yang tersimpan di `user://preferensi.cfg` (atau `--karakter=male|female`), dengan re-bind otomatis `Skeleton3D`, pistol, dan kendaraan.
+- **Rename Node `Kurir` → `MC`**: node pemain di `Braga.tscn`, `UjiDestructible.tscn`, dan seluruh referensi skrip aktif serta uji diperbarui menjadi `MC`.
+- **Verifikasi**: 4 uji regresi (`uji_ui_cyber`, `uji_regresi_shooter_senyap`, `uji_combat_tahap2`, `uji_gameplay_osm`) lolos `gagal=0`, `EXIT=0`; FPS MC Male Sedang 1080p: `awal` `67,7 FPS` (`14,76 ms`), `cyber_toko` `68,0 FPS` (`14,72 ms`). Screenshot: `preview/pilih-karakter/{menu_pilih_karakter,mc_female,mc_male}.png`.
 
 ## Layar Kredit & Lisensi Aset di Menu (siap dicek) — 16 Desember 2026
 

@@ -36,7 +36,7 @@ var kaki_terangkat := [false, false]
 var jeda_langkah := 0.0
 
 func _ready() -> void:
-	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
+	kurir = get_node_or_null("../../../MC") as CharacterBody3D
 	hujan = get_node_or_null("../../../Cuaca/Hujan") as GPUParticles3D
 	pejalan = get_tree().get_first_node_in_group("pejalan_braga")
 	kehidupan_osm = get_tree().get_first_node_in_group("kehidupan_osm")

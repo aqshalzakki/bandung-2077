@@ -10,7 +10,7 @@ func ambil() -> void:
 	var zona := current_scene.get_node_or_null("ZonaKonflikBraga")
 	if zona != null and zona.has_method("munculkan_skuad"):
 		zona.call("munculkan_skuad")
-	var kurir := current_scene.get_node("Kurir") as CharacterBody3D
+	var kurir := current_scene.get_node("MC") as CharacterBody3D
 	kurir.global_position = Vector3(17.6, 0.01, -4.2)
 	kurir.set("velocity", Vector3.ZERO)
 	kurir.get("rig").rotation.y = 0.0

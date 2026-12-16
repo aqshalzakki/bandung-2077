@@ -75,7 +75,7 @@ func foto_dalam_game() -> void:
 	change_scene_to_file("res://Braga.tscn")
 	await process_frame
 	await process_frame
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	kurir.set_physics_process(false)
 	kurir.visible = false
 	var kamera := Camera3D.new()

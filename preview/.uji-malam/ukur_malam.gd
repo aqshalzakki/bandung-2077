@@ -82,7 +82,7 @@ func muat_braga() -> void:
 
 func _process(_delta: float) -> bool:
 	if kurir == null:
-		kurir = root.find_child("Kurir", true, false)
+		kurir = root.find_child("MC", true, false)
 		if kurir == null:
 			return false
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

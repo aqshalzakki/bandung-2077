@@ -34,7 +34,7 @@ var mm_duduk_kepala: MultiMesh
 var status_duduk: Array[Dictionary] = []
 
 func _ready() -> void:
-	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
+	kurir = get_node_or_null("../../../MC") as CharacterBody3D
 	bangun_kafe_dan_lukisan()
 	bangun_string_lights_dan_proyek()
 	bangun_skyline_dan_langit()

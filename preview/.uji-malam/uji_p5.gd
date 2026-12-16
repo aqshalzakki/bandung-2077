@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 func uji() -> void:
 	audio = current_scene.find_child("AudioBraga", true, false)
-	kurir = current_scene.get_node_or_null("Kurir")
+	kurir = current_scene.get_node_or_null("MC")
 	cuaca = current_scene.get_node_or_null("Cuaca")
 	if audio == null or kurir == null or cuaca == null:
 		push_error("Node audio/kurir/cuaca tidak terhubung.")

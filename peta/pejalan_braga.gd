@@ -75,7 +75,7 @@ func buat_status(acak: float) -> Dictionary:
 
 func _ready() -> void:
 	add_to_group("pejalan_braga")
-	kurir = get_node_or_null("../../../Kurir") as CharacterBody3D
+	kurir = get_node_or_null("../../../MC") as CharacterBody3D
 	var jumlah := RUAS.size() * 2
 	posisi_pejalan.resize(jumlah)
 	sudut_hadap.resize(jumlah)

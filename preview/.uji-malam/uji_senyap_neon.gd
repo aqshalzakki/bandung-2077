@@ -12,7 +12,7 @@ func _initialize() -> void:
 		if n.name == "DataRPG":
 			n.set("jalur_save", "user://uji_senyap_tanpa_save.json")
 			n.set("auto_save", false)
-		if n.name == "Kurir":
+		if n.name == "MC":
 			var model_lama: Node = n.get("model")
 			if is_instance_valid(model_lama) and not model_lama.is_inside_tree():
 				model_lama.free()
@@ -123,7 +123,7 @@ func uji() -> void:
 	hud.visible = true
 	hud.call("tutup_dialog")
 	hud.set("sisa_petunjuk", 0.0)
-	k = current_scene.get_node("Kurir")
+	k = current_scene.get_node("MC")
 	sg = current_scene.get_node("SistemGig")
 	k.set_physics_process(false)
 	await fps("awal_sebelum_kontrak")

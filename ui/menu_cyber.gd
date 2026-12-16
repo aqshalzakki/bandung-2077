@@ -29,6 +29,8 @@ var grup_skala: Array[Button] = []
 var grup_kualitas: Array[Button] = []
 var grup_darah: Array[Button] = []
 var grup_hujan: Array[Button] = []
+var grup_karakter_utama: Array[Button] = []
+var grup_karakter_set: Array[Button] = []
 
 var judul_utama: Array[Label] = []
 var judul_pause: Array[Label] = []
@@ -50,7 +52,7 @@ func _ready() -> void:
 	minimap_hud = get_node_or_null("../MinimapHUD") as CanvasLayer
 	kualitas = get_node_or_null("../Kualitas")
 	cuaca = get_node_or_null("../Cuaca")
-	kurir = get_node_or_null("../Kurir") as CharacterBody3D
+	kurir = get_node_or_null("../MC") as CharacterBody3D
 
 	tema = TEMA.dapatkan_tema()
 	var root_ctrl := Control.new()
@@ -138,6 +140,14 @@ func bangun_menu_utama() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 6)
 	vbox.add_child(spacer)
+
+	grup_karakter_utama = tambah_baris_pilihan(vbox, "KARAKTER", ["Female", "Male"], func(idx: int):
+		if kualitas != null and kualitas.has_method("atur_karakter"):
+			kualitas.call("atur_karakter", idx)
+		segarkan_pengaturan()
+	)
+	for b_kar: Button in grup_karakter_utama:
+		b_kar.custom_minimum_size = Vector2(104, 34)
 
 	tombol_mulai = TOMBOL.new("▸  MULAI")
 	tombol_mulai.custom_minimum_size = Vector2(280, 42)
@@ -277,6 +287,11 @@ func bangun_pengaturan() -> void:
 			cuaca.call("atur_hujan", idx == 0)
 		segarkan_pengaturan()
 	)
+	grup_karakter_set = tambah_baris_pilihan(vbox, "KARAKTER", ["Female", "Male"], func(idx: int):
+		if kualitas != null and kualitas.has_method("atur_karakter"):
+			kualitas.call("atur_karakter", idx)
+		segarkan_pengaturan()
+	)
 
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 4)
@@ -287,7 +302,7 @@ func bangun_pengaturan() -> void:
 	tombol_kembali.pressed.connect(kembali_dari_pengaturan)
 	vbox.add_child(tombol_kembali)
 
-	var baris_grup: Array = [grup_skala, grup_kualitas, grup_darah, grup_hujan]
+	var baris_grup: Array = [grup_skala, grup_kualitas, grup_darah, grup_hujan, grup_karakter_set]
 	for b_idx in baris_grup.size():
 		var baris_ini: Array = baris_grup[b_idx]
 		var baris_atas: Array = baris_grup[b_idx - 1] if b_idx > 0 else [tombol_kembali]
@@ -295,7 +310,7 @@ func bangun_pengaturan() -> void:
 		for t: Control in baris_ini:
 			t.focus_neighbor_top = (baris_atas[0] as Control).get_path()
 			t.focus_neighbor_bottom = (baris_bawah[0] as Control).get_path()
-	tombol_kembali.focus_neighbor_top = (grup_hujan[0] as Control).get_path()
+	tombol_kembali.focus_neighbor_top = (grup_karakter_set[0] as Control).get_path()
 	tombol_kembali.focus_neighbor_bottom = (grup_skala[0] as Control).get_path()
 
 func bangun_kredit() -> void:
@@ -419,6 +434,7 @@ func buka_menu_utama() -> void:
 		hud_cyber.visible = false
 	if minimap_hud != null:
 		minimap_hud.visible = false
+	segarkan_pengaturan()
 	tombol_mulai.grab_focus()
 
 func buka_pause() -> void:
@@ -515,6 +531,11 @@ func segarkan_pengaturan() -> void:
 		var aktif := (i == 0 and hujan) or (i == 1 and not hujan)
 		grup_hujan[i].sorot_aktif = aktif
 		grup_hujan[i].aksen = TEMA.KUNING if aktif else TEMA.CYAN
+	var idx_kar := clampi(int(kualitas.get("karakter_indeks")) if kualitas != null else 0, 0, 1)
+	for grup in [grup_karakter_utama, grup_karakter_set]:
+		for i in grup.size():
+			grup[i].sorot_aktif = (i == idx_kar)
+			grup[i].aksen = TEMA.KUNING if i == idx_kar else TEMA.CYAN
 
 func _unhandled_input(event: InputEvent) -> void:
 	if mode == ModeMenu.TUTUP:

@@ -14,7 +14,7 @@ func uji() -> void:
 	await process_frame
 	await process_frame
 	osm = current_scene.get_node("Peta/PetaOSM")
-	kurir = current_scene.get_node("Kurir")
+	kurir = current_scene.get_node("MC")
 	kurir.set_physics_process(false)
 	kamera = Camera3D.new()
 	kamera.far = 450.0

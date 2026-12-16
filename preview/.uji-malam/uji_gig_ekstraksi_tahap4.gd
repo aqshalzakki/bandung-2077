@@ -54,7 +54,7 @@ func uji() -> void:
 	if hud != null:
 		hud.visible = true
 
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	var rpg: Node = kurir.get("data_rpg") as Node
 	rpg.set("auto_save", false)
 	var sg := current_scene.get_node_or_null("SistemGig")

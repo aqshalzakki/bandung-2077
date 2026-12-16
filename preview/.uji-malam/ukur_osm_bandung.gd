@@ -28,7 +28,7 @@ func siapkan() -> void:
 	change_scene_to_file("res://Braga.tscn")
 	await process_frame
 	await process_frame
-	kurir = current_scene.get_node_or_null("Kurir") as CharacterBody3D
+	kurir = current_scene.get_node_or_null("MC") as CharacterBody3D
 	peta = current_scene.get_node_or_null("Peta/PetaOSM")
 	var kualitas := current_scene.get_node_or_null("Kualitas")
 	if kualitas != null:

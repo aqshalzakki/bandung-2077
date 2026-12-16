@@ -13,7 +13,7 @@ func uji() -> void:
 	var gagal := 0
 	var root := current_scene
 	var cuaca := root.get_node_or_null("Cuaca")
-	var kurir := root.get_node_or_null("Kurir") as CharacterBody3D
+	var kurir := root.get_node_or_null("MC") as CharacterBody3D
 	var peta := root.get_node_or_null("Peta/PetaOSM")
 	var minimap := root.get_node_or_null("MinimapHUD")
 	var kehidupan := root.get_node_or_null("Peta/PetaOSM/KehidupanOSM")

@@ -44,7 +44,7 @@ func uji() -> void:
 	await create_timer(1.0).timeout
 	current_scene.get_node("MenuCyber").visible = false
 	current_scene.get_node("HudCyber").visible = true
-	var k: CharacterBody3D = current_scene.get_node("Kurir")
+	var k: CharacterBody3D = current_scene.get_node("MC")
 	var sg: Node3D = current_scene.get_node("SistemGig")
 	var rpg: Node = k.get("data_rpg")
 	var st: Node = k.get("sistem_tembak")

@@ -46,7 +46,7 @@ func _cari_tinggi_lantai(pos: Vector3) -> float:
 
 func _ready() -> void:
 	add_to_group("loot_dunia")
-	kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+	kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 	if not item.is_empty() and not sudah_bangun:
 		sudah_bangun = true
 		bangun_visual()

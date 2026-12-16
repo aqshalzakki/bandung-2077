@@ -16,7 +16,7 @@ func uji() -> void:
 	await process_frame
 	var scene := current_scene
 	var kualitas = scene.get_node("Kualitas")
-	var kurir = scene.get_node("Kurir")
+	var kurir = scene.get_node("MC")
 	kurir.set_physics_process(false)
 	var kamera := Camera3D.new()
 	scene.add_child(kamera)

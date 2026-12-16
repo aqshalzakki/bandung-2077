@@ -4,6 +4,7 @@ extends CharacterBody3D
 const Kit = preload("res://bentuk.gd")
 const START = Vector3(-0.32,0.01,11.2)
 const HEROINE = preload("res://assets/characters/heroine_game.glb")
+const SENTINEL = preload("res://assets/characters/neon_sentinel_game.glb")
 const SUARA_MENDARAT = preload("res://assets/audio/braga/mendarat.ogg")
 const SUARA_KENA = preload("res://assets/audio/braga/tabrak_npc.ogg")
 const SISTEM_TEMBAK = preload("res://komponen/sistem_tembak.gd")
@@ -33,6 +34,8 @@ var arm: SpringArm3D
 var cam: Camera3D
 var audio_mendarat: AudioStreamPlayer3D
 var model = Kit.new()
+var badan_aktif: Node3D
+var jenis_karakter := 0
 var fase_ayun := 0.0
 var tree: AnimationTree
 var playback: AnimationNodeStateMachinePlayback
@@ -61,6 +64,10 @@ const DEADZONE_GERAK = 0.18
 const DEADZONE_KAMERA = 0.15
 
 func _ready():
+	add_to_group("mc")
+	var k := get_node_or_null("../Kualitas")
+	if k != null:
+		jenis_karakter = clampi(int(k.get("karakter_indeks")), 0, 1)
 	add_child(model)
 	costume()
 	# Exclude moving geometry from static reflection captures.
@@ -156,10 +163,21 @@ func reset_posisi() -> void:
 			z.call("reset_skuad")
 
 func costume():
-	model.shadow(1.25,0.95)
-	var badan = HEROINE.instantiate()
-	badan.rotation.y = PI # GLB menghadap +Z, kurir maju ke -Z
+	model.shadow(1.25, 0.95)
+	ganti_karakter(jenis_karakter)
+
+func ganti_karakter(indeks: int) -> void:
+	jenis_karakter = clampi(indeks, 0, 1)
+	if badan_aktif != null and is_instance_valid(badan_aktif):
+		badan_aktif.queue_free()
+		badan_aktif = null
+	var sumber := SENTINEL if jenis_karakter == 1 else HEROINE
+	var badan := sumber.instantiate() as Node3D
+	badan.rotation.y = PI # GLB menghadap +Z, MC maju ke -Z
 	model.add_child(badan)
+	badan_aktif = badan
+	for part in badan.find_children("*", "VisualInstance3D", true, false):
+		part.layers = 2 | LAPIS_KURIR
 	var player: AnimationPlayer = badan.get_node("AnimationPlayer")
 	for n in player.get_animation_list():
 		player.get_animation(n).loop_mode = Animation.LOOP_NONE if n.begins_with("lompat") else Animation.LOOP_LINEAR
@@ -170,6 +188,8 @@ func costume():
 	tree.advance_expression_base_node = tree.get_path_to(self)
 	tree.active = not Engine.is_editor_hint()
 	playback = tree.get("parameters/playback")
+	if sistem_tembak != null and sistem_tembak.has_method("pasang_ke_skeleton"):
+		sistem_tembak.call_deferred("pasang_ke_skeleton")
 
 func klip(nama: String, loop: bool, durasi := 0.0) -> AnimationNodeAnimation:
 	var a = AnimationNodeAnimation.new()

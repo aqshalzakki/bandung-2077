@@ -118,7 +118,7 @@ func uji() -> void:
 	await process_frame
 	await create_timer(0.8).timeout
 	blok_input_desktop(current_scene)
-	k = current_scene.get_node("Kurir")
+	k = current_scene.get_node("MC")
 	k.set_physics_process(false)
 	st = k.get("sistem_tembak")
 	skel = st.get("skel")

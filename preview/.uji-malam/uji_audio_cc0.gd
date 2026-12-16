@@ -16,7 +16,7 @@ func uji() -> void:
 	await process_frame
 	var audio := current_scene.get_node("Peta/ChunkJalanBraga/AudioBraga")
 	var cuaca := current_scene.get_node("Cuaca")
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	var sumber: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/audio/SUMBER.json"))
 	var pemutar := AudioStreamPlayer.new()
 	current_scene.add_child(pemutar)

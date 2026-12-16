@@ -9,7 +9,7 @@ func ambil() -> void:
 	change_scene_to_file("res://Braga.tscn")
 	await process_frame
 	await process_frame
-	var kurir := current_scene.get_node("Kurir") as CharacterBody3D
+	var kurir := current_scene.get_node("MC") as CharacterBody3D
 	kurir.global_position = Vector3(17.8, 0.01, 4.0)
 	kurir.set("velocity", Vector3.ZERO)
 	kurir.get("rig").rotation.y = PI

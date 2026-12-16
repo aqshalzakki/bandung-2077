@@ -15,7 +15,7 @@ func jalankan() -> void:
 	var arena := Node3D.new()
 	root.add_child(arena)
 	var kurir := CharacterBody3D.new()
-	kurir.name = "Kurir"
+	kurir.name = "MC"
 	kurir.collision_layer = 2
 	var collider := CollisionShape3D.new()
 	var kapsul := CapsuleShape3D.new()
@@ -26,7 +26,7 @@ func jalankan() -> void:
 	kurir.add_child(collider)
 	arena.add_child(kurir)
 	var lintas = MODUL.instantiate()
-	lintas.jalur_kurir = NodePath("../Kurir")
+	lintas.jalur_kurir = NodePath("../MC")
 	arena.add_child(lintas)
 	var kendaraan := get_nodes_in_group("kendaraan_braga")
 	wajib(kendaraan.size() == 2, "Grup kendaraan memiliki dua anggota")

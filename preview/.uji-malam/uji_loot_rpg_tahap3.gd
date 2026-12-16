@@ -55,7 +55,7 @@ func uji() -> void:
 	if hud != null:
 		hud.visible = true
 
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	var rpg: Node = kurir.get("data_rpg") as Node
 	var st: Node3D = kurir.get("sistem_tembak") as Node3D
 	var zona := current_scene.get_node("ZonaKonflikBraga")

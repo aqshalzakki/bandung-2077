@@ -90,7 +90,7 @@ text = "GEDUNG BETON
 font_size = 72
 pixel_size = 0.01
 
-[node name="Kurir" type="CharacterBody3D" parent="."]
+[node name="MC" type="CharacterBody3D" parent="."]
 position = Vector3(-3.8, 0.01, -4.0)
 script = ExtResource("3")
 

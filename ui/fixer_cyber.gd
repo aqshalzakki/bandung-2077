@@ -17,7 +17,7 @@ var wadah_gig: VBoxContainer
 func _ready() -> void:
 	layer = 13
 	visible = false
-	kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+	kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 	bangun_ui()
 
 func bangun_ui() -> void:
@@ -182,7 +182,7 @@ func tutup() -> void:
 
 func _pastikan_ref() -> void:
 	if kurir == null or not is_instance_valid(kurir):
-		kurir = get_tree().current_scene.find_child("Kurir", true, false) as CharacterBody3D
+		kurir = get_tree().current_scene.find_child("MC", true, false) as CharacterBody3D
 	if kurir != null:
 		rpg = kurir.get("data_rpg") as Node
 	if sistem_gig == null or not is_instance_valid(sistem_gig):

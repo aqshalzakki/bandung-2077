@@ -1,0 +1,77 @@
+
+=== TEST: preview/.uji-malam/uji_ui_cyber.gd ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+UJI_UI_CYBER skala=17/20/24 gagal=0
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT=0
+=== TEST: preview/.uji-malam/uji_regresi_shooter_senyap.gd ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK SistemTembak terpasang pada Kurir
+OK Model PistolKujang9 terpasang pada tulang tangan kanan
+OK Seluruh 7 aset audio CC0 OGG berhasil dimuat (bukan sintetis)
+OK Kamera Over-the-Shoulder mendekat dan FOV mengecil saat bidik
+OK Model pistol tampil saat siaga/membidik
+OK Tembakan pertama berhasil dilepas dan memancarkan sinyal
+OK Peluru berkurang 1 setelah menembak
+OK Recoil kick senjata aktif saat menembak
+OK Cooldown fire_rate mencegah tembakan instan ganda
+OK Reload dimulai saat peluru kurang dari kapasitas
+OK Reload selesai dan magasin penuh kembali
+OK Amunisi cadangan berkurang sesuai jumlah isi ulang
+OK Dash aktif dan mengunci cooldown
+OK Cooldown mencegah dash beruntun
+OK PanelSenjata tampil saat berjalan kaki
+OK PanelSenjata tersembunyi saat mengemudi
+UJI_SHOOTER_TAHAP1 gagal=0
+WARNING: 42 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 12 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT=0
+=== TEST: preview/.uji-malam/uji_combat_tahap2.gd ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK ZonaKonflikBraga terpasang di Braga.tscn
+OK Skuad awal terdiri dari 4 musuh (2 Penembak, 1 Rusher, 1 Drone)
+OK Tembakan badan mengurangi HP sesuai damage dasar (22)
+OK Headshot/Crit menghasilkan 1,75x damage (39)
+OK Hitmarker kritis aktif saat headshot
+OK Musuh tumbang saat HP mencapai 0
+OK HP pemain berkurang saat terkena serangan musuh
+OK Dash memberikan kekebalan singkat (i-frame)
+OK Medkit memulihkan HP dan mengurangi stok medkit
+OK Pemain pulih penuh di Gang Braga saat HP habis
+UJI_COMBAT_TAHAP2 gagal=0
+EXIT=0
+=== TEST: preview/.uji-malam/uji_gameplay_osm.gd ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK Pot dan peti tersedia di plaza aktif
+OK MobilBraga sentuhan ringan tidak merusak
+OK MobilBraga tingkat 1
+OK MobilBraga tingkat 2
+OK MobilBraga tingkat 3
+OK MobilBraga asap dan lampu rusak
+OK MotorBraga sentuhan ringan tidak merusak
+OK MotorBraga tingkat 1
+OK MotorBraga tingkat 2
+OK MotorBraga tingkat 3
+OK MotorBraga asap dan lampu rusak
+OK Benturan dengan mobil memecahkan pot plaza
+OK Benturan dengan motor memecahkan peti plaza
+OK Pool pecahan dipakai di game utama
+OK Efek tampil ketika diaktifkan
+OK Mematikan efek membersihkan genangan aktif
+OK Darah mati tanpa mematikan pemicu audio
+OK Serpihan kembali ke pool setelah 10 detik
+HASIL gagal=0
+EXIT=0

@@ -16,7 +16,7 @@ func uji() -> void:
 	await process_frame
 	await process_frame
 	var mobil := current_scene.find_child("MobilBraga", true, false)
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	var kamera_kurir: Camera3D = kurir.arm.get_child(0)
 	kurir.global_position = mobil.global_position + mobil.global_basis.x * 1.2
 	await create_timer(.7).timeout

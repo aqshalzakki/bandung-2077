@@ -56,7 +56,7 @@ func uji() -> void:
 	if hud != null:
 		hud.visible = true
 
-	var kurir := current_scene.get_node("Kurir")
+	var kurir := current_scene.get_node("MC")
 	var st: Node3D = kurir.get("sistem_tembak")
 	cek(st != null, "SistemTembak terpasang pada Kurir")
 	cek(st.get("pivot_senjata") != null, "Model PistolKujang9 terpasang pada tulang tangan kanan")

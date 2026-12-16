@@ -11,6 +11,7 @@ var aktif: Preset
 var indikator := ""
 var darah_aktif := true
 var skala_teks_indeks := 1
+var karakter_indeks := 0
 var label_setelan: Label
 var awal_sampel_usec := 0
 var jumlah_frame := 0
@@ -36,6 +37,7 @@ func _ready() -> void:
 	if pengaturan.load(PREFERENSI) == OK:
 		darah_aktif = bool(pengaturan.get_value("tampilan", "efek_darah", true))
 		skala_teks_indeks = clampi(int(pengaturan.get_value("tampilan", "skala_teks", 1)), 0, TEMA.SKALA_TEKS.size() - 1)
+		karakter_indeks = clampi(int(pengaturan.get_value("tampilan", "karakter", 0)), 0, 1)
 	atur_skala_teks(skala_teks_indeks, false)
 	var pilihan := preset_awal
 	for arg in OS.get_cmdline_user_args():
@@ -45,7 +47,23 @@ func _ready() -> void:
 				pilihan = indeks as Preset
 			else:
 				push_warning("Pilih --preset=rendah, sedang, atau tinggi.")
+		elif arg.begins_with("--karakter="):
+			var k_arg := arg.trim_prefix("--karakter=").to_lower()
+			karakter_indeks = 1 if k_arg == "male" else 0
 	terapkan(pilihan)
+
+func atur_karakter(indeks: int, simpan := true) -> void:
+	karakter_indeks = clampi(indeks, 0, 1)
+	var mc := get_parent().get_node_or_null("MC")
+	if mc == null:
+		mc = get_parent().get_node_or_null("MC")
+	if mc != null and mc.has_method("ganti_karakter"):
+		mc.call("ganti_karakter", karakter_indeks)
+	if simpan:
+		var pengaturan := ConfigFile.new()
+		pengaturan.load(PREFERENSI)
+		pengaturan.set_value("tampilan", "karakter", karakter_indeks)
+		pengaturan.save(PREFERENSI)
 
 func atur_skala_teks(indeks: int, simpan := true) -> void:
 	skala_teks_indeks = clampi(indeks, 0, TEMA.SKALA_TEKS.size() - 1)

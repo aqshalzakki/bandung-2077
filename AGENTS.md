@@ -29,13 +29,13 @@ Game 3D cyberpunk berlatar Bandung tahun 2077: peta putaran 4 area (Gang Braga, 
 
 ```
 project.godot            Konfigurasi (Forward+, TAA, occlusion culling, shadow atlas 2048, Jolt)
-Braga.tscn               Scene utama: GangBraga (gang.gd), Cuaca, Kualitas, Kurir,
+Braga.tscn               Scene utama: GangBraga (gang.gd), Cuaca, Kualitas, MC (kurir.gd),
                          WorldEnvironment "Malam Braga", node Lampu (BulanMalam + 10 OmniLight3D),
                          node Pantulan (3 ReflectionProbe), Peta, HUD/Menu, ZonaKonflikBraga, SistemGig, VfxTempur
 Cuaca.tscn + cuaca.gd    Hujan (GPUParticles3D), tombol H, sinkron basah/kering Aspal, Beton, TrotoarBraga
 gang.gd       (@tool)    Merakit GangBraga dari komponen/ + DetailGang build() & cables()
 bentuk.gd     (@tool)    "Kit" pembuat bentuk dasar + cache mesh/material/font + tekstur beton non-emissive
-kurir.gd      (@tool)    Pemain heroine (assets/characters/heroine_game.glb), AnimationTree + crouch Mixamo
+kurir.gd      (@tool)    MC / Pemain (Female heroine_game.glb / Male neon_sentinel_game.glb), AnimationTree + crouch Mixamo
 kualitas.gd              Preset Rendah/Sedang/Tinggi (F4 / D-Pad↓, --preset=...), SSIL khusus Tinggi, penghitung FPS
 komponen/                Scene & skrip modular: Toko, Tembok, Pintu, RollingDoor, PapanNeon, PapanReklame,
                          Gerobak, LampuJalan, LampuKlasik, KabelLampu, Halte, Gerbang, GedungLatar, Simpang,
@@ -47,7 +47,7 @@ material/                MalamBraga.tres, Aspal.tres (basah.gdshader), TrotoarBr
                          kaca.gdshader, neon_kedip.gdshader, fasad_jauh.gdshader, fasad_osm.gdshader,
                          kabut_simpang.gdshader, poster.gdshader, sorot_kabut.gdshader, GenanganNoise.tres
 peta/                    4 chunk putaran + jaringan OSM (peta_osm.gd, detail_osm.gd, pejalan_braga.gd, hidup_braga.gd)
-assets/                  heroine_game.glb, npc_warga.glb, kendaraan_cyber.glb, audio CC0, font
+assets/                  heroine_game.glb, neon_sentinel_game.glb, npc_warga.glb, kendaraan_cyber.glb, audio CC0, font
 textures/                4 set tekstur Poly Haven 1K (CC0) + tekstur trotoar_braga 1K
 ```
 
