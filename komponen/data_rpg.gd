@@ -76,6 +76,7 @@ var cyberware_equip: Dictionary = {"OPTIK": {}, "RANGKA": {}, "KAKI": {}}
 var tas_misi: Array[Dictionary] = []
 var stash: Array[Dictionary] = []
 var penghitung_id := 1
+var checkpoint_neon: Dictionary = {}
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -250,6 +251,30 @@ func pasang_item(item_id: String, dari_stash := false) -> bool:
 	data_berubah.emit()
 	return true
 
+func harga_jual(tier: String) -> int:
+	match tier:
+		"LEGENDARIS": return 550
+		"EPIK": return 260
+		"LANGKA": return 120
+		_: return 50
+
+func jual_item(item_id: String, dari_stash := false) -> int:
+	var sumber: Array[Dictionary] = stash if dari_stash else tas_misi
+	var idx := -1
+	for i in sumber.size():
+		if str(sumber[i].get("id", "")) == item_id:
+			idx = i
+			break
+	if idx < 0:
+		return 0
+	var harga := harga_jual(str(sumber[idx].get("tier", "UMUM")))
+	sumber.remove_at(idx)
+	kredit += harga
+	if auto_save:
+		simpan_progres()
+	data_berubah.emit()
+	return harga
+
 func pindahkan_tas_ke_stash() -> int:
 	var jumlah := tas_misi.size()
 	for it in tas_misi:
@@ -295,6 +320,7 @@ func simpan_progres(jalur := "") -> bool:
 	var p := jalur if not jalur.is_empty() else jalur_save
 	var payload := {
 		"versi": 1,
+		"checkpoint_neon": checkpoint_neon,
 		"kredit": kredit,
 		"senjata_equip": senjata_equip,
 		"cyberware_equip": cyberware_equip,
@@ -320,6 +346,8 @@ func muat_progres(jalur := "") -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var d: Dictionary = parsed
+	if typeof(d.get("checkpoint_neon", {})) == TYPE_DICTIONARY:
+		checkpoint_neon = d.get("checkpoint_neon", {})
 	kredit = int(d.get("kredit", kredit))
 	if d.has("senjata_equip") and typeof(d["senjata_equip"]) == TYPE_DICTIONARY and not (d["senjata_equip"] as Dictionary).is_empty():
 		senjata_equip = d["senjata_equip"]

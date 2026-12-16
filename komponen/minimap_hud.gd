@@ -14,6 +14,9 @@ class KanvasMinimap extends Control:
 	var arah_yaw := 0.0
 	var skala := 0.56 # piksel layar per meter (0.56 pada 172 px -> cakupan ~307 m)
 	var zoom_jauh := false
+	var target_misi_aktif := false
+	var pos_target_misi := Vector3.ZERO
+	var warna_target_misi := Color("FFD166")
 	var peta_tex: ImageTexture
 	var tex_pusat := Vector2.ZERO
 	var tex_span := 1200.0
@@ -116,6 +119,13 @@ class KanvasMinimap extends Control:
 				draw_string_outline(FONT_MONO, Vector2(kiri, atas + 8.5), nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, TEMA.BAYANGAN_TEKS)
 				draw_string(FONT_MONO, Vector2(kiri, atas + 8.5), nama, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, TEMA.KUNING)
 				break
+
+		# Penanda tujuan Gig / Ekstraksi (berkedip, tertahan di tepi peta jika jauh)
+		if target_misi_aktif:
+			var pt_m: Vector2 = to_map.call(pos_target_misi.x, pos_target_misi.z).clamp(Vector2(8, 22), uk - Vector2(8, 8))
+			var denyut := 4.5 + sin(float(Time.get_ticks_msec()) * 0.008) * 2.0
+			draw_arc(pt_m, denyut, 0.0, TAU, 16, warna_target_misi, 1.6, true)
+			draw_circle(pt_m, 2.8, warna_target_misi)
 
 		# Panah pemain (menghadap arah kamera/kurir)
 		var maju := Vector2(-sin(arah_yaw), -cos(arah_yaw))
@@ -306,6 +316,15 @@ func _process(dt: float) -> void:
 		kanvas.pos_pemain = kurir.global_position
 	elif cam != null:
 		kanvas.pos_pemain = cam.global_position
+
+	var g_list := get_tree().get_nodes_in_group("sistem_gig")
+	if not g_list.is_empty() and g_list[0].has_method("info_misi"):
+		var im: Dictionary = g_list[0].call("info_misi")
+		kanvas.target_misi_aktif = true
+		kanvas.pos_target_misi = im["target_pos"]
+		kanvas.warna_target_misi = im["warna"]
+	else:
+		kanvas.target_misi_aktif = false
 
 	var kawasan := nama_kawasan_aktif(kanvas.pos_pemain)
 	jeda_banner = maxf(0.0, jeda_banner - dt)

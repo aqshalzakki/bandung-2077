@@ -3,7 +3,7 @@
 Panduan untuk siapa pun (manusia atau AI) yang melanjutkan project ini.
 Baca seluruh file ini sebelum mengubah apa pun.
 
-Status aktif 15 Desember 2026 dan langkah lanjutan ada di `PROGRESS.md`.
+Status aktif 16 Desember 2026 dan langkah lanjutan ada di `PROGRESS.md`.
 `LAPORAN_MALAM.md` menyimpan hasil P0–P4, jalur foto, angka uji, dan batas
 verifikasi. Bagian audit 14 Desember di bawah adalah catatan historis.
 
@@ -473,8 +473,15 @@ Hasil dan cara uji per prioritas ada di `LAPORAN_MALAM.md`.
 - Buka folder project di Godot 4.8, tekan F5.
 - Pada salinan baru tanpa `.godot/`, impor dulu:
   `godot --headless --path "<folder>" --import`.
-- Kontrol Keyboard/Mouse: WASD jalan, Shift lari, Spasi lompat, mouse kamera, E naik/turun kendaraan (W/S gas-rem, A/D setir, Spasi rem tangan), R ulang posisi, F11/Alt+Enter layar penuh (default otomatis fullscreen), Esc lepas kursor, H hujan, F3 ganti preset grafis.
-- Kontrol Gamepad (deteksi otomatis): LS jalan/setir, RB/L3/RT lari, A lompat/rem tangan, RS kamera, Y/△ naik/turun kendaraan, RT/LT gas-rem kendaraan, Select ulang posisi, D-Pad↑ hujan, D-Pad↓ preset grafis.
+- Kontrol Keyboard/Mouse: WASD jalan, Shift lari, tahan Ctrl crouch, Spasi
+  lompat, C Dash, mouse kamera, RMB bidik/LMB tembak, R reload, F8 ulang posisi.
+  E interaksi/naik/turun kendaraan (W/S gas-rem, A/D setir, Spasi rem tangan),
+  F11/Alt+Enter layar penuh, Esc lepas kursor, H hujan, F3 debug FPS, F4 preset
+  grafis (kontrol aktual di kualitas.gd).
+- Kontrol Gamepad: LS jalan/setir, RB/L3 lari, tahan LB crouch, A lompat/rem
+  tangan, B Dash, X reload, RS kamera, Y/△ interaksi/naik/turun kendaraan,
+  LT bidik/RT tembak saat berjalan; RT/LT gas-rem saat berkendara. Select ulang
+  posisi, D-Pad↑ hujan, D-Pad↓ preset grafis.
 - M menggilir minimap setempat, peta kota, dan tersembunyi. Kredit/keterangan
   lisensi OSM ada di dalam panel. F6 mengganti efek darah dan menyimpan pilihan
   dalam `user://preferensi.cfg`. Saat berkendara, E meminta kendaraan mengerem

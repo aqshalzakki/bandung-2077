@@ -92,24 +92,28 @@ func uji() -> void:
 	cek(not bool(m0.get("hidup")) and int(zona.call("jumlah_hidup")) == 3, "Musuh tumbang saat HP mencapai 0")
 
 	# Uji HP pemain, i-frame Dash, Medkit, dan respawn
+	var hp_m := float(kurir.get("hp_maks"))
+	kurir.set("hp", hp_m)
 	kurir.call("terima_damage", 35.0, m0.global_position)
-	cek(float(kurir.get("hp")) == 65.0, "HP pemain berkurang saat terkena serangan musuh")
+	cek(absf(float(kurir.get("hp")) - (hp_m - 35.0)) < 0.1, "HP pemain berkurang saat terkena serangan musuh")
 	kurir.set("kebal_sisa", 0.0)
 	st.call("minta_dash", Vector3(1.0, 0.0, 0.0))
 	kurir.call("terima_damage", 30.0, m0.global_position)
-	cek(float(kurir.get("hp")) == 65.0, "Dash memberikan kekebalan singkat (i-frame)")
+	cek(absf(float(kurir.get("hp")) - (hp_m - 35.0)) < 0.1, "Dash memberikan kekebalan singkat (i-frame)")
 
+	var med_s := int(kurir.get("medkit"))
 	var heal_ok := bool(kurir.call("pakai_medkit"))
-	cek(heal_ok and float(kurir.get("hp")) == 100.0 and int(kurir.get("medkit")) == 1, "Medkit memulihkan HP dan mengurangi stok medkit")
+	cek(heal_ok and absf(float(kurir.get("hp")) - hp_m) < 0.1 and int(kurir.get("medkit")) == med_s - 1, "Medkit memulihkan HP dan mengurangi stok medkit")
 
 	# Ukur FPS di zona konflik Braga saat musuh aktif
 	await ukur_fps("konflik_braga", 3.0)
 	st.set("paksa_bidik", false)
 
 	# Uji kematian & respawn aman ke Gang Braga
+	st.set("sedang_dash", false)
 	kurir.set("kebal_sisa", 0.0)
-	kurir.call("terima_damage", 150.0, m0.global_position)
-	cek(float(kurir.get("hp")) == 100.0 and kurir.global_position.distance_to(kurir.START) < 0.5, "Pemain pulih penuh di Gang Braga saat HP habis")
+	kurir.call("terima_damage", hp_m + 50.0, m0.global_position)
+	cek(absf(float(kurir.get("hp")) - hp_m) < 0.1 and kurir.global_position.distance_to(kurir.START) < 0.5, "Pemain pulih penuh di Gang Braga saat HP habis")
 
 	print("UJI_COMBAT_TAHAP2 gagal=", gagal)
 	var peta := current_scene.get_node_or_null("Peta/PetaOSM")

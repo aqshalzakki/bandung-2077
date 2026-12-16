@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+POSE berdiri selisih_grip=0.0000 m bungkuk_min=-4.9 derajat
+OK berdiri senjata menempel tangan akhir (<2.5cm)
+OK berdiri orientasi dan ukuran senjata mengikuti grip dalam meter
+OK berdiri ukuran model senjata tidak mengecil oleh skala impor rig
+POSE crouch_diam selisih_grip=0.0000 m bungkuk_min=26.7 derajat
+OK crouch_diam senjata menempel tangan akhir (<2.5cm)
+OK crouch_diam orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_diam ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_diam torso condong ke depan >20 derajat
+POSE crouch_jalan selisih_grip=0.0000 m bungkuk_min=24.5 derajat
+OK crouch_jalan senjata menempel tangan akhir (<2.5cm)
+OK crouch_jalan orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_jalan ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_jalan torso condong ke depan >20 derajat
+POSE crouch_bidik selisih_grip=0.0000 m bungkuk_min=25.2 derajat
+OK crouch_bidik senjata menempel tangan akhir (<2.5cm)
+OK crouch_bidik orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_bidik ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_bidik torso condong ke depan >20 derajat
+OK Tembakan saat crouch dilepas
+POSE crouch_recoil selisih_grip=0.0000 m bungkuk_min=24.4 derajat
+OK crouch_recoil senjata menempel tangan akhir (<2.5cm)
+OK crouch_recoil orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_recoil ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_recoil torso condong ke depan >20 derajat
+OK Reload saat crouch dimulai
+POSE crouch_reload selisih_grip=0.0000 m bungkuk_min=24.9 derajat
+OK crouch_reload senjata menempel tangan akhir (<2.5cm)
+OK crouch_reload orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_reload ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_reload torso condong ke depan >20 derajat
+POSE crouch_putar selisih_grip=0.0000 m bungkuk_min=25.3 derajat
+OK crouch_putar senjata menempel tangan akhir (<2.5cm)
+OK crouch_putar orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_putar ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_putar torso condong ke depan >20 derajat
+POSE transisi selisih_grip=0.0000 m bungkuk_min=11.5 derajat
+OK transisi senjata menempel tangan akhir (<2.5cm)
+OK transisi orientasi dan ukuran senjata mengikuti grip dalam meter
+OK transisi ukuran model senjata tidak mengecil oleh skala impor rig
+POSE berdiri_lagi selisih_grip=0.0000 m bungkuk_min=-4.9 derajat
+OK berdiri_lagi senjata menempel tangan akhir (<2.5cm)
+OK berdiri_lagi orientasi dan ukuran senjata mengikuti grip dalam meter
+OK berdiri_lagi ukuran model senjata tidak mengecil oleh skala impor rig
+UJI_POSE_CROUCH gagal=0

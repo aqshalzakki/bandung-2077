@@ -189,13 +189,16 @@ func perbarui_bajak_kendaraan(sedang_nyetir: bool, daftar_kendarai: Array) -> vo
 	if not is_instance_valid(kurir) or sedang_nyetir:
 		KENDARAAN_SCRIPT.atur_prompt(self, "", false)
 		return
+	if KENDARAAN_SCRIPT.interaksi_misi_aktif(kurir):
+		KENDARAAN_SCRIPT.atur_prompt(self, "", false)
+		return
 	var terdekat: Kendaraan = null
 	var jarak_min := 3.6
 	for badan in kendaraan:
 		if badan.dibajak or badan.tertabrak:
 			continue
 		var d := badan.global_position.distance_to(kurir.global_position)
-		if d < jarak_min:
+		if d < jarak_min and KENDARAAN_SCRIPT.bisa_dijangkau(kurir, badan):
 			jarak_min = d
 			terdekat = badan
 	for v_item in daftar_kendarai:
@@ -209,7 +212,7 @@ func perbarui_bajak_kendaraan(sedang_nyetir: bool, daftar_kendarai: Array) -> vo
 	var nama_k := "Motor Listrik" if terdekat.adalah_motor else "Angkot Listrik"
 	var pakai_gp := bool(kurir.get("pakai_gamepad"))
 	KENDARAAN_SCRIPT.atur_prompt(self, ("Tekan Y/△ untuk bajak " if pakai_gp else "Tekan E untuk bajak ") + nama_k, true)
-	if jeda_bajak <= 0.0:
+	if jeda_bajak <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var tekan := Input.is_physical_key_pressed(KEY_E)
 		var joy_id: int = int(kurir.get("joy_id"))
 		if joy_id >= 0 and Input.is_joy_button_pressed(joy_id, JOY_BUTTON_Y):

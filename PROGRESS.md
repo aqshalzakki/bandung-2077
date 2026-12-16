@@ -1,5 +1,182 @@
 # Progres malam — Bandung 2077
 
+## Review 16 Desember — Perbaikan crouch dan senjata
+
+- Keluhan pengguna direproduksi: crouch awal hanya menurunkan pelvis dan
+  menekuk kaki, sehingga torso tegak. Pose senjata dihitung di `_process`
+  sebelum modifier crouch selesai, membuat pistol tertinggal di atas tangan.
+- `pose_jongkok.gd` sekarang mencondongkan pinggul 28° dan punggung 9° ke
+  depan, mengimbangi arah kepala, serta menggeser pelvis sedikit ke belakang.
+  IK mempertahankan posisi dan orientasi telapak dari animasi dasar. Sudut
+  torso akhir yang terukur sekitar 24–27° ke depan pada crouch diam/jalan/bidik.
+- Urutan pose sekarang AnimationTree → PoseJongkok → PoseSenjata → attachment
+  dan skin. `pose_senjata.gd` menjalankan IK lengan di dalam SkeletonModifier3D
+  sesudah crouch. Pistol/SMG/shotgun memakai pivot bersama di BoneAttachment3D
+  tangan kanan dengan offset lokal tetap; skala impor rig tidak diwariskan
+  agar ukuran senjata/offset tetap meter. Penempatan global manual dihapus.
+- `uji_pose_crouch.gd` merekam tulang dari sinyal `skeleton_updated` (pose akhir
+  skin), memeriksa posisi/orientasi grip, ukuran dan visibility senjata, torso
+  membungkuk, berdiri, crouch diam/jalan/bidik, recoil, reload, putar karakter,
+  transisi setengah bobot dan berdiri kembali. Selisih grip final <0,1 mm
+  pada log empat desimal, tanpa drift selama sampel. Uji pose, regresi shooter,
+  dan seluruh rute stealth lama lolos `gagal=0` dengan save uji terisolasi.
+- Screenshot sebelum/sesudah, bukti FPS dan log:
+  `preview/perbaikan-crouch/{sebelum,sesudah}/`. Kamera audit bebas dipakai
+  agar seluruh tubuh/tangan terlihat. Sumber input status senjata dikontrol
+  harness dan input desktop diblok saat audit supaya tidak membajak kendaraan.
+  Jalan pada uji pose berupa animasi berjalan; perjalanan fisik divalidasi
+  terpisah oleh `uji_senyap_neon.gd` memakai controller asli.
+- FPS Sedang 1920×1080 Forward+, RTX 3050 Laptop, sampel 3 detik: awal gang
+  73,4 / 13,63 ms; crouch diam 82,2 / 12,17 ms; crouch bidik 74,8 / 13,37 ms.
+  Audit final menunggu antrean generator OSM selesai + pemanasan 3 detik.
+  Run sebelum perbaikan mencatat awal 68,2 / 14,67 ms; foto pose lama memakai
+  sudut kamera berbeda, sehingga angka crouch tidak menjadi perbandingan biaya
+  GPU langsung. Satu run setelah edit yang diukur saat startup mencatat awal
+  58,8 FPS (`sesudah/render-startup-58.log`); sesudah pemuatan/pemanasan rerata
+  kembali di atas 60. Ini tidak menjamin setiap frame/startup/suhu ≥60 FPS.
+  Foto pose menyembunyikan panel debug agar fokus pada tangan; foto `fps_*`
+  menyimpan HUD pada titik ukur. Readback/penulisan PNG di luar sampel FPS.
+- Model/animasi GLB, lampu dan material dunia tidak diubah. Pose masih
+  prosedural; belum menambah klip crouch khusus. Tahan Ctrl/LB untuk mencoba,
+  RMB untuk bidik dan R untuk reload; transisi melepaskan crouch harus tetap
+  menjaga genggaman. Belum commit/push.
+
+## Status aktif 16 Desember — Data di Balik Neon, tahap 2
+
+Implementasi crouch, patroli/pencarian, indikator dan jalur senyap. Tidak ada
+commit/push. Berhenti sesudah tahap ini untuk review pengguna.
+
+- Tahan **Ctrl / LB** untuk crouch; **C / B** tetap Dash. Ctrl tidak lagi menjadi
+  alternatif Dash. Kapsul turun dari 1,54 ke 1,10 m, kamera turun 0,44 m,
+  laju crouch 0,95 m/s. Sprint, lompat dan permintaan Dash ditolak saat crouch.
+  Pemeriksaan kapsul penuh menolak berdiri di bawah atap. Pose pelvis/kaki
+  berupa SkeletonModifier3D dengan IK di atas Mixamo; model/GLB tidak diubah.
+- Penjaga misi data memakai turunan `penjaga_neon.gd` dari `musuh_cyber.gd`:
+  patroli dua titik + jeda, bidang pandang 100°, LOS dada/kepala, radius pandang
+  14 m berdiri / 10,5 m crouch. Deteksi naik bertahap (1,65/dtk berdiri,
+  0,65/dtk crouch); kontak <1,5 m dengan LOS memicu deteksi segera.
+- Siklus AI: PATROLI → CURIGA → TEMPUR; LOS hilang → CARI posisi terakhir
+  selama 6 detik → PATROLI. Ingatan hanya diperbarui saat sampel sensor melihat
+  pemain (10 Hz), sehingga musuh tidak mengikuti posisi pemain di balik tembok.
+  Sprint dekat <5,5 m atau tembakan <22 m memicu pencarian. Penjaga yang
+  tertembak masuk tempur. Musuh dari kontrak lain tetap memakai AI combat lama.
+- Navigasi penjaga memakai graf waypoint AStar3D lokal koridor Braga, disaring
+  dengan sweep badan collision. Jika jalur langsung tertutup, penjaga mengitari
+  ujung cover; bila kendaraan menutup jalur, mereka menunggu/menghitung ulang.
+  Tidak membutuhkan bake navmesh seluruh OSM; graf ini khusus koridor Braga.
+- HUD menampilkan MENGENDAP/BERDIRI, AMAN/CURIGA/TERDETEKSI/MENCARI dan meter
+  deteksi. Label 3D di atas penjaga mengikuti keadaan dan tidak menembus tembok.
+  Penjaga dapat menembak kepala yang terlihat di atas cover; peluru tetap
+  berbenturan dengan cover, dan titik bidik mengikuti tinggi crouch.
+- Rute alternatif: gang pertama → simpang utara → tepi timur simpang →
+  trotoar timur di belakang panel JARINGAN BRAGA → terminal depan ROTI SARI /
+  BUTIK NONA. Tahan crouch ketika melewati panel; berdiri membuka siluet kepala.
+  Pulang lewat jalur yang sama. Sepuluh panel rendah di bahu/trotoar timur
+  hanya aktif selama misi, tidak menghapus/memindah toko maupun lampu lama.
+  Tidak ada lampu/tekstur/aset eksternal baru; material dicatat di MATERIAL.md.
+- Perbaikan interaksi yang diperlukan rute: E/Y memprioritaskan Fixer/data
+  saat dalam jangkauan. Kendaraan tidak dapat dinaiki/dibajak melalui cover
+  atau tembok. Tombol menyalin data tidak sekaligus membajak kendaraan lewat;
+  saat kursor dilepas/menu terbuka, polling tombol kendaraan tidak mengambil
+  alih input. Uji kendaraan juga mengungkap error lama slerp pada basis kursi
+  berskala saat turun dari mobil rusak. Interpolasi kini memisahkan rotasi
+  dan skala; motor/mobil tetap berhasil naik, berjalan, mengerem dan turun.
+- Uji `uji_senyap_neon.gd`: crouch/collision atap, cover vs siluet berdiri,
+  FOV, ambang deteksi, pencarian posisi terakhir, patroli, pendengaran,
+  waypoint dan gerak penjaga mengitari cover. Seluruh rute misi pulang-pergi
+  dijalankan oleh controller asli dengan sumber input otomatis (tanpa teleport
+  selama rute), melewati collision, props dan tiang lama. Hasil: tanpa deteksi,
+  tanpa membunuh, HP penuh, data disalin/diserahkan, hadiah tepat 400 kredit.
+  Test memilih sela trotoar lewat pencarian grid kapsul; itu alat audit, bukan
+  fitur auto-walk pemain. Uji terpisah state AI memakai penempatan terkontrol.
+- Regresi shooter, combat, kontrak lama, checkpoint data dan pengendaraan
+  semuanya lolos `gagal=0`, memakai save uji terisolasi; save pemain tidak
+  dibaca/ditulis oleh suite baru ini. `git diff --check` lolos. Uji senyap
+  headless dan render final tidak mengeluarkan parse/shader/error baru.
+  Harness kendaraan lama masih mencetak resource/ObjectDB saat keluar
+  (cleanup audio); assertion gerak/naik/turun lolos dan error basis telah hilang.
+- Bukti dan log: `preview/data-neon-tahap-2/`.
+  Patokan sebelum edit tahap ini (Sedang 1920×1080, Forward+, RTX 3050 Laptop):
+  awal 74,2 FPS / 13,48 ms, kontrak aktif 73,7 / 13,57, terminal 94,2 / 10,62.
+  Audit final setelah edit (sampel 3 detik setelah pemanasan):
+
+  | Titik | FPS | ms/frame | p95 ms | Maks ms |
+  |---|---:|---:|---:|---:|
+  | Awal, sebelum kontrak | 75,6 | 13,22 | 14,18 | 14,80 |
+  | Awal, kontrak aktif | 74,8 | 13,38 | 14,59 | 17,45 |
+  | Crouch, jalur servis | 123,1 | 8,12 | 10,12 | 10,73 |
+  | Deteksi/tempur, jalan terbuka | 104,5 | 9,57 | 11,83 | 17,52 |
+
+  Semua rerata di atas 60; ada frame >16,67 ms sehingga bukan jaminan tiap
+  frame ≥60. Kamera titik awal sama dengan patokan; sudut terminal/crouch
+  berbeda sehingga FPS terminal lama tidak menjadi pembanding visual setara.
+  AI/kendaraan tetap aktif saat render. Pemain diam dan kebal pada sampel
+  tempur agar kamera tidak respawn; deteksi/serangan penjaga berjalan normal.
+  FPS juga terlihat di HUD debug pada screenshot final (F3 debug, F4 preset
+  pada kontrol aktual saat ini). Tes rute headless memakai fixed-fps 60 dan
+  tidak dipakai untuk angka benchmark.
+- Batas: pose crouch masih prosedural; navigasi penjaga ini bukan sistem
+  navmesh kota. Rute senyap teruji otomatis, belum playtest manual panjang
+  dengan semua variasi posisi kendaraan dan input gamepad fisik. Checkpoint
+  tahap 1 tetap: mati/muat ulang mengembalikan objektif pengambilan dan penjaga.
+- Cara coba: F5 → E pada Fixer → DATA DI BALIK NEON → keluar lewat simpang
+  utara, belok ke trotoar timur → tahan Ctrl/LB di belakang panel → E/Y salin
+  data → kembali ke Raka → E/Y serahkan. Coba berdiri di depan penjaga untuk
+  melihat meter naik, lalu putus LOS dan amati pencarian. Hadiah tidak berulang.
+- Tahap berikutnya setelah review: satu upgrade yang dapat dibeli dan
+  pemolesan reward/checkpoint; belum dikerjakan pada tahap ini.
+
+## Status aktif 16 Desember — Data di Balik Neon, tahap 1
+
+Permintaan terbaru diterapkan bertahap sesuai AGENTS.md. Tahap ini khusus
+alur misi paling sederhana; menunggu review pengguna sebelum tahap berikut.
+
+- Memakai third-person, pistol/aim/reload/Dash, HP, HUD, minimap, inventori,
+  dan Fixer yang sudah tersedia. Area Braga tidak diganti/dihapus.
+- Kontrak baru `gig_data_neon`: terima dari Kang Raka → ambil data terminal
+  servis di depan Gedung Merapi (trotoar timur, x22,65 z3,5) → kembali dan
+  tekan E/Y pada Fixer → hadiah 400 kredit. Dua penjaga memakai tipe Penembak
+  yang ada; membunuh mereka bukan syarat objektif.
+- Fase `AMBIL_DATA` dan `LAPOR_DATA` ditambahkan tanpa mengganti angka fase
+  lama. HUD/minimap mengikuti target. Radius + raycast menolak interaksi jauh
+  dan melalui tembok. Kontrak aktif tidak bisa ditimpa kontrak lain. Hadiah
+  dan kontrak data yang selesai terkunci, termasuk sesudah muat save.
+- Daftar Fixer kini bisa digulir agar empat kontrak tetap dapat diakses.
+- Checkpoint `checkpoint_neon` ikut `user://save_rpg.json`, kompatibel dengan
+  save lama. Saat mati: respawn di Gang Braga, HP penuh, medkit minimal dua
+  (perilaku lama), Tas Misi hangus, data hilang, dua penjaga pulih, kembali ke
+  objektif ambil data. Ammo magasin/cadangan kembali ke snapshot penerimaan
+  jika senjata checkpoint masih dipakai; bila berganti gear, ammo gear baru
+  tetap. Equip, stash dan kredit mengikuti perilaku RPG yang sudah ada.
+- Saat keluar dan memuat ulang sebelum menyerahkan data: mulai di Gang Braga,
+  pengambilan data dan penjaga diulang. Status selesai disimpan bersama kredit
+  hadiah. Progres kontrak lama belum ikut diperluas persistensinya pada tahap ini.
+- Placeholder terminal berupa BoxMesh dan Label3D orisinal offline, tanpa
+  lampu/tekstur/aset eksternal. Ganti isi visual `PerangkatDataNeon` di
+  `_bangun_perangkat_data()`; logika, posisi dan interaksi tetap pada SistemGig.
+- Uji `preview/.uji-malam/uji_data_neon.gd`: urutan salah, jarak, penghalang,
+  nonlethal, respawn, ammo, hadiah sekali, simpan/muat aktif dan selesai.
+  `uji_regresi_gig_neon.gd` menggunakan uji Tahap 4 lama dengan save terisolasi.
+  Keduanya lolos `gagal=0`; save pemain tidak dibaca/ditulis saat uji ini.
+- Screenshot dan log render: `preview/data-neon-tahap-1/`.
+  Run render final, Sedang 1920×1080 Forward+, RTX 3050 Laptop:
+  sebelum kontrak 75,6 FPS / 13,22 ms; sesudah menerima 75,6 / 13,23;
+  terminal data 98,4 / 10,17. Ini pembanding sebelum/sesudah aktivasi kontrak
+  pada build yang sama, bukan benchmark terhadap salinan kode lama. Rerata
+  sampel 3 detik; musuh dibekukan untuk kamera terminal, bukan benchmark tempur.
+- Batas: musuh masih AI combat lama (deteksi jarak/LOS, chase/strafe/serang),
+  belum patroli/pencarian/indikator deteksi; belum crouch, rute stealth yang
+  diverifikasi, atau pembelian upgrade pasti. Pengambilan berada di terminal
+  trotoar; belum interior bangunan. Pengujian memakai teleport untuk validasi
+  state dan render, belum membuktikan rute misi dengan input manual menyeluruh.
+- Cara cek: F5 → E di Fixer awal gang → pilih DATA DI BALIK NEON → ikuti
+  minimap ke terminal depan ROTI SARI/BUTIK NONA → E menyalin → kembali ke
+  Fixer → E menyerahkan. Tab/I memeriksa kredit. Mati sebelum penyerahan
+  harus meminta ambil ulang; interaksi berikutnya tidak menambah hadiah.
+- Lanjutan setelah review: controller crouch + AI patroli/cari/indikator dan
+  validasi jalur alternatif, lalu upgrade tunggal dan pemolesan checkpoint.
+  Belum commit/push.
+
 Branch `malam/braga-hidup`. Titik aman `6533c97`. Instruksi sesi ini berjalan
 urut P0–P4 dengan commit lokal per tugas yang selesai. Lanjut dari tugas aktif
 di bawah. Jalankan Godot 4.8 Forward+, preset Sedang, 1920×1080 di RTX 3050.
@@ -792,3 +969,24 @@ berhenti untuk persetujuan, lalu AFK. Tidak ada izin commit/push.
 - Screenshot verifikasi: `preview/loot-tahap-3/loot_pilar.png` dan
   `inventori.png`. Belum commit/push; berhenti untuk review pengguna sebelum
   Tahap 4 (Loop Gig, Fixer di Gang Braga & Ekstraksi).
+
+## Shooter RPG Tahap 4 — Loop Gig, Terminal Fixer, Bos Elite & Ekstraksi (selesai, siap dicek)
+
+- `komponen/sistem_gig.gd` + `ui/fixer_cyber.gd`: Terminal Fixer **Kang Raka**
+  di Gang Braga (`Tekan E`), 3 kontrak Gig (Braga Utara +350, Braga Selatan
+  +500, Simpang Cikapundung +750) masing-masing dengan **Bos Elite** (HP 185,
+  skala 1,22×, jaminan drop Epik/Legendaris), serta Toko Suplai (Medkit 120,
+  Amunisi 60, Peti Epik/Legendaris 450).
+- `ui/hud_cyber.gd` menambah **PanelMisi** kiri atas + jarak real-time;
+  `komponen/minimap_hud.gd` menambah penanda tujuan berkedip di minimap;
+  `ui/inventori_cyber.gd` + `komponen/data_rpg.gd` menambah tombol **JUAL**
+  pada kartu item (`+50 / +120 / +260 / +550 KREDIT`).
+- Mekanik **Ekstraksi** otomatis saat kembali ke Pos Aman Gang Braga (pilar
+  hijau menyala saat membawa Tas Misi), dan penalti mati di `kurir.gd`
+  menghanguskan isi Tas Misi sementara Equip & Stash tetap aman.
+- Seluruh 4 uji otomatis (`uji_shooter_tahap1.gd`, `uji_combat_tahap2.gd`,
+  `uji_loot_rpg_tahap3.gd`, `uji_gig_ekstraksi_tahap4.gd`) lolos **`gagal=0`**.
+- FPS Sedang 1920×1080 (RTX 3050 Laptop): Gang Fixer **72,0 FPS** (13,88 ms),
+  Tempur Gig + Bos **81,1 FPS** (12,33 ms).
+- Ringkasan lengkap & keputusan opsional dicatat di `CATATAN_MALAM.md`.
+  Screenshot di `preview/gig-tahap-4/`. Belum commit/push.

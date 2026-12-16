@@ -76,6 +76,15 @@ static var prompt_label: Label
 static var pemilik_prompt: Node
 static var daftar_bajak: Array[Node] = []
 
+static func interaksi_misi_aktif(pemain: Node) -> bool:
+	var sistem := pemain.get_tree().get_first_node_in_group("sistem_gig")
+	return sistem != null and bool(sistem.call("interaksi_misi_tersedia"))
+
+static func bisa_dijangkau(pemain: CharacterBody3D, kend: Node3D) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(pemain.global_position + Vector3.UP * 0.85, kend.global_position + Vector3.UP * 0.85, 1, [pemain.get_rid()])
+	var hit := kend.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or hit.get("collider") == kend
+
 static func atur_prompt(pemilik: Node, teks: String, tampil: bool) -> void:
 	if prompt_label == null or not is_instance_valid(prompt_label):
 		return
@@ -554,7 +563,7 @@ func _physics_process(dt: float) -> void:
 	var joy_id: int = int(kurir.get("joy_id"))
 	var ditahan := Input.is_physical_key_pressed(KEY_E)
 	ditahan = ditahan or (joy_id >= 0 and Input.is_joy_button_pressed(joy_id, JOY_BUTTON_Y))
-	var tekan_interaksi := ditahan and not interaksi_ditahan and jeda_interaksi <= 0.0
+	var tekan_interaksi := ditahan and not interaksi_ditahan and jeda_interaksi <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	interaksi_ditahan = ditahan
 
 	if transisi != Transisi.DIAM:
@@ -595,7 +604,7 @@ func _physics_process(dt: float) -> void:
 	cipratan.emitting = false
 	audio_mesin.perbarui(0.0, 0.0, false, dt, -60.0)
 
-	var dekat := not bool(kurir.get("sedang_mengemudi")) and global_position.distance_to(kurir.global_position) < 3.4
+	var dekat := not bool(kurir.get("sedang_mengemudi")) and global_position.distance_to(kurir.global_position) < 3.4 and not interaksi_misi_aktif(kurir) and bisa_dijangkau(kurir, self)
 	if dekat:
 		var nama_k := "Mobil Listrik" if jenis == 0 else ("Motor Listrik" if jenis == 1 else "Angkot Listrik")
 		var pakai_gp := bool(kurir.get("pakai_gamepad"))
@@ -818,6 +827,12 @@ func siapkan_pose_mobil() -> void:
 		kurir_skel.set_bone_pose_rotation(i, pose_mobil_asal[i])
 	kurir.global_transform = tf
 
+func interpolasi_basis_pose(a: Basis, b: Basis, bobot: float) -> Basis:
+	# Bodi rusak dapat memberi kursi skala nonuniform. Pisahkan skala sebelum
+	# slerp rotasi supaya konversi Quaternion tidak memakai basis yang berskala.
+	var rotasi := a.orthonormalized().slerp(b.orthonormalized(), bobot)
+	return rotasi * Basis.from_scale(a.get_scale().lerp(b.get_scale(), bobot))
+
 func pose_transisi_mobil(u: float, masuk: bool) -> void:
 	var t := u if masuk else 1.0 - u
 	var luar := asal_tf if masuk else tujuan_tf
@@ -827,7 +842,7 @@ func pose_transisi_mobil(u: float, masuk: bool) -> void:
 	var rendahkan := smoothstep(0.08, 0.43, t)
 	var geser := smoothstep(0.43, 0.80, t)
 	var posisi := luar.origin.lerp(samping, rendahkan).lerp(duduk.origin, geser)
-	kurir.global_transform = Transform3D(luar.basis.slerp(duduk.basis, rendahkan), posisi)
+	kurir.global_transform = Transform3D(interpolasi_basis_pose(luar.basis, duduk.basis, rendahkan), posisi)
 	if kurir_skel != null and not pose_mobil_duduk.is_empty():
 		var bobot := smoothstep(0.05, 0.43, t)
 		for i in kurir_skel.get_bone_count():
@@ -841,7 +856,7 @@ func pose_transisi_motor(u: float, naik_motor: bool) -> void:
 	samping.y = lantai.y
 	var mendekat := smoothstep(0.0, 0.30, t)
 	var menunggang := smoothstep(0.30, 1.0, t)
-	var tf := Transform3D(lantai_tf_basis(naik_motor).slerp(sadel.basis, smoothstep(0.0, 0.65, t)), lantai.lerp(samping, mendekat).lerp(sadel.origin, menunggang))
+	var tf := Transform3D(interpolasi_basis_pose(lantai_tf_basis(naik_motor), sadel.basis, smoothstep(0.0, 0.65, t)), lantai.lerp(samping, mendekat).lerp(sadel.origin, menunggang))
 	tf.origin.y += sin(menunggang * PI) * 0.13
 	kurir.global_transform = tf
 	terapkan_pose_duduk(smoothstep(0.20, 0.94, t))

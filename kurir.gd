@@ -20,6 +20,13 @@ const GRAVITASI = 12.0
 const ANCANG = 0.2333 # durasi lompat_awal, impuls diberikan di akhirnya
 const V_LOMPAT = 3.6 # waktu di udara ~0,6 s = durasi lompat_udara
 const LAPIS_KURIR = 8 # layer visual karakter, hanya disinari lampu wajah
+const POSE_JONGKOK = preload("res://komponen/pose_jongkok.gd")
+const TINGGI_BERDIRI := 1.54
+const TINGGI_JONGKOK := 1.10
+const LAJU_JONGKOK := 0.95
+var mengendap := false
+var bobot_jongkok := 0.0
+var kapsul_kurir: CollisionShape3D
 var rig: Node3D
 var arm: SpringArm3D
 var cam: Camera3D
@@ -77,6 +84,13 @@ func _ready():
 	collider.shape = shape
 	add_child(collider)
 	collider.position.y = 0.77
+	kapsul_kurir = collider
+	var skel_jongkok := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel_jongkok != null:
+		var pose := POSE_JONGKOK.new()
+		pose.name = "PoseJongkok"
+		pose.kurir = self
+		skel_jongkok.add_child(pose)
 	rig = Node3D.new()
 	arm = SpringArm3D.new()
 	add_child(rig)
@@ -135,6 +149,7 @@ func ganti_layar_penuh() -> void:
 func reset_posisi() -> void:
 	position = START
 	velocity = Vector3.ZERO
+	atur_jongkok(false)
 	rig.rotation.y = 0
 	arm.rotation.x = -0.07
 	model.rotation.y = 0
@@ -292,14 +307,23 @@ func pakai_medkit() -> bool:
 	return true
 
 func pulih_di_gang() -> void:
+	var hangus := 0
+	if data_rpg != null and data_rpg.has_method("hanguskan_tas_misi"):
+		hangus = int(data_rpg.call("hanguskan_tas_misi"))
 	reset_posisi()
+	for gig in get_tree().get_nodes_in_group("sistem_gig"):
+		if gig.has_method("ulang_checkpoint_neon"):
+			gig.call("ulang_checkpoint_neon")
 	hp = hp_maks
 	medkit = maxi(medkit, 2)
 	kebal_sisa = 1.5
 	_sinkron_hud_hp()
+	var msg := "Kesehatan kritis. Dipulihkan di pos aman Gang Braga."
+	if hangus > 0:
+		msg = "Kesehatan kritis! %d item di Tas Misi hangus sebelum ekstraksi. Gear terpasang & Stash tetap aman." % hangus
 	for h in get_tree().get_nodes_in_group("hud_cyber"):
 		if h.has_method("tampilkan_dialog"):
-			h.call("tampilkan_dialog", "SISTEM MEDIS", "Kesehatan kritis. Dipulihkan di pos aman Gang Braga.", Color("FF3B8D"), 3.2)
+			h.call("tampilkan_dialog", "SISTEM MEDIS", msg, Color("FF3B8D"), 4.0)
 
 func _arah_gerak_aktual() -> Vector3:
 	var d := Vector3.ZERO
@@ -314,12 +338,46 @@ func _arah_gerak_aktual() -> Vector3:
 func held(key,arrow) -> int:
 	return int(Input.is_physical_key_pressed(key) or Input.is_key_pressed(arrow))
 
+func masukan_arah() -> Vector3:
+	return rig.basis * Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP)).normalized()
+
+func masukan_aktif() -> bool:
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+func masukan_jongkok() -> bool:
+	return (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and (Input.is_physical_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_CTRL))) or (joy_id >= 0 and Input.is_joy_button_pressed(joy_id, JOY_BUTTON_LEFT_SHOULDER))
+
+func ruang_berdiri_bebas() -> bool:
+	var kepala := CapsuleShape3D.new()
+	kepala.height = TINGGI_BERDIRI
+	kepala.radius = 0.42
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = kepala
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	q.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * (TINGGI_BERDIRI * 0.5 + 0.012))
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+func atur_jongkok(aktif: bool) -> bool:
+	if kapsul_kurir == null:
+		return false
+	if aktif and (sedang_mengemudi or lompat != 0):
+		return false
+	if not aktif and mengendap and not ruang_berdiri_bebas():
+		return false
+	mengendap = aktif
+	var tinggi := TINGGI_JONGKOK if aktif else TINGGI_BERDIRI
+	(kapsul_kurir.shape as CapsuleShape3D).height = tinggi
+	kapsul_kurir.position.y = tinggi * 0.5
+	return true
+
 func _physics_process(dt):
 	if Engine.is_editor_hint():
 		return
-	var captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var captured = masukan_aktif()
 	var kualitas = get_parent().get_node("Kualitas")
 	if sedang_mengemudi:
+		atur_jongkok(false)
 		if sistem_tembak != null:
 			sistem_tembak.call("perbarui_fisika", dt, false, false, 0.0)
 		return
@@ -327,10 +385,10 @@ func _physics_process(dt):
 		kebal_sisa = maxf(0.0, kebal_sisa - dt)
 	var controls: String
 	if pakai_gamepad:
-		controls = "LS Gerak · RB Lari · LT Bidik · RT Tembak · X Reload · B Dash · A Lompat"
+		controls = "LS Gerak · RB Lari · LB Crouch · LT Bidik · RT Tembak · X Reload · B Dash · A Lompat"
 		hint.text = "%s  |  D-Pad↓ %s" % [controls, kualitas.indikator]
 	else:
-		controls = "WASD Gerak · Shift Lari · RMB Bidik · LMB Tembak · R Reload · C Dash · F8 Reset" if captured else "Klik kiri untuk lanjut"
+		controls = "WASD Gerak · Shift Lari · Ctrl Crouch · RMB Bidik · LMB Tembak · R Reload · C Dash · F8 Reset" if captured else "Klik kiri untuk lanjut"
 		hint.text = "%s  |  F3 %s" % [controls, kualitas.indikator]
 	var dir = Vector3.ZERO
 	var lari = false
@@ -339,7 +397,7 @@ func _physics_process(dt):
 	var tembak = false
 	var dash_tekan = false
 	if captured:
-		dir = rig.basis * Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP)).normalized()
+		dir = masukan_arah()
 		lari = Input.is_physical_key_pressed(KEY_SHIFT)
 		spasi = Input.is_physical_key_pressed(KEY_SPACE)
 		bidik = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
@@ -348,7 +406,7 @@ func _physics_process(dt):
 				baru_tangkap_kursor = false
 		else:
 			tembak = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-		dash_tekan = Input.is_physical_key_pressed(KEY_C) or Input.is_physical_key_pressed(KEY_CTRL)
+		dash_tekan = Input.is_physical_key_pressed(KEY_C)
 	if joy_id >= 0:
 		var lx := Input.get_joy_axis(joy_id, JOY_AXIS_LEFT_X)
 		var ly := Input.get_joy_axis(joy_id, JOY_AXIS_LEFT_Y)
@@ -372,6 +430,14 @@ func _physics_process(dt):
 			bidik = true
 		if Input.get_joy_axis(joy_id, JOY_AXIS_TRIGGER_RIGHT) > 0.45:
 			tembak = true
+	var jongkok_tekan := masukan_jongkok()
+	if jongkok_tekan != mengendap:
+		atur_jongkok(jongkok_tekan)
+	bobot_jongkok = move_toward(bobot_jongkok, 1.0 if mengendap else 0.0, dt * 7.0)
+	if mengendap:
+		lari = false
+		spasi = false
+		dash_tekan = false
 	if sistem_tembak != null and bool(sistem_tembak.get("paksa_bidik")):
 		bidik = true
 	if dash_tekan and not dash_input_lalu and sistem_tembak != null:
@@ -389,7 +455,7 @@ func _physics_process(dt):
 		velocity.z = arah_d.z * laju_d
 	else:
 		var bonus_spd := float(data_rpg.call("bonus_lari")) if (data_rpg != null and data_rpg.has_method("bonus_lari")) else 0.0
-		var laju := 2.1 if sedang_bidik else ((LARI + bonus_spd) if lari else JALAN)
+		var laju := LAJU_JONGKOK if mengendap else (2.1 if sedang_bidik else ((LARI + bonus_spd) if lari else JALAN))
 		velocity.x = move_toward(velocity.x,dir.x*laju,dt*16)
 		velocity.z = move_toward(velocity.z,dir.z*laju,dt*16)
 	velocity.y -= GRAVITASI*dt
@@ -442,9 +508,9 @@ func _physics_process(dt):
 		cam.fov = lerpf(cam.fov, target_fov, minf(dt * 10.0, 1.0))
 	if di_tanah and speed > 0.25:
 		fase_ayun += dt * (9.5 if speed > 2.4 else 6.2)
-		rig.position.y = lerpf(rig.position.y, 1.48 + sin(fase_ayun) * (0.022 if speed > 2.4 else 0.012), minf(dt * 12.0, 1.0))
+		rig.position.y = lerpf(rig.position.y, 1.48 - bobot_jongkok * 0.44 + sin(fase_ayun) * (0.022 if speed > 2.4 else 0.012), minf(dt * 12.0, 1.0))
 	else:
-		rig.position.y = lerpf(rig.position.y, 1.48, minf(dt * 8.0, 1.0))
+		rig.position.y = lerpf(rig.position.y, 1.48 - bobot_jongkok * 0.44, minf(dt * 8.0, 1.0))
 	model.visible = arm.get_hit_length() > 0.62
 
 func hud():

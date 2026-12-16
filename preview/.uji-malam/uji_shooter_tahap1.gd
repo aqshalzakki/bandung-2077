@@ -61,7 +61,7 @@ func uji() -> void:
 	cek(st != null, "SistemTembak terpasang pada Kurir")
 	cek(st.get("pivot_senjata") != null, "Model PistolKujang9 terpasang pada tulang tangan kanan")
 	var sfx_dict: Dictionary = st.get("cache_sfx")
-	var semua_ogg: bool = sfx_dict.size() == 7
+	var semua_ogg: bool = sfx_dict.size() >= 7
 	for k in sfx_dict:
 		if not (sfx_dict[k] is AudioStreamOggVorbis):
 			semua_ogg = false

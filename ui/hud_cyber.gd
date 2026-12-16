@@ -5,6 +5,7 @@ extends CanvasLayer
 const TEMA := preload("res://ui/tema_cyber.gd")
 const PANEL := preload("res://ui/panel_chamfer.gd")
 const INVENTORI := preload("res://ui/inventori_cyber.gd")
+const FIXER_UI := preload("res://ui/fixer_cyber.gd")
 
 class BarSegmen extends Control:
 	var rasio := 1.0:
@@ -97,6 +98,13 @@ var panel_lokasi: MarginContainer
 var lbl_lokasi: Label
 var lbl_waktu: Label
 
+var panel_misi: MarginContainer
+var lbl_misi_judul: Label
+var lbl_misi_detail: Label
+var panel_deteksi: MarginContainer
+var lbl_deteksi: Label
+var bar_deteksi: ProgressBar
+
 var panel_hp: MarginContainer
 var lbl_hp_nilai: Label
 var lbl_medkit: Label
@@ -109,6 +117,7 @@ var panel_toast: MarginContainer
 var lbl_toast: Label
 var sisa_toast := 0.0
 var inventori: CanvasLayer
+var fixer_ui: CanvasLayer
 
 var panel_kecepatan: MarginContainer
 var lbl_kecepatan: Label
@@ -161,6 +170,8 @@ func _ready() -> void:
 	add_child(root_ui)
 
 	bangun_lokasi()
+	bangun_misi()
+	bangun_deteksi()
 	bangun_kesehatan()
 	bangun_kecepatan()
 	bangun_senjata()
@@ -173,6 +184,9 @@ func _ready() -> void:
 	inventori = INVENTORI.new()
 	inventori.name = "InventoriCyber"
 	add_child(inventori)
+	fixer_ui = FIXER_UI.new()
+	fixer_ui.name = "FixerCyber"
+	add_child(fixer_ui)
 
 	if get_tree().get_script() == null and "--tanpa-menu" not in OS.get_cmdline_user_args():
 		# Petunjuk jalan kaki tampil sebentar setelah pemain masuk dari Menu Utama.
@@ -206,6 +220,79 @@ func bangun_lokasi() -> void:
 	lbl_waktu.add_theme_color_override("font_color", TEMA.CYAN)
 	lbl_waktu.text = "21:30 WIB  ·  HUJAN"
 	vbox.add_child(lbl_waktu)
+
+func bangun_misi() -> void:
+	panel_misi = PANEL.new()
+	panel_misi.name = "PanelMisi"
+	panel_misi.potong = 8.0
+	panel_misi.warna_tepi = TEMA.CYAN
+	panel_misi.aksen_kiri = true
+	panel_misi.aturlah_margin(12, 14, 6, 6)
+	panel_misi.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	panel_misi.offset_left = 18
+	panel_misi.offset_top = 86
+	panel_misi.custom_minimum_size = Vector2(260, 0)
+	root_ui.add_child(panel_misi)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 2)
+	panel_misi.add_child(vbox)
+
+	lbl_misi_judul = Label.new()
+	lbl_misi_judul.theme_type_variation = &"DataKecil"
+	lbl_misi_judul.add_theme_color_override("font_color", TEMA.CYAN)
+	lbl_misi_judul.text = "TEMUI FIXER KANG RAKA"
+	vbox.add_child(lbl_misi_judul)
+
+	lbl_misi_detail = Label.new()
+	lbl_misi_detail.theme_type_variation = &"DataKecil"
+	lbl_misi_detail.add_theme_color_override("font_color", TEMA.TEKS_REDUP)
+	lbl_misi_detail.text = "Tekan E di Terminal Fixer Gang Braga"
+	vbox.add_child(lbl_misi_detail)
+
+func bangun_deteksi() -> void:
+	panel_deteksi = PANEL.new()
+	panel_deteksi.name = "PanelDeteksi"
+	panel_deteksi.aturlah_margin(12, 12, 6, 6)
+	panel_deteksi.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	panel_deteksi.offset_left = -140
+	panel_deteksi.offset_right = 140
+	panel_deteksi.offset_top = 18
+	root_ui.add_child(panel_deteksi)
+	var kotak := VBoxContainer.new()
+	panel_deteksi.add_child(kotak)
+	lbl_deteksi = Label.new()
+	lbl_deteksi.theme_type_variation = &"DataKecil"
+	lbl_deteksi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kotak.add_child(lbl_deteksi)
+	bar_deteksi = ProgressBar.new()
+	bar_deteksi.custom_minimum_size = Vector2(260, 6)
+	bar_deteksi.show_percentage = false
+	kotak.add_child(bar_deteksi)
+	panel_deteksi.visible = false
+
+func perbarui_deteksi() -> void:
+	if kurir == null:
+		return
+	var jongkok := bool(kurir.get("mengendap"))
+	var level := 0.0
+	var status := "AMAN"
+	var prioritas := 0
+	var dekat := false
+	for musuh in get_tree().get_nodes_in_group("penjaga_neon"):
+		if not bool(musuh.get("hidup")) or kurir.global_position.distance_to(musuh.global_position) > 25.0:
+			continue
+		dekat = true
+		level = maxf(level, float(musuh.get("kecurigaan")))
+		var keadaan: int = musuh.get("keadaan")
+		var p := 3 if keadaan == 2 else (2 if keadaan == 3 else (1 if keadaan == 1 else 0))
+		if p > prioritas:
+			prioritas = p
+			status = ["AMAN", "CURIGA", "TERDETEKSI", "MENCARI"][keadaan]
+	panel_deteksi.visible = not bool(kurir.get("sedang_mengemudi")) and (jongkok or dekat)
+	lbl_deteksi.text = ("MENGENDAP" if jongkok else "BERDIRI · CTRL/LB CROUCH") + " // " + status
+	lbl_deteksi.add_theme_color_override("font_color", Color("FF3B8D") if status == "TERDETEKSI" else (Color("FFD166") if level > 0.0 else Color("8de5ca")))
+	bar_deteksi.value = level * 100.0
 
 func bangun_kesehatan() -> void:
 	panel_hp = PANEL.new()
@@ -597,8 +684,8 @@ func perbarui_teks_petunjuk(mengemudi: bool) -> void:
 		)
 	else:
 		lbl_petunjuk.text = (
-			"LS Gerak · RB Lari · LT Bidik · RT Tembak · X Reload · B Dash · Y/△ Naik · F1 Tutup" if gp
-			else "WASD Gerak · RMB Bidik · LMB Tembak · R Reload · C Dash · V Medkit · Tab Inventori · E Kendaraan"
+			"LS Gerak · RB Lari · LB Crouch · LT Bidik · RT Tembak · X Reload · B Dash · Y/△ Naik · F1 Tutup" if gp
+			else "WASD Gerak · Ctrl Crouch · RMB Bidik · LMB Tembak · R Reload · C Dash · V Medkit · Tab Inventori · E Interaksi"
 		)
 
 func atur_kesehatan(nilai: int) -> void:
@@ -654,6 +741,8 @@ func _process(dt: float) -> void:
 
 	perbarui_kecepatan(mengemudi)
 	perbarui_senjata(mengemudi)
+	perbarui_misi()
+	perbarui_deteksi()
 	perbarui_popup_damage(dt)
 	perbarui_petunjuk_timer(dt)
 
@@ -738,6 +827,25 @@ func perbarui_senjata(mengemudi: bool) -> void:
 	crosshair.rasio_reload = float(info["rasio_reload"])
 	crosshair.hitmarker = bool(info["hitmarker"])
 	crosshair.hitmarker_krit = bool(info["hitmarker_krit"])
+
+func perbarui_misi() -> void:
+	if panel_misi == null:
+		return
+	var daftar := get_tree().get_nodes_in_group("sistem_gig")
+	if daftar.is_empty():
+		panel_misi.visible = false
+		return
+	var g: Node = daftar[0]
+	if not g.has_method("info_misi"):
+		panel_misi.visible = false
+		return
+	var info: Dictionary = g.call("info_misi")
+	panel_misi.visible = true
+	var w: Color = info["warna"]
+	panel_misi.warna_tepi = w
+	lbl_misi_judul.add_theme_color_override("font_color", w)
+	lbl_misi_judul.text = "%s  ·  %d m" % [str(info["judul"]), int(info["jarak"])]
+	lbl_misi_detail.text = str(info["detail"])
 
 func perbarui_popup_damage(dt: float) -> void:
 	if sisa_kilas > 0.0 and kilas_layar != null:

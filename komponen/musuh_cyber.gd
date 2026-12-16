@@ -10,6 +10,7 @@ enum Tipe { PENEMBAK, RUSHER, DRONE }
 
 @export var tipe: Tipe = Tipe.PENEMBAK
 @export var nama_tampil := "GENG PENEMBAK"
+@export var is_elite := false
 
 var hp_maks := 75.0
 var hp := 75.0
@@ -77,6 +78,10 @@ func konfigurasi_tipe() -> void:
 			hp_maks = 55.0
 			laju_gerak = 3.8
 			jarak_serang = 18.0
+	if is_elite:
+		nama_tampil = "BOS ELITE " + nama_tampil
+		hp_maks = 185.0
+		laju_gerak *= 1.08
 	hp = hp_maks
 
 func bangun_visual() -> void:
@@ -97,12 +102,14 @@ func bangun_visual() -> void:
 		_bangun_drone()
 	else:
 		var cap := CapsuleShape3D.new()
-		cap.radius = 0.34
-		cap.height = 1.68
+		cap.radius = 0.38 if is_elite else 0.34
+		cap.height = 1.98 if is_elite else 1.68
 		col.shape = cap
-		col.position = Vector3(0.0, 0.84, 0.0)
+		col.position = Vector3(0.0, 0.99 if is_elite else 0.84, 0.0)
 		add_child(col)
 		_bangun_geng()
+		if is_elite:
+			visual.scale = Vector3.ONE * 1.22
 
 func _tambah_bagian(induk: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
@@ -136,9 +143,9 @@ func _buat_kapsul(r: float, h: float) -> CapsuleMesh:
 	return c
 
 func _bangun_geng() -> void:
-	var warna_armor := Color("202433") if tipe == Tipe.PENEMBAK else Color("2b1f22")
+	var warna_armor := Color("2a1a2e") if is_elite else (Color("202433") if tipe == Tipe.PENEMBAK else Color("2b1f22"))
 	var warna_kain := Color("141821")
-	var warna_neon := Color("ff2e7a") if tipe == Tipe.PENEMBAK else Color("ff8a1f")
+	var warna_neon := Color("ffb800") if is_elite else (Color("ff2e7a") if tipe == Tipe.PENEMBAK else Color("ff8a1f"))
 	var mat_armor := _buat_mat(warna_armor, Color.BLACK, 0.0, 0.58, 0.34)
 	var mat_kain := _buat_mat(warna_kain, Color.BLACK, 0.0, 0.12, 0.72)
 	var mat_besi := _buat_mat(Color("283040"), Color.BLACK, 0.0, 0.78, 0.28)
@@ -316,9 +323,19 @@ func _bangun_drone() -> void:
 
 func bangun_bar_hp() -> void:
 	bar_hp_root = Node3D.new()
-	bar_hp_root.position = Vector3(0.0, 0.58 if tipe == Tipe.DRONE else 1.92, 0.0)
-	bar_hp_root.visible = false
+	bar_hp_root.position = Vector3(0.0, 0.58 if tipe == Tipe.DRONE else (2.32 if is_elite else 1.92), 0.0)
+	bar_hp_root.visible = is_elite
 	add_child(bar_hp_root)
+
+	if is_elite:
+		var lbl_bos := Label3D.new()
+		lbl_bos.text = "★ " + nama_tampil
+		lbl_bos.modulate = Color("FFB800")
+		lbl_bos.outline_size = 6
+		lbl_bos.pixel_size = 0.005
+		lbl_bos.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lbl_bos.position.y = 0.16
+		bar_hp_root.add_child(lbl_bos)
 
 	var bg := MeshInstance3D.new()
 	var mbg := BoxMesh.new()
@@ -435,6 +452,18 @@ func _animasi_gerak(dt: float, laju: float) -> void:
 			var angkat := 1.05 if (aggro and tipe == Tipe.PENEMBAK) else 0.15
 			sendi_lengan_kanan.rotation.x = lerpf(sendi_lengan_kanan.rotation.x, angkat, minf(dt * 8.0, 1.0))
 
+func perbarui_kewaspadaan(_dt: float, asal_mata: Vector3, target_dada: Vector3, jarak: float) -> bool:
+	# Penjaga misi mengoverride persepsi dan gerak noncombat; musuh lama tetap.
+	if jarak <= jarak_deteksi and _garis_pandang_terbuka(asal_mata, target_dada):
+		aggro = true
+	return false
+
+func arah_gerak_tempur(gerak: Vector3, _dt: float) -> Vector3:
+	return gerak
+
+func titik_bidik_kurir() -> Vector3:
+	return kurir.global_position + Vector3.UP * (0.75 if bool(kurir.get("mengendap")) else 1.05)
+
 func _physics_process(dt: float) -> void:
 	if sisa_flash > 0.0:
 		sisa_flash -= dt
@@ -484,9 +513,9 @@ func _physics_process(dt: float) -> void:
 	var ke_kurir := kurir.global_position - global_position
 	var jarak := Vector2(ke_kurir.x, ke_kurir.z).length()
 	var asal_mata := global_position + (Vector3.ZERO if tipe == Tipe.DRONE else Vector3(0.0, 1.35, 0.0))
-	var target_dada := kurir.global_position + Vector3(0.0, 1.05, 0.0)
-	if jarak <= jarak_deteksi and _garis_pandang_terbuka(asal_mata, target_dada):
-		aggro = true
+	var target_dada := titik_bidik_kurir()
+	if perbarui_kewaspadaan(dt, asal_mata, target_dada, jarak):
+		return
 	if not aggro:
 		if tipe == Tipe.DRONE:
 			fase_gerak += dt * 2.5
@@ -534,6 +563,7 @@ func _physics_process(dt: float) -> void:
 		else:
 			gerak = kanan * arah_strafe * (laju_gerak * 0.75)
 
+	gerak = arah_gerak_tempur(gerak, dt)
 	velocity.x = move_toward(velocity.x, gerak.x, dt * 12.0)
 	velocity.z = move_toward(velocity.z, gerak.z, dt * 12.0)
 	if tipe != Tipe.DRONE:
@@ -571,7 +601,7 @@ func _eksekusi_serangan() -> void:
 
 func _tembak_proyektil() -> void:
 	var asal := global_position + (Vector3(0.0, -0.15, 0.0) if tipe == Tipe.DRONE else Vector3(0.0, 1.24, 0.0))
-	var target := kurir.global_position + Vector3(0.0, 1.05, 0.0)
+	var target := titik_bidik_kurir()
 	var arah := (target - asal).normalized()
 	arah = (arah + Vector3(randf_range(-0.045, 0.045), randf_range(-0.03, 0.03), randf_range(-0.045, 0.045))).normalized()
 
@@ -617,7 +647,7 @@ func _perbarui_proyektil(dt: float) -> void:
 		n.global_position = pos_baru
 		var kena := kena_dinding
 		if not kena_dinding and kurir != null and not bool(kurir.get("sedang_mengemudi")):
-			var pusat_k := kurir.global_position + Vector3(0.0, 0.92, 0.0)
+			var pusat_k := kurir.global_position + Vector3.UP * (0.60 if bool(kurir.get("mengendap")) else 0.92)
 			if pos_baru.distance_to(pusat_k) < 0.58:
 				kena = true
 				if kurir.has_method("terima_damage"):

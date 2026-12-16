@@ -352,6 +352,33 @@ ter-normalisasi (-3 dB peak). Hash SHA-256 dan parameter filter tercatat di
 - `pistol_kokang.ogg` — *gunreload1.wav* dari [Gun Reload Sounds](https://opengameart.org/content/gun-reload-sounds) oleh **SpringySpringo** (CC0-1.0).
 - `dash.ogg` — *whoosh2_0.wav* dari [Air Whoosh](https://opengameart.org/content/air-whoosh) oleh **pyranostudios** (CC0-1.0).
 
+### Perangkat Data Neon — 16 Desember 2026
+
+Placeholder orisinal proyek, dibuat offline di `komponen/sistem_gig.gd`
+(`_bangun_perangkat_data`): BoxMesh 0,32 × 1,2 × 0,42 m dengan
+StandardMaterial3D warna `166c73`, tanpa tekstur, emisi, atau lampu baru.
+Label3D memakai font bawaan dan billboard. Node `PerangkatDataNeon` hanya
+tampak selama objektif pengambilan. Isi visual node ini dapat diganti model
+milik pengguna/CC0; pertahankan konstanta `POS_DATA` sebagai titik interaksi.
+Audio penyerahan memakai kembali `loot_epik.ogg` yang telah tercatat.
+
+### Jalur senyap Data di Balik Neon — 16 Desember 2026
+
+`komponen/jalur_senyap_neon.gd` membuat cover utilitas orisinal offline:
+10 panel BoxMesh tebal 0,18 m, tinggi 1,25 m, panjang 2,95 m per panel,
+di x21,95 sepanjang z−13,5..16,5. Setiap panel mempunyai satu collision box,
+tutup tipis dan label Indonesia pada sebagian panel. Material bersama:
+badan `354a51` (metallic 0,45, roughness 0,75), tutup unshaded `6f9792`
+tanpa emisi/lampu; mesh tidak membentuk bayangan. Hanya aktif selama misi
+data; fasad, toko dan aset dunia lama tetap. Parameter dimensi/lokasi tersedia
+sebagai `@export`; ukuran collision mengikuti badan visual.
+
+Indikator AI memakai Label3D bawaan, tanpa tekstur atau aset luar.
+Pose crouch memakai `SkeletonModifier3D` + IK kaki pada rig heroine yang ada;
+file GLB asli maupun hasil generator tidak diubah. Ini pose prosedural, belum
+klip animasi crouch khusus. Jika mengganti klip, pertahankan tinggi collision
+1,10 m, tinggi kamera dan titik persepsi supaya cover tetap berfungsi.
+
 ### Sumber Rujukan Audio Senjata Tambahan (CC0)
 
 - **Free Firearms SFX Library (GitHub mirror):**

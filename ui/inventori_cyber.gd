@@ -539,16 +539,31 @@ func _isi_daftar(wadah: VBoxContainer, daftar: Array, dari_stash: bool) -> void:
 		else:
 			h_meta.add_child(_buat_badge(str(it.get("deskripsi", "")), Color.WHITE))
 
+		var col_btn := VBoxContainer.new()
+		col_btn.add_theme_constant_override("separation", 4)
+		col_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		baris.add_child(col_btn)
+
 		var btn := Button.new()
 		btn.text = "PASANG"
-		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var item_id := str(it.get("id", ""))
 		btn.pressed.connect(func(): _on_pasang(item_id, dari_stash))
-		baris.add_child(btn)
+		col_btn.add_child(btn)
+
+		var btn_jual := Button.new()
+		var hrg := int(rpg.call("harga_jual", tier)) if (rpg != null and rpg.has_method("harga_jual")) else 50
+		btn_jual.text = "JUAL +%d" % hrg
+		btn_jual.pressed.connect(func(): _on_jual(item_id, dari_stash))
+		col_btn.add_child(btn_jual)
 
 func _on_pasang(item_id: String, dari_stash: bool) -> void:
 	var r := _pastikan_rpg()
 	if r != null and r.call("pasang_item", item_id, dari_stash):
+		segarkan()
+
+func _on_jual(item_id: String, dari_stash: bool) -> void:
+	var r := _pastikan_rpg()
+	if r != null and int(r.call("jual_item", item_id, dari_stash)) > 0:
 		segarkan()
 
 func _on_simpan_stash() -> void:

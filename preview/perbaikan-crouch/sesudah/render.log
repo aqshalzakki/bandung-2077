@@ -1,0 +1,73 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3050 Laptop GPU
+
+Preset grafis sedang
+FPS awal_gang 73.4 / 13.63 ms
+OK FPS rata-rata >=60 awal_gang
+OK berdiri kondisi audit tetap berjalan kaki
+POSE berdiri selisih_grip=0.0000 m bungkuk_min=-4.3 derajat
+OK berdiri senjata menempel tangan akhir (<2.5cm)
+OK berdiri model pistol tetap terlihat
+OK berdiri orientasi dan ukuran senjata mengikuti grip dalam meter
+OK berdiri ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_diam kondisi audit tetap berjalan kaki
+POSE crouch_diam selisih_grip=0.0000 m bungkuk_min=27.1 derajat
+OK crouch_diam senjata menempel tangan akhir (<2.5cm)
+OK crouch_diam model pistol tetap terlihat
+OK crouch_diam orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_diam ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_diam torso condong ke depan >20 derajat
+FPS crouch_diam 82.2 / 12.17 ms
+OK FPS rata-rata >=60 crouch_diam
+OK crouch_jalan kondisi audit tetap berjalan kaki
+POSE crouch_jalan selisih_grip=0.0000 m bungkuk_min=24.8 derajat
+OK crouch_jalan senjata menempel tangan akhir (<2.5cm)
+OK crouch_jalan model pistol tetap terlihat
+OK crouch_jalan orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_jalan ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_jalan torso condong ke depan >20 derajat
+OK crouch_bidik kondisi audit tetap berjalan kaki
+POSE crouch_bidik selisih_grip=0.0000 m bungkuk_min=25.7 derajat
+OK crouch_bidik senjata menempel tangan akhir (<2.5cm)
+OK crouch_bidik model pistol tetap terlihat
+OK crouch_bidik orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_bidik ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_bidik torso condong ke depan >20 derajat
+FPS crouch_bidik 74.8 / 13.37 ms
+OK FPS rata-rata >=60 crouch_bidik
+OK Tembakan saat crouch dilepas
+OK crouch_recoil kondisi audit tetap berjalan kaki
+POSE crouch_recoil selisih_grip=0.0000 m bungkuk_min=25.2 derajat
+OK crouch_recoil senjata menempel tangan akhir (<2.5cm)
+OK crouch_recoil model pistol tetap terlihat
+OK crouch_recoil orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_recoil ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_recoil torso condong ke depan >20 derajat
+OK Reload saat crouch dimulai
+OK crouch_reload kondisi audit tetap berjalan kaki
+POSE crouch_reload selisih_grip=0.0000 m bungkuk_min=25.0 derajat
+OK crouch_reload senjata menempel tangan akhir (<2.5cm)
+OK crouch_reload model pistol tetap terlihat
+OK crouch_reload orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_reload ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_reload torso condong ke depan >20 derajat
+OK crouch_putar kondisi audit tetap berjalan kaki
+POSE crouch_putar selisih_grip=0.0000 m bungkuk_min=25.0 derajat
+OK crouch_putar senjata menempel tangan akhir (<2.5cm)
+OK crouch_putar model pistol tetap terlihat
+OK crouch_putar orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_putar ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_putar torso condong ke depan >20 derajat
+OK transisi kondisi audit tetap berjalan kaki
+POSE transisi selisih_grip=0.0000 m bungkuk_min=11.1 derajat
+OK transisi senjata menempel tangan akhir (<2.5cm)
+OK transisi model pistol tetap terlihat
+OK transisi orientasi dan ukuran senjata mengikuti grip dalam meter
+OK transisi ukuran model senjata tidak mengecil oleh skala impor rig
+OK berdiri_lagi kondisi audit tetap berjalan kaki
+POSE berdiri_lagi selisih_grip=0.0000 m bungkuk_min=-4.9 derajat
+OK berdiri_lagi senjata menempel tangan akhir (<2.5cm)
+OK berdiri_lagi model pistol tetap terlihat
+OK berdiri_lagi orientasi dan ukuran senjata mengikuti grip dalam meter
+OK berdiri_lagi ukuran model senjata tidak mengecil oleh skala impor rig
+UJI_POSE_CROUCH gagal=0

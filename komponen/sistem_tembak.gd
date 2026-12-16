@@ -8,6 +8,7 @@ signal status_berubah()
 const WAKTU_SIAGA := 4.5
 const JUMLAH_TRACER := 6
 const JUMLAH_IMPAK := 6
+const POSE_SENJATA := preload("res://komponen/pose_senjata.gd")
 
 const JALUR_SFX := {
 	"tembak": "res://assets/audio/senjata/pistol_tembak.ogg",
@@ -126,13 +127,27 @@ func pasang_ke_skeleton() -> void:
 		return
 	indeks_tulang.clear()
 	bangun_model_pistol()
+	# Kurir memasang PoseJongkok lebih dulu. IK tangan membaca torso yang sudah
+	# membungkuk, dan pose senjata tidak dihitung ulang dari animasi sebelum crouch.
+	var pose := POSE_SENJATA.new()
+	pose.name = "PoseSenjata"
+	pose.sistem_tembak = self
+	skel.add_child(pose)
 
 func bangun_model_pistol() -> void:
+	lampiran_tangan = BoneAttachment3D.new()
+	lampiran_tangan.name = "LampiranSenjata"
+	lampiran_tangan.bone_name = "mixamorig_RightHand"
+	# Rig FBX memakai skala impor; ukuran senjata dan offset grip tetap meter.
+	lampiran_tangan.set_disable_scale(true)
+	skel.add_child(lampiran_tangan)
 	pivot_senjata = Node3D.new()
 	pivot_senjata.name = "PistolKujang9"
-	pivot_senjata.top_level = true
 	pivot_senjata.visible = false
-	add_child(pivot_senjata)
+	lampiran_tangan.add_child(pivot_senjata)
+	# Grip tetap dalam koordinat tangan, termasuk saat bobot IK/transisi berubah.
+	# Mixamo RightHand: X atas, Y arah jari/laras, Z sisi telapak.
+	pivot_senjata.transform = Transform3D(Basis(Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 1, 0)), Vector3(0.015, 0.068, 0.018))
 
 	var mat_bodi := StandardMaterial3D.new()
 	mat_bodi.albedo_color = Color("1b2230")
@@ -440,6 +455,8 @@ func minta_dash(arah_input: Vector3) -> bool:
 		return false
 	if kurir == null or bool(kurir.get("sedang_mengemudi")):
 		return false
+	if bool(kurir.get("mengendap")):
+		return false
 	var arah := arah_input
 	arah.y = 0.0
 	if arah.length_squared() < 0.01:
@@ -511,6 +528,8 @@ func coba_tembak() -> bool:
 		sfx_tembak.play()
 
 	# Raycast akurat dari tengah layar lalu dari laras
+	for penjaga in get_tree().get_nodes_in_group("penjaga_neon"):
+		penjaga.call("dengar_tembakan", kurir.global_position)
 	lakukan_raycast_tembakan()
 	status_berubah.emit()
 	return true
@@ -768,9 +787,6 @@ func _process(_dt: float) -> void:
 		return
 	if pivot_senjata != null:
 		pivot_senjata.visible = bobot_siaga > 0.06 and kurir.model.visible
-	if skel == null or bobot_siaga <= 0.01:
-		return
-	terapkan_pose_tembak(bobot_siaga)
 
 func _idx(nama: String) -> int:
 	if not indeks_tulang.has(nama):
@@ -911,12 +927,6 @@ func terapkan_pose_tembak(w: float) -> void:
 			_tambah_rot_tulang(jari + "2", Vector3(1.05, 0.0, 0.0), w_lengan_kanan)
 		_tambah_rot_tulang("mixamorig_RightHandThumb1", Vector3(0.35, 0.0, -0.45), w_lengan_kanan)
 		skel.force_update_bone_child_transform(r_hand)
-		if pivot_senjata != null:
-			var g_hand := skel.get_bone_global_pose(r_hand)
-			var pos_tangan := skel.to_global(g_hand.origin)
-			# PistolKujang9: +X kanan, +Y atas, +Z moncong.
-			var basis_pistol := Basis(-sumbu_kiri, sumbu_atas, arah_laras).orthonormalized()
-			pivot_senjata.global_transform = Transform3D(basis_pistol, pos_tangan + arah_laras * 0.068 + sumbu_kiri * 0.018 + sumbu_atas * 0.015)
 
 	# Tangan kiri: menopang grip saat membidik, atau meraih magasin saat reload.
 	# Saat jalan/lari/lompat biasa, bobot_kiri = 0 sehingga lengan kiri berayun alami.
