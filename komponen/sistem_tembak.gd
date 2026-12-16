@@ -942,7 +942,7 @@ func terapkan_pose_tembak(w: float) -> void:
 	var kanan: Vector3 = mdl.global_basis.x
 	var atas := Vector3.UP
 	var arah_bidik: Vector3 = (maju * cos(sudut_aim_pitch) + atas * sin(sudut_aim_pitch)).normalized()
-	var arah_rendah: Vector3 = (maju * 0.80 - atas * 0.52 + kanan * 0.12).normalized()
+	var arah_rendah: Vector3 = (maju * 0.86 - atas * 0.34 + kanan * 0.08).normalized()
 	var arah_aktif: Vector3 = arah_rendah.slerp(arah_bidik, w_angkat).normalized()
 
 	var fase_rel := 0.0
@@ -960,9 +960,11 @@ func terapkan_pose_tembak(w: float) -> void:
 	# Target tangan kanan:
 	# - Saat bidik: siku sedikit ditekuk alami di depan dada kanan (tidak lurus kaku).
 	# - Saat low-ready (jalan/lari/lompat): dibawa santai di samping kanan-bawah.
-	var pos_bidik: Vector3 = pusat_dada + kanan * lerpf(0.14, 0.10, faktor_bidik) + arah_bidik * (0.37 - kick_senjata * 0.045 - angkat_rel * 0.08) + atas * (0.09 + kick_senjata * 0.035 - angkat_rel * 0.03)
+	var adalah_male := int(kurir.get("jenis_karakter")) == 1
+	var jangkau := 0.43 if adalah_male else 0.38
+	var pos_bidik: Vector3 = pusat_dada + kanan * lerpf(0.15, 0.11, faktor_bidik) + arah_bidik * (jangkau - kick_senjata * 0.045 - angkat_rel * 0.08) + atas * (0.06 + kick_senjata * 0.035 - angkat_rel * 0.03)
 	var ayun_lari := sin(float(kurir.get("fase_ayun"))) * (0.032 if kecepatan_kurir > 2.5 else 0.014)
-	var pos_rendah: Vector3 = pusat_dada + kanan * 0.24 + maju * (0.18 + ayun_lari) - atas * (0.14 if lari_atau_lompat else 0.09)
+	var pos_rendah: Vector3 = pusat_dada + kanan * (0.28 if adalah_male else 0.24) + maju * (0.23 if adalah_male else 0.19) - atas * (0.13 if lari_atau_lompat else 0.10)
 	var target_kanan: Vector3 = pos_rendah.lerp(pos_bidik, w_angkat)
 
 	var w_lengan_kanan := w * (0.68 if lari_atau_lompat else 1.0)
@@ -999,7 +1001,7 @@ func terapkan_pose_tembak(w: float) -> void:
 	# Saat crouch bersenjata, tangan kiri menopang pistol pada low-ready juga.
 	bobot_kiri = maxf(bobot_kiri, float(kurir.get("bobot_jongkok")) * w)
 	if bobot_kiri > 0.02:
-		var target_kiri: Vector3 = target_kanan + sumbu_kiri * 0.032 - sumbu_atas * 0.022 + arah_laras * 0.020
+		var target_kiri: Vector3 = target_kanan + sumbu_kiri * (0.038 if adalah_male else 0.032) - sumbu_atas * 0.024 + arah_laras * 0.022
 		if sedang_reload:
 			var turun_tangan := sin(clampf((fase_rel - 0.12) / 0.48, 0.0, 1.0) * PI) if (fase_rel > 0.12 and fase_rel < 0.60) else 0.0
 			target_kiri = target_kanan + sumbu_kiri * 0.02 - sumbu_atas * (0.065 + turun_tangan * 0.22) + arah_laras * 0.025

@@ -533,17 +533,19 @@ func _physics_process(dt):
 		if playback.get_current_node() != tujuan:
 			playback.travel(tujuan)
 	var f_bidik := float(sistem_tembak.get("faktor_bidik")) if sistem_tembak != null else 0.0
-	arm.position.x = lerpf(0.29, 0.56, f_bidik)
+	var geser_bidik := 0.62 if jenis_karakter == 1 else 0.56
+	arm.position.x = lerpf(0.29, geser_bidik, f_bidik)
 	arm.spring_length = lerpf(3.15, 1.68, f_bidik)
 	if cam != null:
 		var fov_dasar := 66.0 + clampf((speed - JALAN) / (LARI - JALAN), 0.0, 1.0) * 4.5 + (6.0 if sedang_dash else 0.0)
 		var target_fov := lerpf(fov_dasar, 52.0, f_bidik)
 		cam.fov = lerpf(cam.fov, target_fov, minf(dt * 10.0, 1.0))
+	var tinggi_rig := 1.60 if jenis_karakter == 1 else 1.48
 	if di_tanah and speed > 0.25:
 		fase_ayun += dt * (9.5 if speed > 2.4 else 6.2)
-		rig.position.y = lerpf(rig.position.y, 1.48 - bobot_jongkok * 0.44 + sin(fase_ayun) * (0.022 if speed > 2.4 else 0.012), minf(dt * 12.0, 1.0))
+		rig.position.y = lerpf(rig.position.y, tinggi_rig - bobot_jongkok * 0.44 + sin(fase_ayun) * (0.022 if speed > 2.4 else 0.012), minf(dt * 12.0, 1.0))
 	else:
-		rig.position.y = lerpf(rig.position.y, 1.48 - bobot_jongkok * 0.44, minf(dt * 8.0, 1.0))
+		rig.position.y = lerpf(rig.position.y, tinggi_rig - bobot_jongkok * 0.44, minf(dt * 8.0, 1.0))
 	model.visible = arm.get_hit_length() > 0.62
 
 func hud():
