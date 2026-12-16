@@ -1,7 +1,7 @@
 # AGENTS.md — Bandung 2077 (nama kerja)
 
 Panduan ringkas untuk melanjutkan project ini. Baca file ini sebelum mengubah kode.
-Status aktif ada di `PROGRESS.md`. Arsip historis & laporan lama ada di `docs/arsip/` dan `LAPORAN_MALAM.md`.
+Status aktif ada di `PROGRESS.md`. Arsip historis & laporan lama ada di `docs/arsip/`.
 
 ## Ringkasan
 
