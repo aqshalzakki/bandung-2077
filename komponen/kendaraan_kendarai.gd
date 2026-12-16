@@ -6,6 +6,8 @@ extends VehicleBody3D
 const KERUSAKAN := preload("res://komponen/destructible/kerusakan_kendaraan.gd")
 const KIT := preload("res://bentuk.gd")
 const MODEL_KENDARAAN := preload("res://assets/vehicles/kendaraan_cyber.glb")
+const SHADER_BODI := preload("res://material/bodi_kendaraan.gdshader")
+const NOISE_DETAIL := preload("res://material/GenanganNoise.tres")
 const MESIN := preload("res://komponen/suara_mesin.gd")
 const SUARA_TABRAK := preload("res://assets/audio/braga/tabrak.ogg")
 const SUARA_KLAKSON := preload("res://assets/audio/braga/klakson.ogg")
@@ -224,13 +226,15 @@ func siapkan_material_mesh(mi: MeshInstance3D) -> void:
 		if dup == null:
 			continue
 		if nama == "Bodi":
-			dup.albedo_color = Color(warna_bodi)
-			dup.roughness = 0.18
-			dup.metallic = 0.56
-			dup.metallic_specular = 0.85
-			dup.clearcoat_enabled = true
-			dup.clearcoat = 0.92
-			dup.clearcoat_roughness = 0.08
+			var sb := ShaderMaterial.new()
+			sb.shader = SHADER_BODI
+			sb.set_shader_parameter("peta_detail", NOISE_DETAIL)
+			sb.set_shader_parameter("warna_bodi", Color(warna_bodi))
+			sb.set_shader_parameter("logam", 0.56)
+			sb.set_shader_parameter("kasar", 0.18)
+			sb.set_shader_parameter("livery_angkot", 1.0 if jenis == 2 else 0.0)
+			mi.set_surface_override_material(i, sb)
+			continue
 		elif nama == "Aksen":
 			dup.albedo_color = Color(warna_aksen)
 			dup.emission_enabled = true

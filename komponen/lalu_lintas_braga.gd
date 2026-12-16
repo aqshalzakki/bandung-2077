@@ -9,6 +9,8 @@ const KIT = preload("res://bentuk.gd")
 const EFEK_GORE = preload("res://komponen/efek_gore.gd")
 const KENDARAAN_SCENE = preload("res://komponen/KendaraanKendarai.tscn")
 const KENDARAAN_SCRIPT = preload("res://komponen/kendaraan_kendarai.gd")
+const SHADER_BODI = preload("res://material/bodi_kendaraan.gdshader")
+const NOISE_DETAIL = preload("res://material/GenanganNoise.tres")
 
 const X_TENGAH := 18.0
 const Z_UTARA := -11.2
@@ -618,13 +620,15 @@ func pasang_bodi(induk: Node3D, mesh: Mesh, warna: Color, aksen: Color, k_rem: K
 			if dup == null:
 				continue
 			if m.resource_name == "Bodi":
-				dup.albedo_color = warna
-				dup.roughness = 0.18
-				dup.metallic = 0.50
-				dup.metallic_specular = 0.85
-				dup.clearcoat_enabled = true
-				dup.clearcoat = 0.92
-				dup.clearcoat_roughness = 0.08
+				var sb := ShaderMaterial.new()
+				sb.shader = SHADER_BODI
+				sb.set_shader_parameter("peta_detail", NOISE_DETAIL)
+				sb.set_shader_parameter("warna_bodi", warna)
+				sb.set_shader_parameter("logam", 0.50)
+				sb.set_shader_parameter("kasar", 0.20)
+				sb.set_shader_parameter("livery_angkot", 1.0 if (pemilik != null and not pemilik.adalah_motor) else 0.0)
+				mi.set_surface_override_material(i, sb)
+				continue
 			elif m.resource_name == "Kaca":
 				dup.roughness = 0.10
 				dup.metallic_specular = 0.90

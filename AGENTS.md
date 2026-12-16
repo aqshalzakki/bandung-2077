@@ -147,8 +147,7 @@ assets/characters/
                          Crouch memakai badan/kaki Crouch Walking dan lengan
                          netral Crouched Walking; sumber lokal di sumber_crouch/.
   heroine_game.glb       Aset yang dipakai game. Jalankan ulang skrip, jangan edit tangan.
-karakter/                TIDAK DIPAKAI LAGI: karakter prosedural lama (wanita.glb,
-                         build_karakter.py). Belum dihapus, tunggu keputusan user.
+karakter/                DIHAPUS: karakter prosedural lama (diganti heroine_game.glb).
 kualitas.gd              Preset grafis Rendah/Sedang/Tinggi (F3, atau argumen
                          --preset=...), penghitung FPS untuk HUD.
 basah.gdshader           Aspal basah: genangan prosedural + riak hujan.

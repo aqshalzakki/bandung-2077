@@ -1,5 +1,25 @@
 # Progres malam — Bandung 2077
 
+## Perapihan karakter/ Lama & Tekstur Bodi Angkot/Kendaraan (siap dicek) — 16 Desember 2026
+
+- **Perapihan `karakter/` Lama (`AGENTS.md`)**:
+  - Menghapus folder `karakter/` (`build_karakter.py`, `wanita_renda.png`, `wanita.glb`, dan `.import`-nya) yang sudah tidak dipakai dan memiliki 0 referensi; `AGENTS.md` diperbarui.
+- **Shader Bodi Kendaraan (`material/bodi_kendaraan.gdshader`, `komponen/lalu_lintas_braga.gd`, `komponen/kendaraan_kendarai.gd`)**:
+  - Membuat shader *local-space dominant-axis* menggunakan `material/GenanganNoise.tres` (`peta_detail`) untuk variasi cat metalik, *micro-normal* halus, garis celah panel pintu & trim bawah, cipratan *road grime* di bagian bawah bodi, dan *clearcoat* hujan.
+  - Menambahkan strip livery krem angkot Bandung (`livery_angkot = 1.0`) untuk angkot lalu lintas maupun angkot yang dikendarai tanpa menambah draw call.
+- **Dokumentasi**: diperbarui di `MATERIAL.md` dan `AGENTS.md`.
+- **Performa & Visual (`preview/.uji-malam/ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop, `--kamera-tetap`)**:
+
+  | Titik | BEFORE FPS / ms (p95 / max) | AFTER FPS / ms (p95 / max) | Draw / Objek (BEFORE → AFTER) |
+  |---|---:|---:|---|
+  | `awal` | 68,5 / 14,60 (15,42 / 15,96) | 66,5 / 15,05 (17,90 / 20,76) | 1116 / 2561 → 1116 / 2561 |
+  | `cyber_toko` | 69,2 / 14,46 (15,44 / 16,05) | 68,0 / 14,71 (15,73 / 17,87) | 913 / 2079 → 913 / 2079 |
+  | `warga` | 74,0 / 13,52 (14,40 / 14,88) | 72,8 / 13,73 (14,63 / 14,97) | 811 / 1908 → 811 / 1908 |
+  | `kendaraan` | 66,2 / 15,10 (15,96 / 17,03) | 65,8 / 15,19 (16,00 / 17,41) | 1349 / 2899 → 1349 / 2899 |
+
+- Nol error/warning shader atau GPU di `preview/overhaul-kendaraan/sesudah.log`, seluruh 4 titik lolos **≥ 60 FPS** pada preset Sedang 1920×1080.
+- Kolase perbandingan Before vs After tersedia di `preview/overhaul-kendaraan/banding_before_after.png`. Menunggu review pengguna sebelum lanjut ke upgrade geometri & material NPC warga. Belum commit/push.
+
 ## Overhaul Grafik Tahap 4 — Detail Material Musuh/NPC & VFX Tempur Sinematik (siap dicek) — 16 Desember 2026
 
 - **Detail Material Musuh (`komponen/musuh_cyber.gd`)**:
