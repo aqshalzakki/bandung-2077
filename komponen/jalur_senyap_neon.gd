@@ -7,6 +7,7 @@ extends Node3D
 @export var panjang := 3.0
 @export var tinggi := 1.25
 var collision: Array[StaticBody3D] = []
+var _status_aktif := false
 
 func _ready() -> void:
 	var material := StandardMaterial3D.new()
@@ -65,3 +66,7 @@ func atur_aktif(aktif: bool) -> void:
 	visible = aktif
 	for badan in collision:
 		badan.collision_layer = 1 if aktif else 0
+	if _status_aktif != aktif:
+		_status_aktif = aktif
+		if is_inside_tree():
+			get_tree().call_group("navigasi_braga", "rebake")

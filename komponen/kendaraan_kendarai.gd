@@ -547,7 +547,7 @@ func _process(_dt: float) -> void:
 	if dikendarai and jenis <= 1 and transisi == Transisi.DIAM and kurir != null:
 		if jenis == 1:
 			kursi.position.z = -0.14 + minf(absf(sudut_stang) * 0.20, 0.135)
-		kurir.global_transform = kursi.global_transform
+		kurir.global_transform = transform_kursi()
 		kurir.velocity = Vector3.ZERO
 		terapkan_pose_duduk(1.0, clampf(sudut_stang / 0.55, -1.0, 1.0), clampf(-visual.rotation.z / 0.40, -1.0, 1.0))
 
@@ -644,11 +644,11 @@ func naik() -> void:
 	kurir.model.rotation = Vector3.ZERO
 	if kurir.tree != null:
 		kurir.tree.active = false
-	asal_tf = kurir.global_transform
+	asal_tf = Transform3D(kurir.global_basis.orthonormalized(), kurir.global_position)
 	if jenis == 1:
 		kursi.position.z = -0.14
 	sisi_naik = 1.0 if to_local(asal_tf.origin).x >= 0.0 else -1.0
-	tujuan_tf = kursi.global_transform
+	tujuan_tf = transform_kursi()
 	if jenis == 0:
 		siapkan_pose_mobil()
 	dur_transisi = 0.90 if jenis <= 1 else 0.55
@@ -697,7 +697,7 @@ func turun() -> void:
 		lampu_sorot.visible = false
 	if jenis != 1:
 		bunyikan_sfx(SUARA_PINTU, -21.0, 1.12)
-	asal_tf = kursi.global_transform
+	asal_tf = transform_kursi()
 	tujuan_tf = Transform3D(Basis(Vector3.UP, rotation.y + PI), keluar)
 	kurir.visible = true
 	kurir.model.visible = true
@@ -767,7 +767,7 @@ func proses_transisi(dt: float) -> void:
 				kurir.visible = false
 				kurir.process_mode = Node.PROCESS_MODE_DISABLED
 			else:
-				kurir.global_transform = kursi.global_transform
+				kurir.global_transform = transform_kursi()
 				terapkan_pose_duduk(1.0)
 	elif transisi == Transisi.TURUN:
 		if jenis != 1:
@@ -812,6 +812,9 @@ func indeks_tulang(nama: String) -> int:
 		indeks_pose[nama] = kurir_skel.find_bone(nama)
 	return int(indeks_pose[nama])
 
+func transform_kursi() -> Transform3D:
+	return Transform3D(kursi.global_basis.orthonormalized(), kursi.global_position)
+
 func siapkan_pose_mobil() -> void:
 	if kurir_skel == null:
 		return
@@ -820,7 +823,7 @@ func siapkan_pose_mobil() -> void:
 	for i in kurir_skel.get_bone_count():
 		pose_mobil_asal.append(kurir_skel.get_bone_pose_rotation(i))
 	var tf := kurir.global_transform
-	kurir.global_transform = kursi.global_transform
+	kurir.global_transform = transform_kursi()
 	terapkan_pose_duduk(1.0)
 	for i in kurir_skel.get_bone_count():
 		pose_mobil_duduk.append(kurir_skel.get_bone_pose_rotation(i))
@@ -828,15 +831,14 @@ func siapkan_pose_mobil() -> void:
 	kurir.global_transform = tf
 
 func interpolasi_basis_pose(a: Basis, b: Basis, bobot: float) -> Basis:
-	# Bodi rusak dapat memberi kursi skala nonuniform. Pisahkan skala sebelum
-	# slerp rotasi supaya konversi Quaternion tidak memakai basis yang berskala.
-	var rotasi := a.orthonormalized().slerp(b.orthonormalized(), bobot)
-	return rotasi * Basis.from_scale(a.get_scale().lerp(b.get_scale(), bobot))
+	# Jaga basis selalu orthonormal agar SpringArm3D kurir tidak mengirim skala
+	# non-uniform dari bodi rusak ke Jolt Physics cast_motion.
+	return a.orthonormalized().slerp(b.orthonormalized(), bobot)
 
 func pose_transisi_mobil(u: float, masuk: bool) -> void:
 	var t := u if masuk else 1.0 - u
 	var luar := asal_tf if masuk else tujuan_tf
-	var duduk := kursi.global_transform
+	var duduk := transform_kursi()
 	# Merendah di luar bukaan, baru bergeser ke dalam setelah kepala muat.
 	var samping := visual.to_global(Vector3(sisi_naik * 1.02, kursi.position.y, kursi.position.z))
 	var rendahkan := smoothstep(0.08, 0.43, t)
@@ -851,7 +853,7 @@ func pose_transisi_mobil(u: float, masuk: bool) -> void:
 func pose_transisi_motor(u: float, naik_motor: bool) -> void:
 	var t := u if naik_motor else 1.0 - u
 	var lantai := asal_tf.origin if naik_motor else tujuan_tf.origin
-	var sadel := kursi.global_transform
+	var sadel := transform_kursi()
 	var samping := to_global(Vector3(sisi_naik * 0.62, 0.0, -0.14))
 	samping.y = lantai.y
 	var mendekat := smoothstep(0.0, 0.30, t)
@@ -1154,7 +1156,7 @@ func proses_mengemudi(dt: float) -> void:
 	arm_cam.rotation.x = cam_pitch
 
 	if jenis <= 1:
-		kurir.global_transform = kursi.global_transform
+		kurir.global_transform = transform_kursi()
 		kurir.velocity = Vector3.ZERO
 		terapkan_pose_duduk(1.0, clampf(sudut_stang / 0.55, -1.0, 1.0), clampf(-visual.rotation.z / 0.40, -1.0, 1.0))
 	else:

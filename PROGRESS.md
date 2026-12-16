@@ -1,5 +1,84 @@
 # Progres malam — Bandung 2077
 
+## Tahap 2 — Recast Navigation & Fix Jolt `cast_motion` (siap dicek) — 16 Desember 2026
+
+- **Fix Jolt `cast_motion` (`komponen/kendaraan_kendarai.gd`)**: `kursi`
+  menjadi child dari `visual` yang dapat memiliki skala non-uniform saat
+  bodi rusak. Kini `transform_kursi()` menormalisasi basis dengan
+  `.orthonormalized()` dan `interpolasi_basis_pose()` mengembalikan rotasi
+  orthonormal tanpa skala, sehingga `SpringArm3D` kurir selalu berskala
+  `(1, 1, 1)`. Error `cast_motion` hilang total (`0` kemunculan di seluruh
+  uji kendaraan).
+- **Recast Navigation (`komponen/navigasi_braga.gd`, `Braga.tscn`)**:
+  `NavigasiBraga` (`NavigationRegion3D`) ditambahkan di bawah `Peta` dan
+  melakukan bake async pada `AABB(-8, -0.5, -28)`..`(28, 4.0, 32)` (Gang
+  Pertama, Simpang, Jalan Braga, Gang Kedua) dengan `cell_size = 0.125`,
+  `cell_height = 0.125`, `agent_radius = 0.375`, `agent_height = 1.75`,
+  `agent_max_climb = 0.25`. Mengaktifkan ulang sinkronisasi peta dan
+  menghasilkan **339 poligon** tanpa warning Recast.
+- **Integrasi AI & Cover Dinamis**:
+  - `komponen/jalur_senyap_neon.gd` memicu `rebake` pada grup
+    `"navigasi_braga"` saat panel cover `JalurSenyapNeon` diaktifkan/dimatikan.
+  - `komponen/navigasi_penjaga.gd` memprioritaskan Recast
+    `NavigationServer3D.map_get_path` (dengan validasi sweep kapsul terhadap
+    kendaraan dinamis) dan fallback ke graf `AStar3D` lokal bila NavMesh
+    belum siap/terhalang kendaraan.
+  - `komponen/musuh_cyber.gd` (`arah_gerak_tempur`) kini memakai rute Recast
+    saat musuh tempur darat terhalang rintangan.
+- **Uji Khusus & Regresi (`--headless --fixed-fps 60`)**:
+  - `preview/tahap2-recast/uji_recast.gd` lolos `HASIL gagal=0`: bake async
+    339 poligon, rute lintas Gang Braga → Jalan Braga (`size=40, sumber=recast`),
+    dan rebake pasca cover aktif mengitari ujung cover ke belakang panel servis
+    (`size=29, sumber=recast`).
+  - Seluruh 8 uji regresi di `preview/tahap2-recast/regresi.log` lolos
+    `gagal=0`, `EXIT=0`, dan `0` error `cast_motion`: `uji_kendarai_osm`
+    (normal, `--lintas-cepat`, `--batas-laju`), `uji_regresi_kendaraan_senyap`,
+    `uji_senyap_neon`, `uji_combat_tahap2`, `uji_crouch_mixamo -- --tanpa-senjata`,
+    dan `uji_regresi_shooter_senyap`.
+- **Performa & Visual (`ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop)**:
+
+  | Titik | Sebelum (Tahap 1) FPS / ms | Sesudah Tahap 2 FPS / ms (max) | Frame >16,67 ms |
+  |---|---:|---:|---:|
+  | `awal` | 75,9 / 13,18 | 75,8 / 13,20 (15,55) | 0 |
+  | `cyber_toko` | 86,7 / 11,54 | 87,2 / 11,46 (15,86) | 0 |
+  | `kendaraan` | 81,8 / 12,23 | 81,8 / 12,22 (15,57) | 0 |
+
+- Screenshot di `preview/tahap2-recast/sesudah_*.png` dan log di
+  `preview/tahap2-recast/`. Berhenti untuk review pengguna sebelum Tahap 3
+  (Audit `meshoptimizer` + `FastNoiseLite`). Belum commit/push.
+
+## Tahap 1 — Jolt Physics (siap dicek) — 16 Desember 2026
+
+- Pemeriksaan awal `preview/tahap1-jolt/cek_jolt.gd` menunjukkan sebelumnya
+  `physics/3d/physics_engine` bernilai `DEFAULT` dengan backend runtime
+  `GodotPhysicsDirectSpaceState3D`.
+- `project.godot` kini mengaktifkan `[physics]` `3d/physics_engine="Jolt Physics"`
+  secara eksplisit; verifikasi ulang mencatat `JoltPhysicsDirectSpaceState3D`
+  dan `ClassDB.class_exists("JoltPhysicsServer3D") = true`.
+- Seluruh 9 uji regresi fisika headless (`--fixed-fps 60`) lolos `gagal=0`
+  dan `EXIT=0`: `uji_kendarai_osm` (normal, `--lintas`, `--lintas-cepat`,
+  `--batas-laju`), `uji_gameplay_osm`, `uji_crouch_mixamo -- --tanpa-senjata`,
+  `uji_senyap_neon`, `uji_regresi_kendaraan_senyap`, dan
+  `uji_regresi_shooter_senyap`.
+- Catatan log Jolt: saat transisi turun `MobilBraga` dalam uji kendaraan,
+  Jolt mencetak error `cast_motion` karena `ShapeCast3D` menerima skala
+  non-uniform sesaat (`(1.01, 0.9798, 0.9402)` → dibulatkan Jolt); tidak
+  memengaruhi hasil uji atau posisi turun.
+- Perbandingan render `ukur_malam.gd` (Sedang 1920×1080, Forward+, RTX 3050
+  Laptop, sampel 3 detik per titik):
+
+  | Titik | Sebelum FPS / ms (max) | Sesudah Jolt FPS / ms (max) | Frame >16,67 ms |
+  |---|---:|---:|---:|
+  | `awal` | 76,2 / 13,12 (16,05) | 75,9 / 13,18 (14,89) | 0 → 0 |
+  | `cyber_toko` | 87,4 / 11,44 (18,11) | 86,7 / 11,54 (15,52) | 2 → 0 |
+  | `kendaraan` | 82,0 / 12,20 (15,09) | 81,8 / 12,23 (16,35) | 0 → 0 |
+
+- Semua rerata >60 FPS dan 0 frame >16,67 ms setelah Jolt aktif. Bukti log
+  dan screenshot ada di `preview/tahap1-jolt/` (`sebelum__*.png`,
+  `sesudah__*.png`, `sebelum.log`, `sesudah.log`, `regresi_*.log`).
+- Berhenti untuk review pengguna sebelum lanjut ke Tahap 2 (Recast Navigation
+  bawaan Godot). Belum commit/push.
+
 ## Perbaikan crouch tanpa senjata — 16 Desember 2026
 
 - Penyebab tangan tetap membidik: pose tersebut sudah ada dalam sumber

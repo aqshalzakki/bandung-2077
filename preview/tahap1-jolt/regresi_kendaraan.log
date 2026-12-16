@@ -1,0 +1,544 @@
+
+=== uji_kendarai_osm ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK MotorBraga naik dan pakai kamera kendaraan
+OK MotorBraga bergerak 28.9 m dengan roda menyentuh jalan, y bodi -0.11
+OK MotorBraga rem sebelum turun
+OK MotorBraga keluar dan kembali ke kamera kurir
+OK MotorBraga turun di permukaan
+OK MobilBraga naik dan pakai kamera kendaraan
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+OK MobilBraga bergerak 34.8 m dengan roda menyentuh jalan, y bodi -0.09
+OK MobilBraga rem sebelum turun
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.009911, 0.979988, 0.940717) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976872, 0.976872, 0.976872).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.009642, 0.980531, 0.942324) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.977499, 0.977499, 0.977499).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.009217, 0.981389, 0.944867) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.978491, 0.978491, 0.978491).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.008659, 0.982515, 0.948206) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.979793, 0.979793, 0.979793).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.007992, 0.983863, 0.952198) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.981351, 0.981351, 0.981351).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.007239, 0.985383, 0.956704) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.983108, 0.983108, 0.983108).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.006423, 0.987030, 0.961583) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.985012, 0.985012, 0.985012).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.005569, 0.988755, 0.966694) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.987006, 0.987006, 0.987006).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.004699, 0.990511, 0.971897) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.989036, 0.989036, 0.989036).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.003837, 0.992251, 0.977051) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.991046, 0.991046, 0.991046).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.003007, 0.993927, 0.982016) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.992983, 0.992983, 0.992983).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+OK MobilBraga keluar dan kembali ke kamera kurir
+OK MobilBraga turun di permukaan
+HASIL gagal=0
+EXIT=0
+=== uji_kendarai_osm_lintas ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK MotorBraga naik dan pakai kamera kendaraan
+OK MotorBraga bergerak 28.9 m dengan roda menyentuh jalan, y bodi -0.11
+OK MotorBraga melewati batas chunk z 120
+OK MotorBraga rem sebelum turun
+OK MotorBraga keluar dan kembali ke kamera kurir
+OK MotorBraga turun di permukaan
+OK MobilBraga naik dan pakai kamera kendaraan
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+OK MobilBraga bergerak 34.8 m dengan roda menyentuh jalan, y bodi -0.09
+OK MobilBraga melewati batas chunk z 120
+OK MobilBraga rem sebelum turun
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.010000, 0.979808, 0.940184) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976664, 0.976664, 0.976664).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.009911, 0.979988, 0.940717) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.976872, 0.976872, 0.976872).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.009642, 0.980531, 0.942324) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.977499, 0.977499, 0.977499).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.009217, 0.981389, 0.944868) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.978491, 0.978491, 0.978491).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.008659, 0.982515, 0.948206) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.979793, 0.979793, 0.979793).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.007992, 0.983862, 0.952198) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.981351, 0.981351, 0.981351).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.007239, 0.985383, 0.956704) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.983109, 0.983109, 0.983109).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.006423, 0.987030, 0.961583) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.985012, 0.985012, 0.985012).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.005569, 0.988755, 0.966694) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.987006, 0.987006, 0.987006).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.004699, 0.990511, 0.971897) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.989036, 0.989036, 0.989036).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.003837, 0.992251, 0.977051) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.991046, 0.991046, 0.991046).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+ERROR: cast_motion (maybe from ShapeCast3D?) was passed an invalid transform. A scale of (1.003007, 0.993927, 0.982016) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.992984, 0.992984, 0.992984).
+   at: cast_motion (modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d.cpp:645)
+OK MobilBraga keluar dan kembali ke kamera kurir
+OK MobilBraga turun di permukaan
+HASIL gagal=0
+WARNING: 30 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 7 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT=0
+=== uji_kendarai_osm_lintas_cepat ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK MotorBraga naik dan pakai kamera kendaraan
+OK MotorBraga bergerak 21.3 m dengan roda menyentuh jalan, y bodi -0.11
+OK MotorBraga melewati batas chunk z 120
+OK MotorBraga rem sebelum turun
+OK MotorBraga keluar dan kembali ke kamera kurir
+OK MotorBraga turun di permukaan
+OK MobilBraga naik dan pakai kamera kendaraan
+OK MobilBraga bergerak 20.3 m dengan roda menyentuh jalan, y bodi -0.07
+OK MobilBraga melewati batas chunk z 120
+OK MobilBraga rem sebelum turun
+OK MobilBraga keluar dan kembali ke kamera kurir
+OK MobilBraga turun di permukaan
+HASIL gagal=0
+WARNING: 23 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 7 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT=0
+=== uji_kendarai_osm_batas_laju ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK Mobil gas penuh 58.4 km/j dengan batas 61.2 km/j
+OK Mobil kembali ke batas setelah didorong
+OK Mobil berhenti dan turun dari laju tinggi
+OK Motor gas penuh 61.1 km/j dengan batas 64.8 km/j
+OK Motor kembali ke batas setelah didorong
+OK Motor berhenti dan turun dari laju tinggi
+OK Angkot gas penuh 50.8 km/j dengan batas 53.3 km/j
+OK Angkot kembali ke batas setelah didorong
+OK Angkot berhenti dan turun dari laju tinggi
+HASIL gagal=0
+EXIT=0
+=== uji_gameplay_osm ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK Pot dan peti tersedia di plaza aktif
+OK MobilBraga sentuhan ringan tidak merusak
+OK MobilBraga tingkat 1
+OK MobilBraga tingkat 2
+OK MobilBraga tingkat 3
+OK MobilBraga asap dan lampu rusak
+OK MotorBraga sentuhan ringan tidak merusak
+OK MotorBraga tingkat 1
+OK MotorBraga tingkat 2
+OK MotorBraga tingkat 3
+OK MotorBraga asap dan lampu rusak
+OK Benturan dengan mobil memecahkan pot plaza
+OK Benturan dengan motor memecahkan peti plaza
+OK Pool pecahan dipakai di game utama
+OK Efek tampil ketika diaktifkan
+OK Mematikan efek membersihkan genangan aktif
+OK Darah mati tanpa mematikan pemicu audio
+OK Serpihan kembali ke pool setelah 10 detik
+HASIL gagal=0
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT=0

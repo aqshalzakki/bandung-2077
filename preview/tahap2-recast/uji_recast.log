@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK Node NavigasiBraga tersedia di Braga.tscn
+OK NavMesh Recast selesai dibake async
+RECAST_POLIGON=339
+OK NavMesh Recast memiliki >50 poligon (339)
+RUTE_LINTAS size=40 sumber=recast
+OK Rute Gang->Jalan Braga memakai Recast
+OK JalurSenyapNeon ditemukan
+OK NavMesh Recast selesai rebake setelah cover aktif
+RUTE_COVER size=29 sumber=recast titik=[(20.1, 0.25, 3.5), (20.32146, 0.25, 6.347275), (20.34099, 0.25, 6.598374), (20.34232, 0.25, 6.615577), (20.34878, 0.25, 6.698658), (20.42083, 0.25, 7.625), (20.42549, 0.25, 7.684853), (20.46452, 0.25, 8.186677), (20.625, 0.25, 10.25), (20.77535, 0.25, 11.52797), (20.83296, 0.25, 12.0177), (20.90369, 0.25, 12.61885), (21.02862, 0.25, 13.68072), (21.07861, 0.25, 14.10567), (21.375, 0.25, 16.625), (21.375, 0.25, 16.625), (21.375, 0.25, 16.625), (21.625, 0.25, 16.875), (21.625, 0.25, 16.875), (22.25, 0.25, 16.875), (22.5, 0.25, 16.625), (22.84483, 0.25, 15.76293), (22.86842, 0.25, 15.70395), (23.0, 0.25, 15.375), (23.0, 0.25, 14.625), (23.0, 0.25, 5.375), (23.0, 0.25, 4.625), (23.0, 0.25, 4.625), (22.85, 0.25, 3.5)]
+OK Recast mengitari ujung cover ke belakang panel servis
+HASIL gagal=0
+WARNING: 30 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

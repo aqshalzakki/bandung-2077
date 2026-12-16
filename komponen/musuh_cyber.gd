@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## Model taktis berlapis dengan animasi langkah/lengan, raycast tembok untuk peluru,
 ## headshot/crit, hit-flash, stagger, EMP/Api, dan telegraph serangan.
 
+const NAV_RECAST := preload("res://komponen/navigasi_penjaga.gd")
+
 signal tumbang(musuh: Node3D, posisi: Vector3, tipe: int)
 signal kena_tembak(titik: Vector3, damage: int, kritis: bool)
 
@@ -51,6 +53,9 @@ var waktu_tumbang := 0.0
 var arah_jatuh := Vector3.BACK
 
 var proyektil: Array[Dictionary] = []
+var _jalur_nav := PackedVector3Array()
+var _idx_nav := 1
+var _jeda_nav := 0.0
 
 func _ready() -> void:
 	collision_layer = 4
@@ -458,7 +463,21 @@ func perbarui_kewaspadaan(_dt: float, asal_mata: Vector3, target_dada: Vector3, 
 		aggro = true
 	return false
 
-func arah_gerak_tempur(gerak: Vector3, _dt: float) -> Vector3:
+func arah_gerak_tempur(gerak: Vector3, dt: float) -> Vector3:
+	if tipe == Tipe.DRONE or gerak.length_squared() < 0.01 or kurir == null:
+		return gerak
+	_jeda_nav -= dt
+	if test_move(global_transform.translated(Vector3.UP * 0.02), gerak.normalized() * 0.85):
+		if _jeda_nav <= 0.0 or _idx_nav >= _jalur_nav.size():
+			_jalur_nav = NAV_RECAST.rute(self, kurir.global_position)
+			_idx_nav = 1
+			_jeda_nav = 0.6
+		while _idx_nav < _jalur_nav.size() and global_position.distance_to(_jalur_nav[_idx_nav]) < 0.45:
+			_idx_nav += 1
+		if _idx_nav < _jalur_nav.size():
+			var arah_nav := (_jalur_nav[_idx_nav] - global_position).slide(Vector3.UP)
+			if arah_nav.length_squared() > 0.001:
+				return arah_nav.normalized() * laju_gerak
 	return gerak
 
 func titik_bidik_kurir() -> Vector3:

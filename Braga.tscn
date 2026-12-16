@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://gang.gd" id="1"]
 [ext_resource type="Script" path="res://kurir.gd" id="2"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://ui/menu_cyber.gd" id="12"]
 [ext_resource type="Script" path="res://komponen/zona_konflik_braga.gd" id="13"]
 [ext_resource type="Script" path="res://komponen/sistem_gig.gd" id="14"]
+[ext_resource type="Script" path="res://komponen/navigasi_braga.gd" id="15"]
 
 [sub_resource type="BoxShape3D" id="Pengaman"]
 size = Vector3(60, 1, 70)
@@ -166,6 +167,9 @@ script = ExtResource("9")
 [node name="ChunkJalanBraga" parent="Peta" instance=ExtResource("6")]
 
 [node name="ChunkGangKedua" parent="Peta" instance=ExtResource("7")]
+
+[node name="NavigasiBraga" type="NavigationRegion3D" parent="Peta"]
+script = ExtResource("15")
 
 [node name="MinimapHUD" type="CanvasLayer" parent="."]
 script = ExtResource("10")
