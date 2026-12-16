@@ -1,6 +1,11 @@
 # Progres — Bandung 2077
 
-**Status Terkini (16 Desember 2026):** Overhaul Grafik Tahap 1–4, perapihan `karakter/` lama, shader bodi kendaraan (`bodi_kendaraan.gdshader`), upgrade geometri & material NPC (`npc_warga.glb` + `npc_warga.gdshader`), uji regresi 5 skrip (`EXIT=0`), serta dekorasi penuh `ChunkGangKedua` & `ChunkSimpang` standar Gang Braga telah selesai (≥ 60 FPS pada preset *Sedang* `1920×1080`). Riwayat progres lama diarsipkan utuh di [`docs/arsip/PROGRESS_ARSIP_2026-12.md`](docs/arsip/PROGRESS_ARSIP_2026-12.md).
+**Status Terkini (16 Desember 2026):** Overhaul Grafik Tahap 1–4, perapihan `karakter/` lama, shader bodi kendaraan (`bodi_kendaraan.gdshader`), upgrade geometri & material NPC (`npc_warga.glb` + `npc_warga.gdshader`), uji regresi 5 skrip (`EXIT=0`), dekorasi penuh `ChunkGangKedua` & `ChunkSimpang` standar Gang Braga, serta Layar Kredit & Lisensi di menu telah selesai (≥ 60 FPS pada preset *Sedang* `1920×1080`). Riwayat progres lama diarsipkan utuh di [`docs/arsip/PROGRESS_ARSIP_2026-12.md`](docs/arsip/PROGRESS_ARSIP_2026-12.md).
+
+## Layar Kredit & Lisensi Aset di Menu (siap dicek) — 16 Desember 2026
+
+- **`ui/menu_cyber.gd`**: menambahkan `ModeMenu.KREDIT`, tombol `▸ KREDIT & LISENSI` pada Menu Utama & Menu Pause, serta `PanelKredit` (`ScrollContainer` + tombol `◂ KEMBALI` & dukungan `Esc`) yang menampilkan atribusi Godot 4.8, Meshy 6 Lite (CC BY 4.0), Poly Haven & trotoar (CC0 1.0), OpenStreetMap (ODbL), Audio CC0 1.0, dan Google Fonts (SIL OFL 1.1).
+- **Verifikasi**: `preview/.uji-malam/uji_ui_cyber.gd` lolos `gagal=0`, `EXIT=0`; screenshot di `preview/menu-kredit/layar_kredit.png`.
 
 ## Dekorasi Penuh ChunkSimpang Standar Gang Braga (siap dicek) — 16 Desember 2026
 

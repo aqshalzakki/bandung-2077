@@ -6,10 +6,11 @@ const TEMA := preload("res://ui/tema_cyber.gd")
 const PANEL := preload("res://ui/panel_chamfer.gd")
 const TOMBOL := preload("res://ui/tombol_cyber.gd")
 
-enum ModeMenu { TUTUP, UTAMA, PAUSE, PENGATURAN }
+enum ModeMenu { TUTUP, UTAMA, PAUSE, PENGATURAN, KREDIT }
 
 var mode := ModeMenu.TUTUP
 var asal_pengaturan := ModeMenu.UTAMA
+var asal_kredit := ModeMenu.UTAMA
 var tema: Theme
 var latar: ColorRect
 var pembungkus: CenterContainer
@@ -17,10 +18,12 @@ var pembungkus: CenterContainer
 var panel_utama: MarginContainer
 var panel_pause: MarginContainer
 var panel_pengaturan: MarginContainer
+var panel_kredit: MarginContainer
 
 var tombol_mulai: Button
 var tombol_lanjutkan: Button
 var tombol_kembali: Button
+var tombol_kembali_kredit: Button
 
 var grup_skala: Array[Button] = []
 var grup_kualitas: Array[Button] = []
@@ -72,6 +75,7 @@ func _ready() -> void:
 	bangun_menu_utama()
 	bangun_menu_pause()
 	bangun_pengaturan()
+	bangun_kredit()
 
 	var tanpa_menu := get_tree().get_script() != null or "--tanpa-menu" in OS.get_cmdline_user_args()
 	if tanpa_menu:
@@ -145,13 +149,18 @@ func bangun_menu_utama() -> void:
 	t_set.pressed.connect(func(): buka_pengaturan(ModeMenu.UTAMA))
 	vbox.add_child(t_set)
 
+	var t_kredit := TOMBOL.new("▸  KREDIT & LISENSI")
+	t_kredit.custom_minimum_size = Vector2(280, 42)
+	t_kredit.pressed.connect(func(): buka_kredit(ModeMenu.UTAMA))
+	vbox.add_child(t_kredit)
+
 	var t_keluar := TOMBOL.new("▸  KELUAR")
 	t_keluar.aksen = TEMA.MAGENTA
 	t_keluar.custom_minimum_size = Vector2(280, 42)
 	t_keluar.pressed.connect(func(): get_tree().quit())
 	vbox.add_child(t_keluar)
 
-	kaitkan_vertikal([tombol_mulai, t_set, t_keluar])
+	kaitkan_vertikal([tombol_mulai, t_set, t_kredit, t_keluar])
 
 	var kaki := Label.new()
 	kaki.theme_type_variation = &"DataKecil"
@@ -202,6 +211,11 @@ func bangun_menu_pause() -> void:
 	t_set.pressed.connect(func(): buka_pengaturan(ModeMenu.PAUSE))
 	vbox.add_child(t_set)
 
+	var t_kredit := TOMBOL.new("▸  KREDIT & LISENSI")
+	t_kredit.custom_minimum_size = Vector2(280, 42)
+	t_kredit.pressed.connect(func(): buka_kredit(ModeMenu.PAUSE))
+	vbox.add_child(t_kredit)
+
 	var t_utama := TOMBOL.new("▸  MENU UTAMA")
 	t_utama.aksen = TEMA.KUNING
 	t_utama.custom_minimum_size = Vector2(280, 42)
@@ -214,7 +228,7 @@ func bangun_menu_pause() -> void:
 	t_keluar.pressed.connect(func(): get_tree().quit())
 	vbox.add_child(t_keluar)
 
-	kaitkan_vertikal([tombol_lanjutkan, t_set, t_utama, t_keluar])
+	kaitkan_vertikal([tombol_lanjutkan, t_set, t_kredit, t_utama, t_keluar])
 
 func bangun_pengaturan() -> void:
 	panel_pengaturan = PANEL.new()
@@ -284,6 +298,79 @@ func bangun_pengaturan() -> void:
 	tombol_kembali.focus_neighbor_top = (grup_hujan[0] as Control).get_path()
 	tombol_kembali.focus_neighbor_bottom = (grup_skala[0] as Control).get_path()
 
+func bangun_kredit() -> void:
+	panel_kredit = PANEL.new()
+	panel_kredit.name = "PanelKredit"
+	panel_kredit.potong = 16.0
+	panel_kredit.tebal_tepi = 1.5
+	panel_kredit.aksen_kiri = true
+	panel_kredit.warna_tepi = TEMA.CYAN
+	panel_kredit.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel_kredit.aturlah_margin(30, 30, 24, 24)
+	panel_kredit.visible = false
+	pembungkus.add_child(panel_kredit)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel_kredit.add_child(vbox)
+
+	var sub := Label.new()
+	sub.theme_type_variation = &"DataKecil"
+	sub.add_theme_color_override("font_color", TEMA.CYAN)
+	sub.text = "ATRIBUSI ASET // LISENSI OFFLINE"
+	vbox.add_child(sub)
+
+	var jdl := Label.new()
+	jdl.theme_type_variation = &"JudulCyber"
+	jdl.add_theme_color_override("font_color", TEMA.TEKS)
+	jdl.text = "KREDIT // 2077"
+	vbox.add_child(jdl)
+
+	var garis := ColorRect.new()
+	garis.color = Color(TEMA.CYAN, 0.45)
+	garis.custom_minimum_size = Vector2(0, 1)
+	vbox.add_child(garis)
+
+	var gulir := ScrollContainer.new()
+	gulir.custom_minimum_size = Vector2(560, 320)
+	gulir.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(gulir)
+
+	var daftar := VBoxContainer.new()
+	daftar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	daftar.add_theme_constant_override("separation", 10)
+	gulir.add_child(daftar)
+
+	var entri := [
+		["ENGINE & PEMBUATAN", "Godot Engine 4.8 (Forward+, Jolt Physics, GDScript) — Proyek Bandung 2077."],
+		["KARAKTER UTAMA (CC BY 4.0)", "Heroine 3D dihasilkan menggunakan Meshy 6 Lite (CC BY 4.0), dioptimasi & di-rig untuk game."],
+		["TEKSTUR PBR (CC0 1.0)", "Poly Haven (asphalt_02, brick_wall_001, concrete_wall_001, rusty_metal_06) serta tekstur trotoar Braga orisinal proyek (CC0)."],
+		["DATA PETA (ODbL)", "Data jalan, bangunan, dan taman Kota Bandung © OpenStreetMap contributors (openstreetmap.org/copyright)."],
+		["AUDIO & SFX (CC0 1.0)", "Joseph SARDIN, Axeline T., TinyWorlds, cinameng / James Gargette, DenisChardonnet, YCbCr, Kenney, rubberduck, alphatone, faxcorp, dan IENBA."],
+		["TIPOGRAFI (SIL OFL 1.1)", "Google Fonts — Rajdhani, Exo 2, Share Tech Mono, Chakra Petch, Josefin Sans, Oswald, Marcellus, dan Bebas Neue (disimpan lokal)."],
+	]
+	for item in entri:
+		var blok := VBoxContainer.new()
+		blok.add_theme_constant_override("separation", 2)
+		daftar.add_child(blok)
+
+		var kepala := Label.new()
+		kepala.theme_type_variation = &"DataKecil"
+		kepala.add_theme_color_override("font_color", TEMA.KUNING)
+		kepala.text = item[0]
+		blok.add_child(kepala)
+
+		var isi := Label.new()
+		isi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		isi.add_theme_color_override("font_color", TEMA.TEKS)
+		isi.text = item[1]
+		blok.add_child(isi)
+
+	tombol_kembali_kredit = TOMBOL.new("◂  KEMBALI")
+	tombol_kembali_kredit.custom_minimum_size = Vector2(220, 40)
+	tombol_kembali_kredit.pressed.connect(kembali_dari_kredit)
+	vbox.add_child(tombol_kembali_kredit)
+
 func tambah_baris_pilihan(induk: VBoxContainer, judul_baris: String, opsi: Array, aksi: Callable) -> Array[Button]:
 	var baris := HBoxContainer.new()
 	baris.add_theme_constant_override("separation", 12)
@@ -325,6 +412,7 @@ func buka_menu_utama() -> void:
 	panel_utama.visible = true
 	panel_pause.visible = false
 	panel_pengaturan.visible = false
+	panel_kredit.visible = false
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if hud_cyber != null:
@@ -335,6 +423,9 @@ func buka_menu_utama() -> void:
 
 func buka_pause() -> void:
 	if mode == ModeMenu.UTAMA:
+		return
+	if mode == ModeMenu.KREDIT:
+		kembali_dari_kredit()
 		return
 	if mode == ModeMenu.PENGATURAN:
 		kembali_dari_pengaturan()
@@ -348,6 +439,7 @@ func buka_pause() -> void:
 	panel_utama.visible = false
 	panel_pause.visible = true
 	panel_pengaturan.visible = false
+	panel_kredit.visible = false
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	tombol_lanjutkan.grab_focus()
@@ -359,6 +451,7 @@ func buka_pengaturan(asal := ModeMenu.UTAMA) -> void:
 	panel_utama.visible = false
 	panel_pause.visible = false
 	panel_pengaturan.visible = true
+	panel_kredit.visible = false
 	segarkan_pengaturan()
 	var idx_skala := clampi(int(kualitas.get("skala_teks_indeks")) if kualitas != null else 1, 0, maxi(0, grup_skala.size() - 1))
 	if not grup_skala.is_empty():
@@ -371,12 +464,31 @@ func kembali_dari_pengaturan() -> void:
 	else:
 		buka_menu_utama()
 
+func buka_kredit(asal := ModeMenu.UTAMA) -> void:
+	asal_kredit = asal
+	mode = ModeMenu.KREDIT
+	visible = true
+	panel_utama.visible = false
+	panel_pause.visible = false
+	panel_pengaturan.visible = false
+	panel_kredit.visible = true
+	if tombol_kembali_kredit != null:
+		tombol_kembali_kredit.grab_focus()
+
+func kembali_dari_kredit() -> void:
+	if asal_kredit == ModeMenu.PAUSE:
+		mode = ModeMenu.TUTUP
+		buka_pause()
+	else:
+		buka_menu_utama()
+
 func tutup_menu() -> void:
 	mode = ModeMenu.TUTUP
 	visible = false
 	panel_utama.visible = false
 	panel_pause.visible = false
 	panel_pengaturan.visible = false
+	panel_kredit.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if minimap_hud != null:
@@ -408,7 +520,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mode == ModeMenu.TUTUP:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		if mode == ModeMenu.PENGATURAN:
+		if mode == ModeMenu.KREDIT:
+			kembali_dari_kredit()
+		elif mode == ModeMenu.PENGATURAN:
 			kembali_dari_pengaturan()
 		elif mode == ModeMenu.PAUSE:
 			tutup_menu()
