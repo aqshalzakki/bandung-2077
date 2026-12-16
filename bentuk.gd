@@ -15,6 +15,8 @@ const FONT_POSTER := preload("res://assets/fonts/Oswald-Bold.ttf")
 const FONT_HERITAGE := preload("res://assets/fonts/Marcellus-Regular.ttf")
 const FONT_PAPAN := preload("res://assets/fonts/BebasNeue-Regular.ttf")
 const FONT_NEON := preload("res://assets/fonts/Rajdhani-Bold.ttf")
+const TEX_DETAIL_NOR := preload("res://textures/concrete_wall_001_nor_gl.jpg")
+const TEX_DETAIL_ROUGH := preload("res://textures/concrete_wall_001_Rough.jpg")
 
 # Dibagi semua Kit dan semua komponen (komponen/*.gd mewarisi skrip ini),
 # jadi mesh, material, dan font tidak terduplikasi antar scene.
@@ -35,8 +37,16 @@ func paint(hex_color: String, glow := 0.0) -> StandardMaterial3D:
 		var m = preload("res://material/Neon.tres").duplicate() if glow > 0 else StandardMaterial3D.new()
 		m.albedo_color = Color(hex_color)
 		if glow == 0:
-			m.metallic = 0.25
-			m.roughness = 0.39
+			m.metallic = 0.14
+			m.roughness = 0.76
+			m.roughness_texture = TEX_DETAIL_ROUGH
+			m.normal_enabled = true
+			m.normal_texture = TEX_DETAIL_NOR
+			m.normal_scale = 0.28
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = true
+			m.uv1_scale = Vector3(0.55, 0.55, 0.55)
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		if glow > 0:
 			m.set_meta("hue",hex_color)
 			m.set_meta("energy",glow)

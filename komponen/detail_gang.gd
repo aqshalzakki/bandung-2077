@@ -8,6 +8,7 @@ extends Node3D
 
 const Kit = preload("res://bentuk.gd")
 const BENDA = preload("res://material/benda.gdshader")
+const NOISE_DETAIL = preload("res://material/GenanganNoise.tres")
 const INTERIOR = preload("res://material/interior.gdshader")
 const POSTER = preload("res://material/poster.gdshader")
 const MOTOR = preload("res://komponen/Motor.tscn")
@@ -221,6 +222,7 @@ func material(glow: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = BENDA
 	m.set_shader_parameter("nyala", glow)
+	m.set_shader_parameter("peta_detail", NOISE_DETAIL)
 	return m
 
 func build():

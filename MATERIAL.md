@@ -34,10 +34,14 @@ Pada salinan proyek baru tanpa cache impor, jalankan Godot dengan `--headless --
 
 | Resource | Pemakaian | Sumber |
 |---|---|---|
-| material/benda.gdshader | Benda berulang (MultiMesh) dan kabel. Warna diambil dari instance color atau vertex color, lalu dikonversi sRGB ke linear. Uniform `nyala` memberi emisi (dipakai LED kecil, tanpa node lampu). `kasar` mengatur roughness. | Dibuat di proyek. |
+| material/benda.gdshader | Benda berulang (MultiMesh), fasad Art Deco, pilaster, lis, kerb, dan kabel. Warna diambil dari instance/vertex color (sRGB ke linear). Untuk non-emissive (`nyala <= 0.01`), memakai `peta_detail` (`material/GenanganNoise.tres` yang diikat di `komponen/detail_gang.gd`) secara world-space dominant-axis untuk tekstur mikro/makro weathering, variasi tone, ground grime di bagian bawah (`y = 0..1.45`), micro-normal bump halus, serta variasi roughness/specular untuk kilau basah hujan tanpa menambah draw call. Uniform `nyala` memberi emisi dan `kasar` mengatur roughness dasar. | Dibuat di proyek. |
 | material/poster.gdshader | Poster dan stiker prosedural pada QuadMesh MultiMesh. `INSTANCE_CUSTOM.x` memilih layout (0 acara, 1 garis, 2 "dicari" dengan sobekan nomor, 3 stiker bulat), `.y` seed variasi, `.z` warna kertas. Instance color menjadi warna aksen. Judul poster memakai Label3D. | Dibuat di proyek. Semua judul fiktif, bukan merek nyata. |
 
 Sejak dekorasi Jalan Braga, `benda.gdshader` juga dipakai gedung art deco: jenis `jendela` (material `redup`, `nyala` 0.9) untuk jendela menyala, `dinding` untuk pilaster, lis, kerb, saluran air, dan marka jalan, `benda` untuk bangku.
+
+### Overhaul Grafik Tahap 1 — Material Fasad & Props (16 Desember 2026)
+
+Selain upgrade pada `material/benda.gdshader` dan pengikatan `peta_detail` (`material/GenanganNoise.tres`) di `komponen/detail_gang.gd`, material dasar non-emissive (`glow == 0`) di `bentuk.gd` (`paint()`) juga diperbarui agar tidak lagi tampil plastik seragam: memakai peta normal dan kekasaran `textures/concrete_wall_001_nor_gl.jpg` serta `textures/concrete_wall_001_Rough.jpg` (Poly Haven CC0, world triplanar `uv1_scale = 0.55`, filter linear mipmap anisotropik) dengan `metallic = 0.14`, `roughness = 0.76`, dan `normal_scale = 0.28`.
 
 Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `komponen/detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") adalah scene `komponen/Motor.tscn` di depan toko 3.
 

@@ -1,5 +1,25 @@
 # Progres malam — Bandung 2077
 
+## Overhaul Grafik Tahap 1 — Upgrade Material Fasad & Props (siap dicek) — 16 Desember 2026
+
+- **Shader Fasad & Props (`material/benda.gdshader`, `komponen/detail_gang.gd`)**:
+  - `komponen/detail_gang.gd` mengikat `material/GenanganNoise.tres` ke uniform `peta_detail` pada `material()`.
+  - `material/benda.gdshader` kini menghitung proyeksi world-space dominant-axis (`wpos`, `wnorm`) untuk permukaan non-emissive (`nyala <= 0.01`): sampel makro/mikro untuk variasi tone plester/beton, *ground grime* pada bagian bawah dekat trotoar (`y = 0..1.45`), *micro-normal* bump halus, serta variasi `ROUGHNESS`/`SPECULAR` untuk kilau basah hujan pada permukaan atas dan bercak lembap tanpa menambah draw call.
+- **Material Dasar Non-Emissive (`bentuk.gd`)**:
+  - `paint()` untuk `glow == 0` diperbarui dari permukaan polos (`metallic = 0.25`, `roughness = 0.39`) menjadi material bertekstur beton world triplanar (`uv1_scale = 0.55`, filter anisotropik) menggunakan `textures/concrete_wall_001_nor_gl.jpg` (`normal_scale = 0.28`) dan `textures/concrete_wall_001_Rough.jpg` (`roughness = 0.76`, `metallic = 0.14`).
+- **Dokumentasi**: diperbarui di `MATERIAL.md`.
+- **Performa & Visual (`preview/.uji-malam/ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop, `--kamera-tetap`)**:
+
+  | Titik | BEFORE FPS / ms (p95 / max) | AFTER FPS / ms (p95 / max) | Draw / Objek (BEFORE → AFTER) |
+  |---|---:|---:|---|
+  | `awal` | 73,5 / 13,61 (14,79 / 15,22) | 69,2 / 14,44 (15,50 / 15,96) | 977 / 2067 → 977 / 2067 |
+  | `cyber_toko` | 84,3 / 11,86 (13,68 / 15,35) | 76,6 / 13,06 (14,21 / 16,72) | 415 / 1141 → 413 / 1129 |
+  | `art_deco_timur` | 82,1 / 12,18 (14,56 / 28,95) | 73,9 / 13,53 (15,60 / 34,52) | 1480 / 3060 → 1479 / 3059 |
+  | `warga` | 87,3 / 11,45 (12,87 / 15,28) | 80,6 / 12,40 (14,19 / 18,09) | 362 / 1283 → 362 / 1291 |
+
+- Nol error/warning shader atau GPU di `preview/overhaul-tahap1/sesudah.log`. Semua 4 titik tetap ≥ 60 FPS pada preset Sedang 1920×1080.
+- Kolase perbandingan Before vs After tersedia di `preview/overhaul-tahap1/banding_before_after.png` (catatan: pada `art_deco_timur`, karakter sempat terkena serangan musuh dan respawn ke Gang Braga baik pada BEFORE maupun AFTER). Menunggu review pengguna sebelum Overhaul Tahap 2. Belum commit/push.
+
 ## Tahap 5 — VFX Tempur `GPUParticles3D` (siap dicek) — 16 Desember 2026
 
 - **Sistem VFX Pooled (`komponen/vfx_tempur.gd`, `Braga.tscn`)**:
