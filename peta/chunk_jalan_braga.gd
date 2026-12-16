@@ -17,6 +17,7 @@ const MOTOR = preload("res://komponen/Motor.tscn")
 const DETAIL = preload("res://komponen/DetailGang.tscn")
 const ASPAL = preload("res://material/Aspal.tres")
 const BETON = preload("res://material/Beton.tres")
+const TROTOAR = preload("res://material/TrotoarBraga.tres")
 const UAP_BRAGA = preload("res://komponen/UapBraga.tscn")
 
 func _ready():
@@ -27,7 +28,7 @@ func _ready():
 	jalan.set_instance_shader_parameter("lembut_genangan", 1.0)
 	jalan.set_instance_shader_parameter("pantulan_blok_cyber", 1.0)
 	for x0 in [12.0, 22.0]:
-		lantai(x0, x0 + 2, -15, 30.5, 0.08, "6b6760").material_override = BETON
+		lantai(x0, x0 + 2, -15, 30.5, 0.08, "6b6760").material_override = TROTOAR
 	var marka = DETAIL.instantiate()
 	add_child(marka)
 	var f := Transform3D.IDENTITY

@@ -1,5 +1,38 @@
 # Progres malam — Bandung 2077
 
+## Tahap 4 — Workflow Tekstur PBR Material Maker (siap dicek) — 16 Desember 2026
+
+- **Template Material Maker (`tools/material_maker/trotoar_braga.ptex`)**:
+  menyiapkan graph `.ptex` valid (`bricks` 4×4 + `fbm2` mikro-grain & lembap +
+  `normal_map` OpenGL + `colorize` + `Material`) agar tekstur trotoar dapat
+  disunting/ekspor ulang kapan saja di Material Maker (`RodZill4/material-maker`).
+- **Generator PBR Offline & Aset 1K (`tools/buat_pbr_trotoar_braga.py`)**:
+  membake 3 peta seamless 1024×1024 orisinal proyek (seed `2077`):
+  `textures/trotoar_braga_albedo.png`, `textures/trotoar_braga_normal.png`
+  (OpenGL `+Y`), dan `textures/trotoar_braga_rough.png` (kering ~0,64–0,76,
+  nat ~0,88, bercak lembap hujan ~0,28), lalu diimpor ke Godot.
+- **Material & Pemasangan (`material/TrotoarBraga.tres`, `peta/chunk_jalan_braga.gd`)**:
+  memakai `StandardMaterial3D` world triplanar (`uv1_scale = 0.5`, sehingga
+  1 ubin = 50×50 cm, 4 ubin melintang selebar trotoar 2 m) pada trotoar barat
+  dan timur Jalan Braga menggantikan `Beton.tres`. Dokumentasi diperbarui di
+  `MATERIAL.md`.
+- **Uji Verifikasi (`preview/tahap4-material/uji_tahap4.gd`)**: lolos
+  `HASIL gagal=0` (`TrotoarBraga.tres` 3 tekstur 1024×1024, world triplanar,
+  terpasang di 2 trotoar `ChunkJalanBraga`).
+- **Performa & Visual (`ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop)**:
+
+  | Titik | FPS / ms (max) | Frame >16,67 ms |
+  |---|---:|---:|
+  | `awal` | 90,9 / 11,00 (18,49) | 1 |
+  | `cyber_toko` | 81,4 / 12,28 (21,69) | 5 |
+  | `warga` | 87,6 / 11,42 (16,05) | 0 |
+  | `kendaraan` | 77,2 / 12,95 (20,24) | 18 |
+
+- Nol error/warning shader di `preview/tahap4-material/fps.log`. Screenshot
+  di `preview/tahap4-material/sesudah_*.png` menampilkan pola tegel trotoar
+  yang proporsional dan memantulkan lampu toko/neon. Berhenti untuk review
+  pengguna sebelum Tahap 5 (Effekseer / upgrade VFX tempur). Belum commit/push.
+
 ## Tahap 3 — Audit `meshoptimizer` & `FastNoiseLite` (siap dicek) — 16 Desember 2026
 
 - **Audit `meshoptimizer` (`.import`)**: seluruh 11 aset 3D di `assets/`

@@ -1,0 +1,257 @@
+{
+	"connections": [
+		{
+			"from": "bricks_ubin",
+			"from_port": 0,
+			"to": "blend_tinggi",
+			"to_port": 0
+		},
+		{
+			"from": "fbm_batu",
+			"from_port": 0,
+			"to": "blend_tinggi",
+			"to_port": 1
+		},
+		{
+			"from": "blend_tinggi",
+			"from_port": 0,
+			"to": "normal_map",
+			"to_port": 0
+		},
+		{
+			"from": "bricks_ubin",
+			"from_port": 1,
+			"to": "colorize_ubin",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_ubin",
+			"from_port": 0,
+			"to": "blend_lembap_albedo",
+			"to_port": 0
+		},
+		{
+			"from": "fbm_lembap",
+			"from_port": 0,
+			"to": "blend_lembap_albedo",
+			"to_port": 1
+		},
+		{
+			"from": "fbm_lembap",
+			"from_port": 0,
+			"to": "colorize_rough",
+			"to_port": 0
+		},
+		{
+			"from": "blend_lembap_albedo",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 0
+		},
+		{
+			"from": "colorize_rough",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 2
+		},
+		{
+			"from": "normal_map",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 4
+		}
+	],
+	"label": "TrotoarBraga",
+	"name": "trotoar_braga",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"nodes": [
+		{
+			"export_paths": {
+				"Godot/Godot 4": "res://textures/trotoar_braga"
+			},
+			"name": "Material",
+			"node_position": {
+				"x": 580,
+				"y": 40
+			},
+			"parameters": {
+				"albedo_color": {
+					"a": 1,
+					"b": 1,
+					"g": 1,
+					"r": 1,
+					"type": "Color"
+				},
+				"ao": 1,
+				"depth_scale": 0.2,
+				"emission_energy": 0,
+				"metallic": 0,
+				"normal": 0.65,
+				"roughness": 1,
+				"size": 10,
+				"sss": 0
+			},
+			"type": "material"
+		},
+		{
+			"name": "bricks_ubin",
+			"node_position": {
+				"x": -340,
+				"y": -80
+			},
+			"parameters": {
+				"bevel": 0.035,
+				"columns": 4,
+				"corner": 0.02,
+				"mortar": 0.025,
+				"pattern": 0,
+				"repeat": 1,
+				"round": 0.01,
+				"row_offset": 0,
+				"rows": 4
+			},
+			"seed": 2077,
+			"type": "bricks"
+		},
+		{
+			"name": "fbm_batu",
+			"node_position": {
+				"x": -340,
+				"y": 140
+			},
+			"parameters": {
+				"folds": 0,
+				"iterations": 4,
+				"noise": 0,
+				"offset": 0,
+				"persistence": 0.5,
+				"scale_x": 16,
+				"scale_y": 16
+			},
+			"seed": 2077,
+			"type": "fbm2"
+		},
+		{
+			"name": "fbm_lembap",
+			"node_position": {
+				"x": -340,
+				"y": 320
+			},
+			"parameters": {
+				"folds": 0,
+				"iterations": 4,
+				"noise": 0,
+				"offset": 0,
+				"persistence": 0.48,
+				"scale_x": 3,
+				"scale_y": 3
+			},
+			"seed": 2078,
+			"type": "fbm2"
+		},
+		{
+			"name": "blend_tinggi",
+			"node_position": {
+				"x": -40,
+				"y": 40
+			},
+			"parameters": {
+				"amount": 0.14,
+				"blend_type": 0
+			},
+			"type": "blend"
+		},
+		{
+			"name": "normal_map",
+			"node_position": {
+				"x": 240,
+				"y": 120
+			},
+			"parameters": {
+				"amount": 1.1,
+				"buffer": 1,
+				"param2": 0,
+				"size": 10
+			},
+			"type": "normal_map"
+		},
+		{
+			"name": "colorize_ubin",
+			"node_position": {
+				"x": -40,
+				"y": -140
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"points": [
+						{
+							"a": 1,
+							"b": 0.34,
+							"g": 0.37,
+							"pos": 0,
+							"r": 0.39
+						},
+						{
+							"a": 1,
+							"b": 0.47,
+							"g": 0.5,
+							"pos": 1,
+							"r": 0.52
+						}
+					],
+					"type": "Gradient"
+				}
+			},
+			"type": "colorize"
+		},
+		{
+			"name": "blend_lembap_albedo",
+			"node_position": {
+				"x": 240,
+				"y": -100
+			},
+			"parameters": {
+				"amount": 0.28,
+				"blend_type": 2
+			},
+			"type": "blend"
+		},
+		{
+			"name": "colorize_rough",
+			"node_position": {
+				"x": 240,
+				"y": 280
+			},
+			"parameters": {
+				"gradient": {
+					"interpolation": 1,
+					"points": [
+						{
+							"a": 1,
+							"b": 0.74,
+							"g": 0.74,
+							"pos": 0,
+							"r": 0.74
+						},
+						{
+							"a": 1,
+							"b": 0.28,
+							"g": 0.28,
+							"pos": 1,
+							"r": 0.28
+						}
+					],
+					"type": "Gradient"
+				}
+			},
+			"type": "colorize"
+		}
+	],
+	"parameters": {},
+	"seed_int": 2077,
+	"type": "graph"
+}
