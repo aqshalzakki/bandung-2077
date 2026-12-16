@@ -14,7 +14,7 @@ Empat set tekstur 1K disimpan di `res://textures/`. Setiap set menggunakan tiga 
 
 ## Mengatur genangan
 
-Buka `material/Aspal.tres` di Inspector. Pada Shader Parameters, **Genangan** mengatur luas area berair. **Kekasaran Air** mengaburkan pantulan saat dinaikkan. **Riak** menambah variasi kecil pada arah pantulan. **Ukuran Meter** mengatur panjang satu pengulangan foto aspal.
+Buka `material/Aspal.tres` di Inspector. Pada Shader Parameters, **Genangan** mengatur luas area berair. **Skala Genangan** mengatur ukuran bentangan genangan dari `material/GenanganNoise.tres` (`NoiseTexture2D` 512×512 seamless berbasis `FastNoiseLite` OpenSimplex2 FBM 4 oktaf, `seed = 2077`). **Kekasaran Air** mengaburkan pantulan saat dinaikkan. **Riak** menambah variasi kecil pada arah pantulan (juga mengambil sampel dari `peta_genangan`). **Ukuran Meter** mengatur panjang satu pengulangan foto aspal.
 
 **WorldEnvironment → Environment → SSR** memantulkan neon yang terlihat kamera. Tiga ReflectionProbe di bawah **Pantulan** memberi pantulan perkiraan ketika sumber berada di luar layar. Setiap probe memakai box projection dan memperbarui tangkapannya sekali. Kurir ada pada render layer terpisah agar tidak tertinggal di tangkapan statis.
 

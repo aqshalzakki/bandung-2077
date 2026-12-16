@@ -1,0 +1,17 @@
+[gd_resource type="NoiseTexture2D" load_steps=2 format=3]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_genangan"]
+noise_type = 0
+seed = 2077
+frequency = 0.028
+fractal_type = 1
+fractal_octaves = 4
+fractal_lacunarity = 2.2
+fractal_gain = 0.48
+
+[resource]
+width = 512
+height = 512
+seamless = true
+seamless_blend_skirt = 0.15
+noise = SubResource("FastNoiseLite_genangan")

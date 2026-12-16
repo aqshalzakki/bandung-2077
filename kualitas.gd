@@ -127,6 +127,7 @@ func terapkan(pilihan: Preset) -> void:
 	match aktif:
 		Preset.RENDAH:
 			viewport.scaling_3d_scale = 0.8
+			viewport.mesh_lod_threshold = 2.5
 			viewport.positional_shadow_atlas_size = 1024
 			viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_2X
 			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
@@ -134,11 +135,13 @@ func terapkan(pilihan: Preset) -> void:
 			# UI tetap setajam resolusi layar. Buffer 3D punya ruang untuk
 			# lonjakan beban di gang sempit yang dipenuhi lampu dan pantulan.
 			viewport.scaling_3d_scale = 0.9
+			viewport.mesh_lod_threshold = 1.5
 			viewport.positional_shadow_atlas_size = 2048
 			viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_8X
 			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 		Preset.TINGGI:
 			viewport.scaling_3d_scale = 1.25
+			viewport.mesh_lod_threshold = 1.0
 			viewport.positional_shadow_atlas_size = 4096
 			viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_16X
 			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)

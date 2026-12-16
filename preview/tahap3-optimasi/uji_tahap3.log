@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK GenanganNoise.tres bertipe NoiseTexture2D
+OK GenanganNoise memakai FastNoiseLite
+OK GenanganNoise seamless 512x512
+OK Aspal.tres termuat
+OK Aspal.tres shader_parameter/peta_genangan = NoiseTexture2D
+OK Node Kualitas ditemukan
+Preset grafis rendah
+OK Preset Rendah mesh_lod_threshold = 2.5
+Preset grafis sedang
+OK Preset Sedang mesh_lod_threshold = 1.5
+Preset grafis tinggi
+OK Preset Tinggi mesh_lod_threshold = 1.0
+Preset grafis sedang
+LOD res://assets/characters/heroine_game.glb maks_lod=5
+OK Model res://assets/characters/heroine_game.glb mempunyai LOD meshoptimizer (5)
+LOD res://assets/vehicles/kendaraan_cyber.glb maks_lod=5
+OK Model res://assets/vehicles/kendaraan_cyber.glb mempunyai LOD meshoptimizer (5)
+HASIL gagal=0
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,5 +1,40 @@
 # Progres malam — Bandung 2077
 
+## Tahap 3 — Audit `meshoptimizer` & `FastNoiseLite` (siap dicek) — 16 Desember 2026
+
+- **Audit `meshoptimizer` (`.import`)**: seluruh 11 aset 3D di `assets/`
+  (`heroine_game.glb`, `npc_warga.glb`, `pecahan_props.glb`,
+  `kendaraan_cyber.glb`, serta sumber FBX/GLB terkait) terkonfirmasi memakai
+  `meshes/generate_lods=true`, `meshes/create_shadow_meshes=true`, dan
+  `meshes/force_disable_compression=false`. Pemeriksaan runtime
+  `RenderingServer.mesh_get_surface(...).get("lods")` mencatat **5 level LOD**
+  aktif pada `heroine_game.glb` maupun `kendaraan_cyber.glb`.
+- **Tuning LOD per Preset (`kualitas.gd`)**: `terapkan()` kini menyetel
+  `viewport.mesh_lod_threshold` ke `2.5` (Rendah), `1.5` (Sedang), dan
+  `1.0` (Tinggi).
+- **`FastNoiseLite` untuk Aspal Basah (`material/GenanganNoise.tres`,
+  `basah.gdshader`, `material/Aspal.tres`)**:
+  - Membuat `material/GenanganNoise.tres` (`NoiseTexture2D` 512×512 seamless
+    dengan `FastNoiseLite` `seed = 2077`, `frequency = 0.028`, FBM 4 oktaf).
+  - Mengganti `noise2()` (yang sebelumnya menghitung 24 `sin()` per piksel)
+    di `basah.gdshader` dengan lookup `peta_genangan` (`skala_genangan = 9.5`)
+    untuk bentuk genangan dan riak. Dokumentasi diperbarui di `MATERIAL.md`.
+- **Uji Verifikasi (`preview/tahap3-optimasi/uji_tahap3.gd`)**:
+  lolos `HASIL gagal=0` untuk `GenanganNoise.tres`, binding `Aspal.tres`,
+  `mesh_lod_threshold` ketiga preset, dan 5 level LOD `meshoptimizer`.
+- **Performa & Visual (`ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop)**:
+
+  | Titik | Tahap 2 FPS / ms | Sesudah Tahap 3 FPS / ms (max) | Frame >16,67 ms |
+  |---|---:|---:|---:|
+  | `awal` | 75,8 / 13,20 | 74,0 / 13,51 (15,03) | 0 |
+  | `cyber_toko` | 87,2 / 11,46 | 83,9 / 11,92 (15,29) | 0 |
+  | `kendaraan` | 81,8 / 12,22 | 78,5 / 12,73 (17,25) | 3 |
+
+- Nol error/warning shader di `preview/tahap3-optimasi/fps.log`. Screenshot
+  di `preview/tahap3-optimasi/sesudah_*.png` menunjukkan genangan organik
+  dan pantulan neon terjaga. Berhenti untuk review pengguna sebelum
+  Tahap 4 (Workflow Material Maker PBR). Belum commit/push.
+
 ## Tahap 2 — Recast Navigation & Fix Jolt `cast_motion` (siap dicek) — 16 Desember 2026
 
 - **Fix Jolt `cast_motion` (`komponen/kendaraan_kendarai.gd`)**: `kursi`

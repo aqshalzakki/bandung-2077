@@ -2,7 +2,9 @@ shader_type spatial;
 uniform sampler2D warna : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D kasar : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D peta_genangan : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float ukuran_meter : hint_range(1.0, 6.0) = 3.45;
+uniform float skala_genangan : hint_range(2.0, 24.0) = 9.5;
 uniform float genangan : hint_range(0.0, 1.0) = 0.63;
 uniform float kekasaran_air : hint_range(0.01, 0.5) = 0.022;
 uniform float riak : hint_range(0.0, 0.05) = 0.005;
@@ -30,19 +32,14 @@ vec2 rain_rings(vec2 point, float clock){
 	return delta/max(radius,0.001)*envelope*(1.0-smoothstep(0.48,0.72,age));
 }
 
-float noise2(vec2 p){
-	vec2 i=floor(p);
-	vec2 t=smoothstep(vec2(0.),vec2(1.),fract(p));
-	return mix(mix(hash2(i),hash2(i+vec2(1,0)),t.x),
-		mix(hash2(i+vec2(0,1)),hash2(i+vec2(1,1)),t.x),t.y);
-}
 void vertex(){
 	street=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;
 }
 void fragment(){
 	vec2 uv = street / ukuran_meter;
-	vec2 p = street * vec2(1.16,0.46);
-	float basin = 0.65*noise2(p)+0.22*noise2(p*3.6)+0.09*noise2(p*12.0)+0.04*noise2(p*37.0);
+	vec2 uv_gen = (street * vec2(1.16, 0.46)) / skala_genangan;
+	float basin = 0.78 * texture(peta_genangan, uv_gen).r
+		+ 0.22 * texture(peta_genangan, uv_gen * 3.7 + vec2(0.37, 0.61)).r;
 	float edge = max(fwidth(basin),mix(0.014,0.065,lembut_genangan));
 	float blok = pantulan_blok_cyber * smoothstep(-15.0, -10.0, street.y)
 		* (1.0 - smoothstep(26.0, 30.5, street.y));
@@ -56,7 +53,10 @@ void fragment(){
 	CLEARCOAT = mix(0.18,0.92,water);
 	CLEARCOAT_ROUGHNESS = mix(0.32,0.035,water);
 	vec2 chips = texture(relief,uv).rg*2.0-1.0;
-	vec2 ripple = vec2(noise2(p*14.0),noise2(p*vec2(8.0,34.0)))-0.5;
+	vec2 ripple = vec2(
+		texture(peta_genangan, uv_gen * 6.5).r,
+		texture(peta_genangan, uv_gen * vec2(4.2, 11.5) + vec2(0.19, 0.73)).r
+	) - 0.5;
 	vec2 water_slope = ripple*riak;
 	if (hujan_aktif && water > 0.0){
 		vec2 cells = street*2.7;
