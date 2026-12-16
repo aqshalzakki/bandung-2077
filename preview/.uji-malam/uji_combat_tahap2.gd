@@ -57,6 +57,9 @@ func uji() -> void:
 	var kurir := current_scene.get_node("Kurir")
 	var zona := current_scene.get_node_or_null("ZonaKonflikBraga")
 	cek(zona != null, "ZonaKonflikBraga terpasang di Braga.tscn")
+	if zona != null and int(zona.call("jumlah_hidup")) == 0 and zona.has_method("munculkan_skuad"):
+		zona.call("munculkan_skuad")
+		await process_frame
 	cek(int(zona.call("jumlah_hidup")) == 4, "Skuad awal terdiri dari 4 musuh (2 Penembak, 1 Rusher, 1 Drone)")
 
 	# Ukur FPS awal gang (memastikan gang tetap >=60 FPS)

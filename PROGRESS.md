@@ -1,5 +1,14 @@
 # Progres malam — Bandung 2077
 
+## Uji Regresi Lengkap Pasca-Overhaul (siap dicek) — 16 Desember 2026
+
+- Seluruh 5 skrip uji regresi dijalankan dengan `--headless --fixed-fps 60` (`preview/overhaul-regresi/regresi.log` & `preview/overhaul-regresi/regresi_lanjutan.log`), semuanya lolos `gagal=0`, `EXIT=0`:
+  - `preview/tahap5-vfx/uji_vfx.gd`: `HASIL gagal=0`, `EXIT=0`
+  - `preview/tahap4-material/uji_tahap4.gd`: `HASIL gagal=0`, `EXIT=0`
+  - `preview/.uji-malam/uji_regresi_shooter_senyap.gd`: `UJI_SHOOTER_TAHAP1 gagal=0`, `EXIT=0`
+  - `preview/.uji-malam/uji_combat_tahap2.gd` (diperbarui memanggil `munculkan_skuad()` karena `ZonaKonflikBraga.spawn_otomatis = false`): `UJI_COMBAT_TAHAP2 gagal=0`, `EXIT=0`
+  - `preview/.uji-malam/uji_gameplay_osm.gd`: `HASIL gagal=0`, `EXIT=0`
+
 ## Upgrade Geometri & Material NPC Warga (siap dicek) — 16 Desember 2026
 
 - **Geometri NPC (`assets/characters/buat_npc.py`, `assets/characters/npc_warga.glb`)**:
