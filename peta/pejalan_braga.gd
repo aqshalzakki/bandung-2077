@@ -5,6 +5,7 @@ extends Node3D
 
 const MODEL_NPC := preload("res://assets/characters/npc_warga.glb")
 const EFEK_GORE := preload("res://komponen/efek_gore.gd")
+const TEX_KAIN_NOR := preload("res://textures/concrete_wall_001_nor_gl.jpg")
 const TROTOAR_Y := 0.08
 const JARAK_OBROL := 0.56
 const WARNA_JAKET := ["a85258", "417e91", "c58a49", "516660", "687db6",
@@ -94,13 +95,29 @@ func _ready() -> void:
 	cat.vertex_color_use_as_albedo = true
 	cat.vertex_color_is_srgb = true
 	cat.roughness = 0.78
+	cat.normal_enabled = true
+	cat.normal_texture = TEX_KAIN_NOR
+	cat.normal_scale = 0.20
+	cat.uv1_triplanar = true
+	cat.uv1_scale = Vector3(4.2, 4.2, 4.2)
+	cat.rim_enabled = true
+	cat.rim = 0.48
+	cat.rim_tint = 0.50
+
+	var cat_payung := cat.duplicate() as StandardMaterial3D
+	cat_payung.roughness = 0.24
+	cat_payung.metallic_specular = 0.82
+	cat_payung.clearcoat_enabled = true
+	cat_payung.clearcoat = 0.85
+	cat_payung.clearcoat_roughness = 0.10
+	cat_payung.rim = 0.55
 
 	var bagian := ekstrak_mesh()
 	jaket = batch(visual, "Jaket", bagian["Badan"], cat, jumlah)
 	kepala = batch(visual, "Kepala", bagian["Kepala"], cat, jumlah)
 	lengan = batch(visual, "Lengan", bagian["Lengan"], cat, jumlah * 2)
 	kaki = batch(visual, "Kaki", bagian["Kaki"], cat, jumlah * 2)
-	payung = batch(visual, "Payung", bagian["Payung"], cat, PEMBAWA_PAYUNG.size())
+	payung = batch(visual, "Payung", bagian["Payung"], cat_payung, PEMBAWA_PAYUNG.size())
 
 	for i in jumlah:
 		var warna := Color(WARNA_JAKET[i])
@@ -117,7 +134,7 @@ func _ready() -> void:
 	g_kepala = batch(visual_gang, "Kepala", bagian["Kepala"], cat, jg)
 	g_lengan = batch(visual_gang, "Lengan", bagian["Lengan"], cat, jg * 2)
 	g_kaki = batch(visual_gang, "Kaki", bagian["Kaki"], cat, jg * 2)
-	g_payung = batch(visual_gang, "Payung", bagian["Payung"], cat, PAYUNG_GANG.size())
+	g_payung = batch(visual_gang, "Payung", bagian["Payung"], cat_payung, PAYUNG_GANG.size())
 	for i in jg:
 		var warna := Color(WARNA_GANG[i])
 		g_jaket.set_instance_color(i, warna)

@@ -49,6 +49,12 @@ Selain upgrade pada `material/benda.gdshader` dan pengikatan `peta_detail` (`mat
 - **Kanopi Toko & Etalase (`komponen/toko.gd`, `komponen/etalase.gd`)**: memakai material basah di-cache per warna dengan `clearcoat_enabled = true` (`clearcoat = 0.75–0.78`, `clearcoat_roughness = 0.12`, `metallic_specular = 0.78–0.80`).
 - **Trotoar & Sinkronisasi Cuaca (`material/TrotoarBraga.tres`, `cuaca.gd`)**: `TrotoarBraga.tres` mendapat tint lembap (`Color(0.78, 0.82, 0.88, 1)`), `roughness = 0.62`, `metallic_specular = 0.80`, dan `clearcoat = 0.68` (`clearcoat_roughness = 0.14`). Tombol hujan `H` di `cuaca.gd` (`atur_hujan()`) kini ikut menyelaraskan status basah/kering pada `Beton.tres` dan `TrotoarBraga.tres`.
 
+### Overhaul Grafik Tahap 4 — Material Musuh/NPC & VFX Tempur Sinematik (16 Desember 2026)
+
+- **Material Musuh (`komponen/musuh_cyber.gd`)**: `_buat_mat()` kini menambahkan *rim light* (`rim = 0.44–0.58`, `rim_tint = 0.55`) pada seluruh bagian non-emissive, tekstur armor logam (`rusty_metal_06_nor_gl.jpg` + `rusty_metal_06_Rough.jpg` triplanar + `clearcoat = 0.52`), dan tekstur kain (`concrete_wall_001_nor_gl.jpg` triplanar).
+- **Material NPC Warga & Payung Basah (`peta/pejalan_braga.gd`)**: MultiMesh warga memakai normal tekstur kain (`concrete_wall_001_nor_gl.jpg`, `uv1_scale = 4.2`) + *rim light* (`rim = 0.48`), sedangkan `payung` dan `g_payung` memakai material terpisah `cat_payung` dengan *clearcoat* hujan (`clearcoat = 0.85`, `roughness = 0.24`, `rim = 0.55`).
+- **VFX Tempur Sinematik (`komponen/vfx_tempur.gd`, `komponen/sistem_tembak.gd`)**: menambahkan pool partikel `AsapLaras` (`JUMLAH_ASAP = 3`, `GPUParticles3D`), mengubah `flash_mesh` menjadi bintang 3 bidang bersilang *additive emissive* (`emission_energy_multiplier = 8.5`), dan memperkuat `flash_lampu` (`omni_range = 5.5`, `light_energy = 5.4`, durasi `0.065` dtk dengan decay halus dan warna mengikuti elemen senjata `EMP`/`API`/normal).
+
 Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `komponen/detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") adalah scene `komponen/Motor.tscn` di depan toko 3.
 
 ## Jalan Braga (dekorasi chunk)

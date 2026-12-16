@@ -1,5 +1,27 @@
 # Progres malam — Bandung 2077
 
+## Overhaul Grafik Tahap 4 — Detail Material Musuh/NPC & VFX Tempur Sinematik (siap dicek) — 16 Desember 2026
+
+- **Detail Material Musuh (`komponen/musuh_cyber.gd`)**:
+  - `_buat_mat()` menambahkan *rim light* (`rim = 0.44–0.58`, `rim_tint = 0.55`), normal & roughness armor (`rusty_metal_06_nor_gl.jpg` / `rusty_metal_06_Rough.jpg` triplanar + `clearcoat = 0.52`), serta normal kain (`concrete_wall_001_nor_gl.jpg` triplanar).
+- **Detail Material NPC Warga & Payung Basah (`peta/pejalan_braga.gd`)**:
+  - Material `cat` warga memakai normal kain triplanar + *rim light* (`rim = 0.48`), dan `cat_payung` (`payung` & `g_payung`) memakai *clearcoat* basah hujan (`clearcoat = 0.85`, `roughness = 0.24`, `rim = 0.55`).
+- **VFX Tempur Sinematik (`komponen/vfx_tempur.gd`, `komponen/sistem_tembak.gd`)**:
+  - Menambahkan pool `AsapLaras` (`JUMLAH_ASAP = 3`, `GPUParticles3D`) yang dipicu saat tembakan dilepas (`VFX.asap_laras()`).
+  - Muzzle flash ditingkatkan menjadi bintang 3 bidang bersilang *additive emissive* (`emission_energy_multiplier = 8.5`) dan `flash_lampu` diperkuat (`omni_range = 5.5`, `light_energy = 5.4`, durasi `0.065` dtk dengan decay halus) mengikuti warna elemen senjata (`EMP`, `API`, normal).
+- **Dokumentasi**: diperbarui di `MATERIAL.md`.
+- **Performa & Visual (`preview/.uji-malam/ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop, `--kamera-tetap`)**:
+
+  | Titik | BEFORE FPS / ms (p95 / max) | AFTER FPS / ms (p95 / max) | Draw / Objek (BEFORE → AFTER) |
+  |---|---:|---:|---|
+  | `awal` | 68,5 / 14,59 (15,41 / 16,21) | 67,9 / 14,73 (15,55 / 16,33) | 1116 / 2565 → 1116 / 2565 |
+  | `cyber_toko` | 68,9 / 14,51 (15,48 / 15,89) | 69,0 / 14,50 (15,46 / 15,98) | 913 / 2083 → 913 / 2083 |
+  | `warga` | 73,6 / 13,58 (14,48 / 14,72) | 73,1 / 13,68 (14,66 / 16,44) | 811 / 1912 → 811 / 1912 |
+  | `kendaraan` | 65,9 / 15,17 (16,00 / 18,33) | 66,0 / 15,15 (16,03 / 16,95) | 1349 / 2903 → 1349 / 2903 |
+
+- Nol error/warning shader atau GPU di `preview/overhaul-tahap4/sesudah.log`, seluruh 4 titik lolos **≥ 60 FPS** pada preset Sedang 1920×1080.
+- Kolase perbandingan Before vs After tersedia di `preview/overhaul-tahap4/banding_before_after.png`, dan foto aksi tembakan + musuh di `preview/overhaul-tahap4/vfx_musuh_aksi.png`. Menunggu review pengguna. Belum commit/push.
+
 ## Overhaul Grafik Tahap 3 — Efek Basah Hujan Kendaraan, Kanopi & Trotoar (siap dicek) — 16 Desember 2026
 
 - **Kendaraan (`komponen/kendaraan_kendarai.gd`, `komponen/lalu_lintas_braga.gd`, `komponen/motor.gd`)**:

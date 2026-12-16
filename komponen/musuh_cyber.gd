@@ -5,6 +5,9 @@ extends CharacterBody3D
 
 const NAV_RECAST := preload("res://komponen/navigasi_penjaga.gd")
 const VFX := preload("res://komponen/vfx_tempur.gd")
+const TEX_ARMOR_NOR := preload("res://textures/rusty_metal_06_nor_gl.jpg")
+const TEX_ARMOR_ROUGH := preload("res://textures/rusty_metal_06_Rough.jpg")
+const TEX_KAIN_NOR := preload("res://textures/concrete_wall_001_nor_gl.jpg")
 
 signal tumbang(musuh: Node3D, posisi: Vector3, tipe: int)
 signal kena_tembak(titik: Vector3, damage: int, kritis: bool)
@@ -138,6 +141,26 @@ func _buat_mat(warna: Color, emisi := Color.BLACK, energi := 0.0, logam := 0.35,
 		m.emission_enabled = true
 		m.emission = emisi
 		m.emission_energy_multiplier = energi
+	else:
+		m.rim_enabled = true
+		m.rim = 0.58 if logam >= 0.45 else 0.44
+		m.rim_tint = 0.55
+		if logam >= 0.45:
+			m.normal_enabled = true
+			m.normal_texture = TEX_ARMOR_NOR
+			m.normal_scale = 0.35
+			m.roughness_texture = TEX_ARMOR_ROUGH
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3(1.8, 1.8, 1.8)
+			m.clearcoat_enabled = true
+			m.clearcoat = 0.52
+			m.clearcoat_roughness = 0.16
+		else:
+			m.normal_enabled = true
+			m.normal_texture = TEX_KAIN_NOR
+			m.normal_scale = 0.22
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3(4.5, 4.5, 4.5)
 	return m
 
 func _buat_kapsul(r: float, h: float) -> CapsuleMesh:

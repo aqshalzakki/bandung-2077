@@ -99,6 +99,7 @@ var mesh_mag: MeshInstance3D
 var mat_aksen_senjata: StandardMaterial3D
 var ujung_laras: Marker3D
 var flash_mesh: MeshInstance3D
+var mat_flash_muzzle: StandardMaterial3D
 var flash_lampu: OmniLight3D
 var sisa_flash := 0.0
 
@@ -316,27 +317,36 @@ func bangun_model_pistol() -> void:
 	ujung_laras.position = Vector3(0.0, 0.050, 0.195)
 	pivot_senjata.add_child(ujung_laras)
 
-	# Muzzle flash (mesh emissive + lampu sesaat tanpa bayangan)
+	# Muzzle flash bintang 3 bidang bersilang (additive emissive + kilat cahaya)
 	flash_mesh = MeshInstance3D.new()
 	var mf := BoxMesh.new()
-	mf.size = Vector3(0.09, 0.09, 0.16)
+	mf.size = Vector3(0.11, 0.035, 0.22)
 	flash_mesh.mesh = mf
-	var mat_f := StandardMaterial3D.new()
-	mat_f.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat_f.albedo_color = Color("99f6ff")
-	mat_f.emission_enabled = true
-	mat_f.emission = Color("66f0ff")
-	mat_f.emission_energy_multiplier = 6.0
-	mat_f.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	flash_mesh.material_override = mat_f
-	flash_mesh.position = Vector3(0.0, 0.0, 0.06)
+	mat_flash_muzzle = StandardMaterial3D.new()
+	mat_flash_muzzle.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat_flash_muzzle.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat_flash_muzzle.albedo_color = Color("99f6ff")
+	mat_flash_muzzle.emission_enabled = true
+	mat_flash_muzzle.emission = Color("66f0ff")
+	mat_flash_muzzle.emission_energy_multiplier = 8.5
+	mat_flash_muzzle.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flash_mesh.material_override = mat_flash_muzzle
+	flash_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flash_mesh.position = Vector3(0.0, 0.0, 0.08)
 	flash_mesh.visible = false
+	for sudut in [60.0, 120.0]:
+		var sayap := MeshInstance3D.new()
+		sayap.mesh = mf
+		sayap.material_override = mat_flash_muzzle
+		sayap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sayap.rotation.z = deg_to_rad(sudut)
+		flash_mesh.add_child(sayap)
 	ujung_laras.add_child(flash_mesh)
 
 	flash_lampu = OmniLight3D.new()
 	flash_lampu.light_color = Color("6ceeff")
 	flash_lampu.light_energy = 0.0
-	flash_lampu.omni_range = 3.6
+	flash_lampu.omni_range = 5.5
 	flash_lampu.shadow_enabled = false
 	flash_lampu.visible = false
 	ujung_laras.add_child(flash_lampu)
@@ -519,15 +529,23 @@ func coba_tembak() -> bool:
 	if kurir.rig != null:
 		kurir.rig.rotation.y += yaw_k
 
-	# Efek muzzle flash
-	sisa_flash = 0.048
+	# Efek muzzle flash + asap laras + kilat cahaya
+	sisa_flash = 0.065
+	var elem := str(senjata_aktif.get("elemen", "NORMAL"))
+	var warna_kilat := Color("5ef2ff") if elem == "EMP" else (Color("ff6a2b") if elem == "API" else Color("ffd17a"))
+	if mat_flash_muzzle != null:
+		mat_flash_muzzle.albedo_color = warna_kilat.lightened(0.25)
+		mat_flash_muzzle.emission = warna_kilat
 	if flash_mesh != null:
 		flash_mesh.visible = true
 		flash_mesh.rotation.z = randf_range(0.0, TAU)
-		flash_mesh.scale = Vector3.ONE * randf_range(0.85, 1.25)
+		flash_mesh.scale = Vector3.ONE * randf_range(0.9, 1.35)
 	if flash_lampu != null:
+		flash_lampu.light_color = warna_kilat
 		flash_lampu.visible = true
-		flash_lampu.light_energy = 3.2
+		flash_lampu.light_energy = 5.4
+	if ujung_laras != null:
+		VFX.asap_laras(self, ujung_laras.global_position, ujung_laras.global_basis.z)
 
 	# Suara tembak sesuai jenis senjata
 	if sfx_tembak != null:
@@ -757,6 +775,8 @@ func perbarui_efek(dt: float) -> void:
 			if flash_lampu != null:
 				flash_lampu.visible = false
 				flash_lampu.light_energy = 0.0
+		elif flash_lampu != null:
+			flash_lampu.light_energy = 5.4 * (sisa_flash / 0.065)
 	if mesh_slide != null:
 		mesh_slide.position.z = 0.050 - kick_senjata * 0.034
 	if mesh_mag != null:

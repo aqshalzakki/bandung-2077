@@ -6,13 +6,17 @@ extends Node3D
 
 const JUMLAH_PERCIK := 4
 const JUMLAH_LEDAK := 3
+const JUMLAH_ASAP := 3
 
 var pool_percik: Array[Dictionary] = []
 var pool_ledak: Array[Dictionary] = []
+var pool_asap: Array[Dictionary] = []
 var _idx_percik := 0
 var _idx_ledak := 0
+var _idx_asap := 0
 var _mesh_percik: QuadMesh
 var _mesh_ledak: QuadMesh
+var _mesh_asap: QuadMesh
 var _mesh_cincin: TorusMesh
 
 static func _cari_vfx(pemanggil: Node) -> Node:
@@ -31,11 +35,17 @@ static func ledak_cyber(pemanggil: Node, pos: Vector3, kuat := false) -> void:
 	if vfx != null and vfx.has_method("picu_ledak"):
 		vfx.call("picu_ledak", pos, kuat)
 
+static func asap_laras(pemanggil: Node, pos: Vector3, arah: Vector3) -> void:
+	var vfx := _cari_vfx(pemanggil)
+	if vfx != null and vfx.has_method("picu_asap"):
+		vfx.call("picu_asap", pos, arah)
+
 func _ready() -> void:
 	add_to_group("vfx_tempur")
 	_siapkan_mesh()
 	_siapkan_pool_percik()
 	_siapkan_pool_ledak()
+	_siapkan_pool_asap()
 
 func _siapkan_mesh() -> void:
 	_mesh_percik = QuadMesh.new()
@@ -43,6 +53,9 @@ func _siapkan_mesh() -> void:
 
 	_mesh_ledak = QuadMesh.new()
 	_mesh_ledak.size = Vector2(0.09, 0.09)
+
+	_mesh_asap = QuadMesh.new()
+	_mesh_asap.size = Vector2(0.11, 0.11)
 
 	_mesh_cincin = TorusMesh.new()
 	_mesh_cincin.inner_radius = 0.32
@@ -147,6 +160,40 @@ func _siapkan_pool_ledak() -> void:
 			"skala_maks": 2.2,
 		})
 
+func _siapkan_pool_asap() -> void:
+	for i in JUMLAH_ASAP:
+		var gpu := GPUParticles3D.new()
+		gpu.name = "AsapLaras%d" % i
+		gpu.amount = 8
+		gpu.lifetime = 0.55
+		gpu.explosiveness = 0.82
+		gpu.one_shot = true
+		gpu.emitting = false
+		gpu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gpu.draw_pass_1 = _mesh_asap
+
+		var pm := ParticleProcessMaterial.new()
+		pm.direction = Vector3(0.0, 0.35, -1.0)
+		pm.spread = 28.0
+		pm.initial_velocity_min = 0.45
+		pm.initial_velocity_max = 1.25
+		pm.gravity = Vector3(0.0, 0.65, 0.0)
+		pm.damping_min = 1.2
+		pm.damping_max = 2.0
+		pm.scale_min = 0.7
+		pm.scale_max = 1.6
+		gpu.process_material = pm
+
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.no_depth_test = false
+		mat.albedo_color = Color(0.72, 0.80, 0.88, 0.28)
+		gpu.material_override = mat
+		add_child(gpu)
+		pool_asap.append({"gpu": gpu, "pm": pm})
+
 func _warna_elemen(elemen: String) -> Color:
 	if elemen == "EMP":
 		return Color("38f4ff")
@@ -216,5 +263,18 @@ func _process(dt: float) -> void:
 		var mat_c := slot["mat_c"] as StandardMaterial3D
 		mat_c.albedo_color.a = (1.0 - t) * 0.9
 
+func picu_asap(pos: Vector3, arah: Vector3) -> void:
+	if pool_asap.is_empty():
+		return
+	var slot := pool_asap[_idx_asap]
+	_idx_asap = (_idx_asap + 1) % pool_asap.size()
+	var gpu := slot["gpu"] as GPUParticles3D
+	var pm := slot["pm"] as ParticleProcessMaterial
+	var d := arah.normalized() if arah.length_squared() > 0.001 else Vector3.FORWARD
+	gpu.global_position = pos + d * 0.04
+	pm.direction = (d + Vector3(0.0, 0.28, 0.0)).normalized()
+	gpu.restart()
+	gpu.emitting = true
+
 func info_pool() -> Dictionary:
-	return {"percik": pool_percik.size(), "ledak": pool_ledak.size()}
+	return {"percik": pool_percik.size(), "ledak": pool_ledak.size(), "asap": pool_asap.size()}
