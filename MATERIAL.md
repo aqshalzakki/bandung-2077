@@ -59,6 +59,11 @@ Selain upgrade pada `material/benda.gdshader` dan pengikatan `peta_detail` (`mat
 
 - **Bodi Kendaraan (`material/bodi_kendaraan.gdshader`, `komponen/lalu_lintas_braga.gd`, `komponen/kendaraan_kendarai.gd`)**: shader *local-space dominant-axis* memakai `peta_detail` (`material/GenanganNoise.tres`) untuk variasi cat metalik, *micro-normal* halus, garis panel pintu & trim bawah, cipratan *road grime* basah di bagian bawah bodi, *clearcoat* hujan, serta strip livery krem angkot Bandung (`livery_angkot = 1.0`) tanpa menambah draw call.
 
+### Upgrade Geometri & Material NPC Warga (16 Desember 2026)
+
+- **Geometri NPC (`assets/characters/buat_npc.py` → `assets/characters/npc_warga.glb`)**: diperhalus di Blender 5.3 (`loft_profile` 20 segmen, bevel pada detail kotak/sol/gagang/ransel, ransel urban + tali bahu, rambut berlapis, serta kubah payung 16 sisi; `3540 tris`, 5 bagian MultiMesh).
+- **Material NPC (`material/npc_warga.gdshader`, `peta/pejalan_braga.gd`)**: shader *local-space dominant-axis* memakai `peta_detail` (`material/GenanganNoise.tres`) untuk tekstur tenunan kain, efek lembap hujan di bahu/atas, *micro-normal*, dan *rim light* (`RIM = 0.50`). Payung memakai `adalah_payung = 1.0` dengan *clearcoat* *waterproof* (`0.88`) dan 16 rusuk radial.
+
 Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `komponen/detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") adalah scene `komponen/Motor.tscn` di depan toko 3.
 
 ## Jalan Braga (dekorasi chunk)

@@ -1,5 +1,25 @@
 # Progres malam — Bandung 2077
 
+## Upgrade Geometri & Material NPC Warga (siap dicek) — 16 Desember 2026
+
+- **Geometri NPC (`assets/characters/buat_npc.py`, `assets/characters/npc_warga.glb`)**:
+  - Memperhalus profil tubuh (`loft_profile` 20 segmen), menambahkan bevel pada detail kotak (`add_box`), memperbarui ransel urban + 2 tali bahu, rambut berlapis + alis, cincin transisi siku/lutut, dan kubah payung 16 sisi (total `3540 tris`, 5 bagian MultiMesh).
+- **Material NPC & Payung (`material/npc_warga.gdshader`, `peta/pejalan_braga.gd`)**:
+  - Shader *local-space dominant-axis* memakai `material/GenanganNoise.tres` (`peta_detail`) untuk tekstur tenunan kain, efek lembap hujan di bahu/atas, *micro-normal*, dan *rim light* (`RIM = 0.50`).
+  - Payung warga (`adalah_payung = 1.0`) memakai *clearcoat* hujan (`0.88`) dan pola 16 rusuk radial tanpa menambah draw call.
+- **Dokumentasi**: diperbarui di `MATERIAL.md`.
+- **Performa & Visual (`preview/.uji-malam/ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop, `--kamera-tetap`)**:
+
+  | Titik | BEFORE FPS / ms (p95 / max) | AFTER FPS / ms (p95 / max) | Draw / Objek (BEFORE → AFTER) |
+  |---|---:|---:|---|
+  | `awal` | 67,4 / 14,83 (15,89 / 19,90) | 65,8 / 15,20 (15,92 / 16,60) | 1116 / 2561 → 1116 / 2561 |
+  | `cyber_toko` | 68,4 / 14,63 (15,57 / 16,63) | 66,0 / 15,16 (16,09 / 17,00) | 913 / 2079 → 913 / 2079 |
+  | `warga` | 72,8 / 13,74 (14,70 / 15,09) | 70,6 / 14,17 (15,57 / 16,32) | 811 / 1908 → 811 / 1908 |
+  | `kendaraan` | 65,7 / 15,23 (16,20 / 17,90) | 61,7 / 16,20 (17,34 / 20,65) | 1349 / 2899 → 1349 / 2899 |
+
+- Nol error/warning shader atau GPU di `preview/overhaul-npc/sesudah.log`, seluruh 4 titik lolos **≥ 60 FPS** pada preset Sedang 1920×1080.
+- Kolase perbandingan Before vs After tersedia di `preview/overhaul-npc/banding_before_after.png`, dan foto close-up NPC di `preview/overhaul-npc/npc_closeup.png`. Menunggu review pengguna. Belum commit/push.
+
 ## Perapihan karakter/ Lama & Tekstur Bodi Angkot/Kendaraan (siap dicek) — 16 Desember 2026
 
 - **Perapihan `karakter/` Lama (`AGENTS.md`)**:

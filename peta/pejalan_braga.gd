@@ -6,6 +6,8 @@ extends Node3D
 const MODEL_NPC := preload("res://assets/characters/npc_warga.glb")
 const EFEK_GORE := preload("res://komponen/efek_gore.gd")
 const TEX_KAIN_NOR := preload("res://textures/concrete_wall_001_nor_gl.jpg")
+const SHADER_NPC := preload("res://material/npc_warga.gdshader")
+const NOISE_DETAIL := preload("res://material/GenanganNoise.tres")
 const TROTOAR_Y := 0.08
 const JARAK_OBROL := 0.56
 const WARNA_JAKET := ["a85258", "417e91", "c58a49", "516660", "687db6",
@@ -91,26 +93,17 @@ func _ready() -> void:
 	visual_gang.name = "WargaGang"
 	add_child(visual_gang)
 
-	var cat := StandardMaterial3D.new()
-	cat.vertex_color_use_as_albedo = true
-	cat.vertex_color_is_srgb = true
-	cat.roughness = 0.78
-	cat.normal_enabled = true
-	cat.normal_texture = TEX_KAIN_NOR
-	cat.normal_scale = 0.20
-	cat.uv1_triplanar = true
-	cat.uv1_scale = Vector3(4.2, 4.2, 4.2)
-	cat.rim_enabled = true
-	cat.rim = 0.48
-	cat.rim_tint = 0.50
+	var cat := ShaderMaterial.new()
+	cat.shader = SHADER_NPC
+	cat.set_shader_parameter("peta_detail", NOISE_DETAIL)
+	cat.set_shader_parameter("adalah_payung", 0.0)
+	cat.set_shader_parameter("kasar", 0.76)
 
-	var cat_payung := cat.duplicate() as StandardMaterial3D
-	cat_payung.roughness = 0.24
-	cat_payung.metallic_specular = 0.82
-	cat_payung.clearcoat_enabled = true
-	cat_payung.clearcoat = 0.85
-	cat_payung.clearcoat_roughness = 0.10
-	cat_payung.rim = 0.55
+	var cat_payung := ShaderMaterial.new()
+	cat_payung.shader = SHADER_NPC
+	cat_payung.set_shader_parameter("peta_detail", NOISE_DETAIL)
+	cat_payung.set_shader_parameter("adalah_payung", 1.0)
+	cat_payung.set_shader_parameter("kasar", 0.22)
 
 	var bagian := ekstrak_mesh()
 	jaket = batch(visual, "Jaket", bagian["Badan"], cat, jumlah)
