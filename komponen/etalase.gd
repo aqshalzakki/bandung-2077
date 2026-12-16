@@ -28,6 +28,20 @@ const DETAIL = preload("res://komponen/DetailGang.tscn")
 
 static var mat_ruang: ShaderMaterial
 static var mat_kaca: ShaderMaterial
+static var cache_kanopi := {}
+
+func material_kanopi(hex: String) -> StandardMaterial3D:
+	if not cache_kanopi.has(hex):
+		var m := paint(hex).duplicate() as StandardMaterial3D
+		m.albedo_color = Color(hex).darkened(0.14)
+		m.roughness = 0.34
+		m.metallic = 0.16
+		m.metallic_specular = 0.78
+		m.clearcoat_enabled = true
+		m.clearcoat = 0.75
+		m.clearcoat_roughness = 0.12
+		cache_kanopi[hex] = m
+	return cache_kanopi[hex]
 
 func _ready():
 	if hidup:
@@ -36,7 +50,9 @@ func _ready():
 	box(0, 0.3, 0.08, lebar, 0.6, 0.16, "2a2d33")
 	box(0, 1.65, 0.02, lebar - 0.2, 2.0, 0.04, cahaya, 0.32)
 	bangun_papan_nama(0.1, 0.12, false)
-	box(0, 3.45, 0.45, lebar + 0.1, 0.06, 0.9, kanopi).rotation.x = 0.18
+	var k := box(0, 3.45, 0.45, lebar + 0.1, 0.06, 0.9, kanopi)
+	k.rotation.x = 0.18
+	k.material_override = material_kanopi(kanopi)
 	jauh(box(0, 2.72, 0.07, lebar, 0.08, 0.08, "1c1f26"))
 	for s in [-1, 1]:
 		jauh(box(s * (lebar / 2 - 0.05), 1.65, 0.07, 0.1, 2.1, 0.08, "1c1f26"))
@@ -122,7 +138,9 @@ func bangun_hidup():
 			kedip.set_shader_parameter("fase", acak * 6.0)
 			strip.material_override = kedip
 	bangun_papan_nama(0.25, 0.42, true)
-	box(0, 3.45, 0.75, lebar + 0.1, 0.06, 0.9, kanopi).rotation.x = 0.18
+	var k := box(0, 3.45, 0.75, lebar + 0.1, 0.06, 0.9, kanopi)
+	k.rotation.x = 0.18
+	k.material_override = material_kanopi(kanopi)
 	for s in [-1, 1]:
 		box(s * (lebar / 2 - 0.05), 1.65, 0.38, 0.1, 2.1, 0.1, "1c1f26")
 	jauh(box(0, 2.66, 0.4, lebar, 0.07, 0.07, "1c1f26"))

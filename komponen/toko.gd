@@ -26,6 +26,17 @@ const DETAIL = preload("res://komponen/DetailGang.tscn")
 
 ## Pengumpul props bersama. Kosong = toko membuat DetailGang sendiri.
 var detail: Node3D
+static var mat_kanopi_basah: StandardMaterial3D
+
+func material_kanopi_basah() -> StandardMaterial3D:
+	if mat_kanopi_basah == null:
+		mat_kanopi_basah = paint(INK).duplicate() as StandardMaterial3D
+		mat_kanopi_basah.roughness = 0.30
+		mat_kanopi_basah.metallic_specular = 0.80
+		mat_kanopi_basah.clearcoat_enabled = true
+		mat_kanopi_basah.clearcoat = 0.78
+		mat_kanopi_basah.clearcoat_roughness = 0.12
+	return mat_kanopi_basah
 
 func _ready():
 	var j := nomor - 1
@@ -56,7 +67,9 @@ func _ready():
 	huruf_timbul(0.72, 2.39, 0.174, judul, minf(0.23, 2.05 / maxf(1.0, judul.length() * 0.50)), IVORY, FONT_PAPAN, 0.034, 0.35)
 	# Kanopi bergaris yang menjorok ke gang.
 	solid(0, 2.83, kanopi / 2, 3.97, 0.28, kanopi)
-	box(0, 2.86, kanopi / 2, 3.98, 0.14, kanopi, INK).rotation.x = 0.16
+	var atap_kanopi := box(0, 2.86, kanopi / 2, 3.98, 0.14, kanopi, INK)
+	atap_kanopi.rotation.x = 0.16
+	atap_kanopi.material_override = material_kanopi_basah()
 	for n in 14:
 		box(-1.82 + n * 0.28, 2.76, kanopi, 0.28, 0.17, 0.065, warna_tembok if n % 2 else STEEL)
 	box(0, 2.69, kanopi, 3.87, 0.022, 0.07, neon, 3)

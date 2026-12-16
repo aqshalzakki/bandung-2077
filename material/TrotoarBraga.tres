@@ -5,14 +5,18 @@
 [ext_resource type="Texture2D" path="res://textures/trotoar_braga_rough.png" id="3"]
 
 [resource]
-albedo_color = Color(0.92, 0.92, 0.92, 1)
+albedo_color = Color(0.78, 0.82, 0.88, 1)
 albedo_texture = ExtResource("1")
 normal_enabled = true
 normal_texture = ExtResource("2")
 normal_scale = 0.65
 roughness_texture = ExtResource("3")
 metallic = 0.0
-roughness = 1.0
+roughness = 0.62
+metallic_specular = 0.80
+clearcoat_enabled = true
+clearcoat = 0.68
+clearcoat_roughness = 0.14
 uv1_triplanar = true
 uv1_world_triplanar = true
 uv1_scale = Vector3(0.5, 0.5, 0.5)

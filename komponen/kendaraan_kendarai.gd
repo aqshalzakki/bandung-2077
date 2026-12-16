@@ -225,8 +225,12 @@ func siapkan_material_mesh(mi: MeshInstance3D) -> void:
 			continue
 		if nama == "Bodi":
 			dup.albedo_color = Color(warna_bodi)
-			dup.roughness = 0.22
-			dup.metallic = 0.52
+			dup.roughness = 0.18
+			dup.metallic = 0.56
+			dup.metallic_specular = 0.85
+			dup.clearcoat_enabled = true
+			dup.clearcoat = 0.92
+			dup.clearcoat_roughness = 0.08
 		elif nama == "Aksen":
 			dup.albedo_color = Color(warna_aksen)
 			dup.emission_enabled = true
@@ -237,6 +241,15 @@ func siapkan_material_mesh(mi: MeshInstance3D) -> void:
 			dup.albedo_color = Color(0.10, 0.17, 0.21, 0.38)
 			dup.metallic = 0.12
 			dup.roughness = 0.12
+			dup.metallic_specular = 0.90
+			dup.clearcoat_enabled = true
+			dup.clearcoat = 0.85
+			dup.clearcoat_roughness = 0.06
+		elif nama == "Kaca":
+			dup.metallic_specular = 0.90
+			dup.clearcoat_enabled = true
+			dup.clearcoat = 0.85
+			dup.clearcoat_roughness = 0.06
 		elif nama == "Rem":
 			if lampu_rem_mat == null:
 				lampu_rem_mat = dup

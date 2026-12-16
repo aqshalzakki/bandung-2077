@@ -619,8 +619,18 @@ func pasang_bodi(induk: Node3D, mesh: Mesh, warna: Color, aksen: Color, k_rem: K
 				continue
 			if m.resource_name == "Bodi":
 				dup.albedo_color = warna
-				dup.roughness = 0.24
-				dup.metallic = 0.45
+				dup.roughness = 0.18
+				dup.metallic = 0.50
+				dup.metallic_specular = 0.85
+				dup.clearcoat_enabled = true
+				dup.clearcoat = 0.92
+				dup.clearcoat_roughness = 0.08
+			elif m.resource_name == "Kaca":
+				dup.roughness = 0.10
+				dup.metallic_specular = 0.90
+				dup.clearcoat_enabled = true
+				dup.clearcoat = 0.85
+				dup.clearcoat_roughness = 0.06
 			elif m.resource_name == "Aksen":
 				dup.albedo_color = aksen
 				dup.emission_enabled = true

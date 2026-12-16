@@ -43,6 +43,12 @@ Sejak dekorasi Jalan Braga, `benda.gdshader` juga dipakai gedung art deco: jenis
 
 Selain upgrade pada `material/benda.gdshader` dan pengikatan `peta_detail` (`material/GenanganNoise.tres`) di `komponen/detail_gang.gd`, material dasar non-emissive (`glow == 0`) di `bentuk.gd` (`paint()`) juga diperbarui agar tidak lagi tampil plastik seragam: memakai peta normal dan kekasaran `textures/concrete_wall_001_nor_gl.jpg` serta `textures/concrete_wall_001_Rough.jpg` (Poly Haven CC0, world triplanar `uv1_scale = 0.55`, filter linear mipmap anisotropik) dengan `metallic = 0.14`, `roughness = 0.76`, dan `normal_scale = 0.28`.
 
+### Overhaul Grafik Tahap 3 — Efek Basah Hujan Kendaraan, Kanopi & Trotoar (16 Desember 2026)
+
+- **Kendaraan (`komponen/kendaraan_kendarai.gd`, `komponen/lalu_lintas_braga.gd`, `komponen/motor.gd`)**: material `Bodi` dan `Kaca` serta bodi skuter memakai `clearcoat_enabled = true` (`clearcoat = 0.85–0.92`, `clearcoat_roughness = 0.06–0.10`, `metallic_specular = 0.82–0.90`, `roughness = 0.10–0.22`) untuk kilau basah hujan yang reflektif tanpa menambah draw call.
+- **Kanopi Toko & Etalase (`komponen/toko.gd`, `komponen/etalase.gd`)**: memakai material basah di-cache per warna dengan `clearcoat_enabled = true` (`clearcoat = 0.75–0.78`, `clearcoat_roughness = 0.12`, `metallic_specular = 0.78–0.80`).
+- **Trotoar & Sinkronisasi Cuaca (`material/TrotoarBraga.tres`, `cuaca.gd`)**: `TrotoarBraga.tres` mendapat tint lembap (`Color(0.78, 0.82, 0.88, 1)`), `roughness = 0.62`, `metallic_specular = 0.80`, dan `clearcoat = 0.68` (`clearcoat_roughness = 0.14`). Tombol hujan `H` di `cuaca.gd` (`atur_hujan()`) kini ikut menyelaraskan status basah/kering pada `Beton.tres` dan `TrotoarBraga.tres`.
+
 Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `komponen/detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") adalah scene `komponen/Motor.tscn` di depan toko 3.
 
 ## Jalan Braga (dekorasi chunk)

@@ -2,6 +2,7 @@ extends Node3D
 
 const ASPAL := preload("res://material/Aspal.tres")
 const BETON := preload("res://material/Beton.tres")
+const TROTOAR := preload("res://material/TrotoarBraga.tres")
 const FONT_CYBER := preload("res://assets/fonts/ChakraPetch-Bold.ttf")
 @onready var hujan: GPUParticles3D = $Hujan
 @onready var tombol: Button = $HUD/TombolHujan
@@ -102,5 +103,16 @@ func atur_hujan(aktif: bool) -> void:
 	if beton != null:
 		beton.roughness = 0.26 if aktif else 0.86
 		beton.metallic_specular = 0.82 if aktif else 0.35
+		beton.clearcoat_enabled = aktif
+		beton.clearcoat = 0.45 if aktif else 0.0
+		beton.clearcoat_roughness = 0.18
+	var trotoar := TROTOAR as StandardMaterial3D
+	if trotoar != null:
+		trotoar.albedo_color = Color(0.78, 0.82, 0.88, 1) if aktif else Color(0.92, 0.92, 0.92, 1)
+		trotoar.roughness = 0.62 if aktif else 1.0
+		trotoar.metallic_specular = 0.80 if aktif else 0.42
+		trotoar.clearcoat_enabled = aktif
+		trotoar.clearcoat = 0.68 if aktif else 0.0
+		trotoar.clearcoat_roughness = 0.14
 	tombol.text = "H  Hujan · " + ("Nyala" if aktif else "Mati")
 	gaya_tombol_hujan(aktif)

@@ -1,5 +1,27 @@
 # Progres malam — Bandung 2077
 
+## Overhaul Grafik Tahap 3 — Efek Basah Hujan Kendaraan, Kanopi & Trotoar (siap dicek) — 16 Desember 2026
+
+- **Kendaraan (`komponen/kendaraan_kendarai.gd`, `komponen/lalu_lintas_braga.gd`, `komponen/motor.gd`)**:
+  - Material `Bodi` dan `Kaca` pada kendaraan kendarai maupun lalu lintas Braga serta bodi skuter (`motor.gd`, di-cache per warna) kini memakai `clearcoat_enabled = true` (`clearcoat = 0.85–0.92`, `clearcoat_roughness = 0.06–0.10`, `metallic_specular = 0.82–0.90`, `roughness = 0.10–0.22`) untuk pantulan air hujan.
+- **Kanopi Toko & Etalase (`komponen/toko.gd`, `komponen/etalase.gd`)**:
+  - Atap kanopi toko gang (`mat_kanopi_basah`) dan kanopi etalase Jalan Braga (`cache_kanopi`) kini memakai material ber-*clearcoat* basah (`clearcoat = 0.75–0.78`, `clearcoat_roughness = 0.12`, `roughness = 0.30–0.34`).
+- **Trotoar & Sinkronisasi Tombol Hujan (`material/TrotoarBraga.tres`, `cuaca.gd`)**:
+  - `TrotoarBraga.tres` disetel lembap saat hujan (`albedo_color = Color(0.78, 0.82, 0.88, 1)`, `roughness = 0.62`, `metallic_specular = 0.80`, `clearcoat = 0.68`, `clearcoat_roughness = 0.14`) agar menyatu dengan aspal basah.
+  - `cuaca.gd` (`atur_hujan()`) kini ikut mengatur status basah/kering (`clearcoat`, `roughness`, `metallic_specular`, dan `albedo_color`) pada `Beton.tres` dan `TrotoarBraga.tres`.
+- **Dokumentasi**: diperbarui di `MATERIAL.md`.
+- **Performa & Visual (`preview/.uji-malam/ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop, `--kamera-tetap`)**:
+
+  | Titik | BEFORE FPS / ms (p95 / max) | AFTER FPS / ms (p95 / max) | Draw / Objek (BEFORE → AFTER) |
+  |---|---:|---:|---|
+  | `awal` | 69,6 / 14,37 (15,41 / 18,83) | 68,9 / 14,51 (15,30 / 15,98) | 1116 / 2565 → 1116 / 2565 |
+  | `cyber_toko` | 70,8 / 14,12 (15,13 / 15,56) | 68,8 / 14,53 (15,65 / 16,32) | 909 / 2079 → 913 / 2083 |
+  | `warga` | 75,1 / 13,32 (14,27 / 15,25) | 73,5 / 13,61 (14,48 / 15,07) | 811 / 1912 → 811 / 1912 |
+  | `kendaraan` | 64,3 / 15,55 (17,73 / 22,34) | 66,5 / 15,04 (16,09 / 16,48) | 1349 / 2903 → 1349 / 2903 |
+
+- Nol error/warning shader atau GPU di `preview/overhaul-tahap3/sesudah.log`, dengan `lewat16_67 = 0` di seluruh 4 titik (semua lolos **≥ 60 FPS** pada preset Sedang 1920×1080).
+- Kolase perbandingan Before vs After tersedia di `preview/overhaul-tahap3/banding_before_after.png`. Menunggu review pengguna sebelum Overhaul Tahap 4. Belum commit/push.
+
 ## Overhaul Grafik Tahap 2 — Pencahayaan Sinematik, Bayangan & Atmosfer (siap dicek) — 16 Desember 2026
 
 - **Cahaya Bulan Berbayangan (`Braga.tscn`)**:
