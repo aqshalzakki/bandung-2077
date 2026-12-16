@@ -1,4 +1,4 @@
-# Gabungkan rig Mixamo heroine (idle With Skin + walk/run/jump Without Skin)
+# Gabungkan rig Mixamo heroine (idle With Skin + walk/run/jump/crouch Without Skin)
 # jadi satu GLB untuk game: heroine_game.glb.
 # - walk: root motion maju dihapus (in place), sway tetap
 # - jump: kenaikan hips dibuang (fisika game yang mengangkat badan),
@@ -85,8 +85,9 @@ def retarget(src, nama):
     rig.animation_data.action = None
     return act
 
-for nama in ("walk", "run", "jump"):
-    arm, act, baru = impor(nama)
+for nama in ("walk", "run", "jump", "crouch_idle", "crouch_walk"):
+    sumber = "sumber_crouch/" + nama if nama.startswith("crouch_") else nama
+    arm, act, baru = impor(sumber)
     actions[nama] = retarget(arm, nama)
     for o in baru:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -103,6 +104,34 @@ pb_hips = rig.pose.bones[HIPS]
 def pakai(act):
     rig.animation_data.action = act
     rig.animation_data.action_slot = act.slots[0]
+
+# Crouch Walking membawa pose tangan siap pistol di klip sumber. Pakai ayunan
+# lengan netral dari Crouched Walking, dibake ke siklus yang sama. Kaki, hips,
+# torso dan tempo klip pilihan tetap; IK senjata menimpa lengan saat siaga.
+arm, _, baru = impor("sumber_crouch/crouch_arms")
+netral = retarget(arm, "_crouch_arms")
+for o in baru:
+    bpy.data.objects.remove(o, do_unlink=True)
+lengan = [b for b in URUT if any(b.startswith("mixamorig:" + sisi + bagian)
+          for sisi in ("Left", "Right")
+          for bagian in ("Shoulder", "Arm", "ForeArm", "Hand"))]
+utama = actions["crouch_walk"]
+a, b = map(int, utama.frame_range)
+c, d = netral.frame_range
+pakai(netral)
+sampel = []
+for f in range(a, b + 1):
+    t = c + (d - c) * (f - a) / max(1, b - a)
+    scene.frame_set(math.floor(t), subframe=t - math.floor(t))
+    sampel.append({n: rig.pose.bones[n].rotation_quaternion.copy() for n in lengan})
+pakai(utama)
+for f, pose in zip(range(a, b + 1), sampel):
+    for n, q in pose.items():
+        pb = rig.pose.bones[n]
+        pb.rotation_quaternion = q
+        pb.keyframe_insert("rotation_quaternion", frame=f)
+print("CROUCH_LENGAN_NETRAL", len(lengan), "tulang", len(sampel), "frame")
+bpy.data.actions.remove(netral)
 
 def world_head(pb):
     return rig.matrix_world @ pb.head
@@ -130,6 +159,33 @@ for fc in fcurves(w):
 scene.frame_set(f0); q0 = world_head(pb_hips).copy()
 scene.frame_set(f1); q1 = world_head(pb_hips).copy()
 sisa_walk = (q1 - q0).to_2d().length
+
+# --- crouch: buang perpindahan horizontal root, pertahankan tinggi/bounce asli.
+# Awal clip dipusatkan agar blend idle/walk tidak menggeser posisi badan.
+crouch_info = {}
+for nama in ("crouch_idle", "crouch_walk"):
+    act = actions[nama]
+    pakai(act)
+    a, b = map(int, act.frame_range)
+    scene.frame_set(a); p0 = world_head(pb_hips).copy()
+    scene.frame_set(b); p1 = world_head(pb_hips).copy()
+    delta = Vector((p1.x - p0.x, p1.y - p0.y, 0.0))
+    rest = rig.matrix_world @ rig.data.bones[HIPS].head_local
+    offset = Vector((p0.x - rest.x, p0.y - rest.y, 0.0))
+    basis_root = rig.matrix_world.to_3x3() @ rig.data.bones[HIPS].matrix_local.to_3x3()
+    d_local = basis_root.inverted() @ delta
+    o_local = basis_root.inverted() @ offset
+    for fc in fcurves(act):
+        if fc.data_path == hips_path:
+            i = fc.array_index
+            geser_kurva(fc, lambda f, i=i: -o_local[i] - d_local[i] * (f - a) / max(1, b - a))
+    scene.frame_set(a); q0 = world_head(pb_hips).copy()
+    scene.frame_set(b); q1 = world_head(pb_hips).copy()
+    crouch_info[nama] = {"durasi": (b - a) / FPS, "laju_asli": delta.length / ((b - a) / FPS),
+                         "drift_sesudah": (q1 - q0).to_2d().length}
+    if crouch_info[nama]["drift_sesudah"] > 0.0001:
+        raise RuntimeError("Root motion crouch belum bersih: " + nama)
+print("CROUCH", crouch_info)
 
 # --- run: kecepatan alami dari kaki tumpu (in place: kaki di lantai bergerak mundur)
 r = actions["run"]
@@ -177,7 +233,7 @@ def track(nama, act, mulai=None, akhir=None):
     s.frame_start = 0
     s.frame_end = b - a
     return t
-for nama in ("idle", "walk", "run"):
+for nama in ("idle", "walk", "run", "crouch_idle", "crouch_walk"):
     track(nama, actions[nama])
 for nama, (a, b) in JUMP.items():
     track(nama, actions["jump"], a, b)
@@ -213,11 +269,14 @@ uv = me.uv_layers.active.data
 uv_v = {}
 for loop in me.loops:
     uv_v.setdefault(loop.vertex_index, uv[loop.index].uv.copy())
-def ungu(vi):
+def warna_vertex(vi):
     u, vv = uv_v[vi]
     x = min(base_img.size[0] - 1, max(0, int(u * base_img.size[0])))
     y = min(base_img.size[1] - 1, max(0, int(vv * base_img.size[1])))
-    r, g, b = px[y, x, :3]
+    return px[y, x, :3]
+
+def ungu(vi):
+    r, g, b = warna_vertex(vi)
     return b > g * 1.25 and r > g * 1.1 and r < 0.6
 mw = mesh.matrix_world
 co = {vv.index: mw @ vv.co for vv in me.vertices}
@@ -240,6 +299,20 @@ gH = mesh.vertex_groups[HIPS]
 gL = mesh.vertex_groups["mixamorig:LeftUpLeg"]
 gR = mesh.vertex_groups["mixamorig:RightUpLeg"]
 xL = legs["Left"][0].x
+
+# Mask material kain dari UV, termasuk lis gelap. Bobot di bawah memakai mask
+# geometris kontinu agar batas tekstur tidak memisahkan gerak tetangga segitiga.
+rok = set()
+tetangga = {i: set() for i in co}
+for pol in me.polygons:
+    for i in pol.vertices:
+        tetangga[i].update(j for j in pol.vertices if j != i)
+for i, p in co.items():
+    r_, g_, b_ = warna_vertex(i)
+    if z_hem - 0.04 < p.z < z_waist and b_ > g_ * 1.10 and b_ > r_ * 0.85 and r_ < 0.65:
+        if not any(("Arm" in vg[g.group] or "Hand" in vg[g.group]) and g.weight > 0.01 for g in me.vertices[i].groups):
+            rok.add(i)
+bobot_rok = {}
 diubah = 0
 for vv in me.vertices:
     p = co[vv.index]
@@ -248,7 +321,8 @@ for vv in me.vertices:
     if any(("Arm" in vg[g.group] or "Hand" in vg[g.group]) and g.weight > 0.01 for g in vv.groups):
         continue  # tangan tergantung setinggi pinggul: jangan disentuh
     dleg = min(seg(p, *legs["Left"]), seg(p, *legs["Right"]))
-    # kulit paha di bawah kelim tetap ikut paha; permukaan rok dialihkan
+    # Mask bobot kontinu di sekitar paha; mask UV biner hanya untuk material.
+    # Batas UV/warna tidak boleh membuat tetangga segitiga bergerak terpisah.
     m = smooth(0.075, 0.11, dleg) * smooth(z_waist, z_waist - 0.08, p.z)
     if p.z < z_hem:
         m *= smooth(z_hem - 0.04, z_hem, p.z)
@@ -256,7 +330,9 @@ for vv in me.vertices:
         continue
     t = smooth(z_waist, z_hem, p.z)
     depan = smooth(0.02, -0.08, p.y)  # 1 di depan (karakter menghadap -Y)
-    a = t * (0.3 + 0.3 * depan)
+    # Kelim depan lebih banyak mengikuti paha daripada belakang; corrective
+    # morph di bawah menangani penetrasi tersisa pada tekukan crouch yang dalam.
+    a = t * (0.35 + 0.25 * depan)
     sL = smooth(-abs(xL), abs(xL), p.x * (1 if xL > 0 else -1))
     target = {HIPS: 1 - a, "mixamorig:LeftUpLeg": a * sL, "mixamorig:RightUpLeg": a * (1 - sL)}
     lama_w = {vg[g.group]: g.weight for g in vv.groups}
@@ -264,10 +340,39 @@ for vv in me.vertices:
     baru = {n: (1 - m) * w_ / tot for n, w_ in lama_w.items()}
     for n, w_ in target.items():
         baru[n] = baru.get(n, 0) + m * w_
-    for n, w_ in baru.items():
-        mesh.vertex_groups[n].add([vv.index], w_, "REPLACE")
+    bobot_rok[vv.index] = baru
     diubah += 1
+for _ in range(2):
+    halus = {}
+    for i, w_ in bobot_rok.items():
+        sekitar = [bobot_rok[j] for j in tetangga[i] if j in bobot_rok]
+        if not sekitar:
+            halus[i] = w_
+            continue
+        nama_bobot = set(w_).union(*(set(v) for v in sekitar))
+        halus[i] = {n: w_.get(n, 0) * 0.75 + sum(v.get(n, 0) for v in sekitar) / len(sekitar) * 0.25 for n in nama_bobot}
+    bobot_rok = halus
+for i, bobot in bobot_rok.items():
+    for n, w_ in bobot.items():
+        mesh.vertex_groups[n].add([i], w_, "REPLACE")
+rok_mat = mesh.data.materials[0].copy()
+rok_mat.name = "heroine_rok"
+rok_mat.use_backface_culling = False
+mesh.data.materials.append(rok_mat)
+for pol in me.polygons:
+    if sum(i in rok for i in pol.vertices) >= max(1, len(pol.vertices) - 1):
+        pol.material_index = 1
 print("ROK", dict(z_hem=round(z_hem, 3), z_waist=round(z_waist, 3), vertex_gaun=len(dress), vertex_diubah=diubah, xL=round(xL, 3)))
+
+sys.path.insert(0, D)
+from koreksi_rok import bangun_koreksi, nilai_koreksi
+mute_sebelum = [t.mute for t in rig.animation_data.nla_tracks]
+for t in rig.animation_data.nla_tracks:
+    t.mute = True
+bangun_koreksi(mesh, rig, actions, pakai, bobot_rok.keys(), tetangga)
+rig.animation_data.action = None
+for t, semula in zip(rig.animation_data.nla_tracks, mute_sebelum):
+    t.mute = semula
 
 tinggi = max((mesh.matrix_world @ vv.co).z for vv in mesh.data.vertices)
 print("INFO", dict(v_walk=round(v_walk, 4), sisa_drift_walk=round(sisa_walk, 4), v_run=round(v_run, 4),
@@ -295,8 +400,11 @@ if RENDER:
     cam.data.type = "ORTHO"; cam.data.ortho_scale = 1.9
     for t in rig.animation_data.nla_tracks:
         t.mute = True
-    for nama, f in (("walk", 14), ("run", 5), ("run", 15), ("jump", 25), ("jump", 11)):
+    for nama, f in (("walk", 14), ("run", 5), ("run", 15), ("jump", 25), ("jump", 11),
+                    ("crouch_idle", 11), ("crouch_walk", 6), ("crouch_walk", 14), ("crouch_walk", 23), ("crouch_walk", 32)):
         pakai(actions[nama]); scene.frame_set(f)
+        for sisi_key, sisi_bone in (("RokLututL", "Left"), ("RokLututR", "Right")):
+            mesh.data.shape_keys.key_blocks[sisi_key].value = nilai_koreksi(rig, sisi_bone) if nama.startswith("crouch_") else 0.0
         for sisi, loc, rot in (("depan", (0, -4, 0.85), (math.pi / 2, 0, 0)), ("samping", (4, 0, 0.85), (math.pi / 2, 0, math.pi / 2))):
             cam.location = loc; cam.rotation_euler = rot
             scene.render.filepath = os.path.join(RENDER, f"pose_{nama}{f}_{sisi}.png")

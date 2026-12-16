@@ -24,7 +24,7 @@ func cek(ok: bool, pesan: String) -> void:
 	gagal += int(not ok)
 
 func rekam_pose() -> void:
-	for nama in ["Hips", "Spine2", "Head", "RightHand", "LeftFoot", "RightFoot"]:
+	for nama in ["Hips", "Spine2", "Head", "RightHand", "LeftHand", "LeftFoot", "RightFoot"]:
 		var idx := skel.find_bone("mixamorig_" + nama)
 		tulang_akhir[nama] = skel.global_transform * skel.get_bone_global_pose(idx)
 
@@ -81,6 +81,10 @@ func uji_sampel(nama: String, wajib_bungkuk: bool, durasi := 0.5) -> void:
 	var salah_basis := 0.0
 	for _i in ceili(durasi * Engine.physics_ticks_per_second):
 		await process_frame
+		# Attachment diperbarui setelah sinyal skeleton_updated, jadi bandingkan
+		# hasil frame lengkap. process_frame sendiri terjadi sebelum update itu.
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
 		if not tulang_akhir.has("RightHand"):
 			continue
 		var tangan: Transform3D = tulang_akhir["RightHand"]
@@ -99,7 +103,8 @@ func uji_sampel(nama: String, wajib_bungkuk: bool, durasi := 0.5) -> void:
 	cek(salah_basis < 0.005, nama + " orientasi dan ukuran senjata mengikuti grip dalam meter")
 	cek(st.ujung_laras.global_position.distance_to(st.pivot_senjata.global_position) > 0.15, nama + " ukuran model senjata tidak mengecil oleh skala impor rig")
 	if wajib_bungkuk:
-		cek(terkecil > 20.0, nama + " torso condong ke depan >20 derajat")
+		# Klip Mixamo idle membungkuk ~16°, lebih ringan daripada pose lama ~25°.
+		cek(terkecil > 10.0, nama + " torso condong ke depan >10 derajat")
 	await foto(nama)
 
 func uji() -> void:
@@ -159,6 +164,7 @@ func uji() -> void:
 	await ukur("crouch_diam")
 	laju = 0.95
 	k.tree.set("parameters/gerak/blend_position", 0.95)
+	k.tree.set("parameters/jongkok/blend_position", 0.95)
 	st.call("aktifkan_siaga")
 	await tunggu(0.5)
 	await uji_sampel("crouch_jalan", true, 1.0)

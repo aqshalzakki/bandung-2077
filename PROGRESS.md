@@ -1,5 +1,106 @@
 # Progres malam — Bandung 2077
 
+## Perbaikan crouch tanpa senjata — 16 Desember 2026
+
+- Penyebab tangan tetap membidik: pose tersebut sudah ada dalam sumber
+  `Crouch Walking`, bahkan ketika bobot IK senjata nol. Generator kini membake
+  ayunan 24 tulang bahu/lengan/tangan dari unduhan pengguna `Crouched Walking`
+  ke fase siklus jalan yang sama. Badan, kaki, root in-place, tempo, corrective
+  rok, dan controller crouch sebelumnya dipertahankan.
+- Tidak menambah klip/IK/modifier runtime: klip bantuan hanya dipakai offline,
+  hasil tetap bernama `crouch_walk`. IK pistol yang ada aktif saat siaga/bidik,
+  kemudian kembali ke animasi netral setelah timeout simpan senjata 4,5 detik.
+- Uji `uji_crouch_mixamo.gd -- --preset=sedang --tanpa-senjata` diperluas untuk
+  berjalan tanpa senjata, idle, membidik, reload dan kembali tanpa senjata.
+  Headless `gagal=0`; rata-rata kedua tangan saat jalan berada 21–29 cm di
+  bawah dada. Senjata tersembunyi dan bobot siaga nol setelah timeout asli.
+  Root drift tetap <0,1 mm dan klip lama tetap tersedia.
+- Audit attachment render sekarang membandingkan pose setelah frame selesai
+  digambar; `process_frame` sendiri masih sebelum pembaruan attachment dan
+  bisa memberi selisih satu frame palsu saat transisi animasi.
+- Uji render juga `gagal=0`; posisi tangan kanan mencapai target dada saat
+  bidik (<0,01 mm pada sampel), arah laras mengikuti arah bidik dan attachment
+  tetap melekat saat transisi/reload. Screenshot tanpa senjata/bidik diperiksa.
+  Sedang 1920×1080, Forward+, RTX 3050 Laptop, rerata 3 detik per titik:
+
+  | Titik | Sebelum FPS / ms | Sesudah FPS / ms |
+  |---|---:|---:|
+  | Awal gang | 76,6 / 13,06 | 76,5 / 13,07 |
+  | Crouch diam | 87,1 / 11,48 | 87,8 / 11,38 |
+  | Crouch bidik | 82,0 / 12,20 | 66,9 / 14,95 |
+  | Crouch jalan tanpa senjata | — | 73,3 / 13,64 |
+
+  Semua rerata >60; lalu lintas/NPC tetap berjalan sehingga beban tiap sampel
+  tidak identik, terutama setelah tambahan jeda timeout simpan senjata.
+  Ini pengukuran kamera audit, bukan jaminan minimum seluruh frame/rute.
+- Bukti/log/screenshot tahap ini di `preview/crouch-tanpa-senjata/`.
+  Sumber tambahan dan SHA256 dicatat di `MATERIAL.md`. Belum commit/push.
+
+## Status aktif 16 Desember — Crouch Mixamo terpasang
+
+- Pengguna memilih `Crouch Walking.fbx` + `Crouch Idle.fbx`. Salinan sumber
+  lokal ada di `assets/characters/sumber_crouch/`, dilindungi `.gdignore` dan
+  ignore Git untuk FBX. Unduhan asli tetap utuh. Generator dapat dijalankan
+  offline setelah sumber tersedia; game memakai GLB hasilnya.
+- `bangun_heroine_game.py` meretarget dua klip ke rig heroine yang sama,
+  menambahkan track `crouch_idle` / `crouch_walk`, membuang drift horizontal
+  dan memusatkan awal root. Tinggi/bounce vertikal asli dipertahankan.
+  Drift akhir yang diukur di Godot: idle ~7,45e-11 m, walk ~1,43e-8 m.
+  Kecepatan alami walk 1,06954 m/s, durasi 1,16667 s; timeline direnggangkan
+  menjadi ~1,3135 s untuk laju controller 0,95 m/s.
+- State `jongkok` berupa BlendSpace1D idle/walk, dengan crossfade 0,20 s
+  dari/ke locomotion berdiri. Pose badan prosedural `pose_jongkok.gd` dihapus.
+  `bobot_jongkok` kini untuk kamera dan corrective rok, bukan mengubah tulang
+  crouch. State disinkronkan kembali setelah mendarat bila Ctrl masih ditahan.
+- Senjata tetap memakai BoneAttachment tangan kanan dengan ukuran/offset meter.
+  IK tangan membaca pose hasil klip; tangan kiri menopang pistol saat crouch
+  low-ready. Uji idle/jalan/bidik/recoil/reload/putar/transisi mencatat selisih
+  grip <0,1 mm pada presisi log, orientasi dan ukuran model konsisten.
+- Area rok yang dilingkari pengguna: skinning lama tidak cukup mengikuti paha
+  pada tekukan dalam. Bobot dihaluskan, material kain dibuat dua sisi, dan
+  `koreksi_rok.py` membangun dua corrective morph dari enam pose crouch sampel.
+  Runtime hanya mencampur dua morph menurut sudut paha; tidak memakai simulasi
+  kain. Corrective kembali nol saat berdiri/berkendara. Model sumber asli tetap
+  utuh; perubahan hanya lewat generator hasil game. Ada satu slot material
+  kain tambahan dan dua morph; GLB ~3,83 MB (sebelumnya ~3,18 MB).
+- Uji `uji_crouch_mixamo.gd`: klip lama/baru tersedia, root motion <0,1 mm,
+  tidak ada modifier crouch lama, tinggi pinggul normal, transisi, senjata,
+  corrective rok aktif/nol, serta animasi tidak menggeser CharacterBody.
+  Regresi shooter dan rute senyap juga lolos `gagal=0`: perjalanan pulang-pergi
+  dengan controller asli, tidak terdeteksi/membunuh, HP penuh dan hadiah benar.
+  Semua suite memakai save terisolasi. Import/parse tidak menambah warning baru.
+
+  Sedang 1920×1080, Forward+, RTX 3050 Laptop; kamera dan warmup sebanding,
+  sampel 3 detik sesudah antrean generator startup selesai:
+
+  | Titik | Sebelum FPS / ms | Sesudah FPS / ms |
+  |---|---:|---:|
+  | Awal gang | 75,9 / 13,18 | 74,4 / 13,44 |
+  | Crouch diam | 87,0 / 11,50 | 84,3 / 11,86 |
+  | Crouch bidik | 81,8 / 12,22 | 80,8 / 12,37 |
+
+  Semua rerata >60. Ini bukan jaminan seluruh frame/suhu/rute selalu ≥60.
+  Uji FPS memakai kamera tetap; gerak perjalanan diuji terpisah headless.
+- Bukti: `preview/crouch-mixamo/hasil/`, perbandingan patokan di `baseline/`,
+  preview samping/detail rok di `blender/`, log `render.log`, `pose.log`,
+  `senyap.log`, `generator.log` dan impor. Varian bobot rok disimpan untuk audit.
+- Cara coba: F5, tahan Ctrl/LB untuk diam/jalan crouch, lepas untuk berdiri;
+  RMB bidik, LMB tembak, R reload. Periksa tangan dan lipatan rok dari samping.
+  Kain masih memakai deformasi skin/morph pada mesh asli, bukan cloth sim.
+  Berhenti pada tahap ini untuk review. Belum commit/push.
+
+## Audit kandidat crouch Mixamo — 16 Desember 2026
+
+- Keenam FBX di Downloads diperiksa dan dipreview pada heroine tanpa mengganti
+  aset/controller aktif. Rekomendasi: `Crouch Walking.fbx` + `Crouch Idle.fbx`.
+  `Idle Crouching` dan `Idle Crouching Aiming` bertumpu pada satu lutut;
+  `Crouch Idle` memakai kedua kaki berpijak dengan lutut di atas lantai.
+- Ketiga walk masih punya root motion; hilangkan drift saat integrasi lewat
+  pipeline yang sudah ada. Semua tulang target tersedia; tetap butuh retarget
+  rest pose. Hasil, angka sendi, hash sumber dan preview empat fase jalan:
+  `preview/audit-crouch-mixamo/HASIL.md`. Sumber FBX tidak diubah/disalin ke repo.
+  Belum dipasang ke game, belum commit/push.
+
 ## Review 16 Desember — Perbaikan crouch dan senjata
 
 - Keluhan pengguna direproduksi: crouch awal hanya menurunkan pelvis dan

@@ -1,0 +1,26 @@
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+CROUCH_LENGAN_NETRAL 24 tulang 36 frame
+CROUCH {'crouch_idle': {'durasi': 1.6666666666666667, 'laju_asli': 8.979900933795532e-09, 'drift_sesudah': 8.731149137020111e-11}, 'crouch_walk': {'durasi': 1.1666666666666667, 'laju_asli': 1.0695392845078247, 'drift_sesudah': 1.4901161193847656e-08}}
+ROK {'z_hem': 0.606, 'z_waist': 0.985, 'vertex_gaun': 3456, 'vertex_diubah': 2452, 'xL': 0.085}
+ROK_CORRECTIVE {'vertex': 2452, 'max_offset_m': 0.12908723118050577, 'shape': 2}
+INFO {'v_walk': 1.1044, 'sisa_drift_walk': 0.0, 'v_run': 4.95, 'walk_len': 1.1667, 'run_len': 0.6333, 'idle_len': 8.3333, 'jump': {'lompat_awal': (9, 16), 'lompat_udara': (16, 34), 'lompat_mendarat': (34, 50)}, 'apex_hips_setelah_clamp': 0.806, 'tinggi_mesh': 1.6, 'tracks': ['idle', 'walk', 'run', 'crouch_idle', 'crouch_walk', 'lompat_awal', 'lompat_udara', 'lompat_mendarat']}
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+13:19:43 | INFO: Starting glTF 2.0 export
+13:19:43 | INFO: Extracting primitive: heroinemesh
+13:19:43 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+13:19:43 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+13:19:43 | INFO: Primitives created: 2
+13:19:43 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+13:19:45 | INFO: Finished glTF 2.0 export in 1.6210792064666748 s
+
+SELESAI
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

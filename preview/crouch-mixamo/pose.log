@@ -1,0 +1,102 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Preset grafis sedang
+OK Klip tersedia idle
+OK Klip tersedia walk
+OK Klip tersedia run
+OK Klip tersedia lompat_awal
+OK Klip tersedia lompat_udara
+OK Klip tersedia lompat_mendarat
+OK Klip tersedia crouch_idle
+OK Klip tersedia crouch_walk
+OK Modifier crouch prosedural sudah diganti
+ROOT crouch_idle drift=0.00000000007451 durasi=1.66666662693024
+OK crouch_idle root motion horizontal <0.1mm
+OK crouch_idle mempunyai track root untuk diperiksa
+ROOT crouch_walk drift=0.00000001430511 durasi=1.16666662693024
+OK crouch_walk root motion horizontal <0.1mm
+OK crouch_walk mempunyai track root untuk diperiksa
+OK berdiri kondisi audit tetap berjalan kaki
+POSE berdiri selisih_grip=0.0000 m bungkuk_min=-4.9 derajat
+OK berdiri senjata menempel tangan akhir (<2.5cm)
+OK berdiri model pistol tetap terlihat
+OK berdiri orientasi dan ukuran senjata mengikuti grip dalam meter
+OK berdiri ukuran model senjata tidak mengecil oleh skala impor rig
+OK transisi_crouch kondisi audit tetap berjalan kaki
+POSE transisi_crouch selisih_grip=0.0000 m bungkuk_min=-4.9 derajat
+OK transisi_crouch senjata menempel tangan akhir (<2.5cm)
+OK transisi_crouch model pistol tetap terlihat
+OK transisi_crouch orientasi dan ukuran senjata mengikuti grip dalam meter
+OK transisi_crouch ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_idle kondisi audit tetap berjalan kaki
+POSE crouch_idle selisih_grip=0.0000 m bungkuk_min=15.8 derajat
+OK crouch_idle senjata menempel tangan akhir (<2.5cm)
+OK crouch_idle model pistol tetap terlihat
+OK crouch_idle orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_idle ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_idle tinggi pinggul normal, tidak diturunkan dua kali
+OK crouch_idle memakai state animasi jongkok
+OK crouch_idle koreksi rok mengikuti paha yang terangkat
+OK crouch_walk kondisi audit tetap berjalan kaki
+POSE crouch_walk selisih_grip=0.0000 m bungkuk_min=29.9 derajat
+OK crouch_walk senjata menempel tangan akhir (<2.5cm)
+OK crouch_walk model pistol tetap terlihat
+OK crouch_walk orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_walk ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_walk tinggi pinggul normal, tidak diturunkan dua kali
+OK crouch_walk memakai state animasi jongkok
+OK crouch_walk koreksi rok mengikuti paha yang terangkat
+OK Animasi jalan tidak menggeser CharacterBody
+OK crouch_bidik kondisi audit tetap berjalan kaki
+POSE crouch_bidik selisih_grip=0.0000 m bungkuk_min=30.5 derajat
+OK crouch_bidik senjata menempel tangan akhir (<2.5cm)
+OK crouch_bidik model pistol tetap terlihat
+OK crouch_bidik orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_bidik ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_bidik tinggi pinggul normal, tidak diturunkan dua kali
+OK crouch_bidik memakai state animasi jongkok
+OK crouch_bidik koreksi rok mengikuti paha yang terangkat
+OK Tembak saat crouch
+OK crouch_recoil kondisi audit tetap berjalan kaki
+POSE crouch_recoil selisih_grip=0.0000 m bungkuk_min=29.4 derajat
+OK crouch_recoil senjata menempel tangan akhir (<2.5cm)
+OK crouch_recoil model pistol tetap terlihat
+OK crouch_recoil orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_recoil ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_recoil tinggi pinggul normal, tidak diturunkan dua kali
+OK crouch_recoil memakai state animasi jongkok
+OK crouch_recoil koreksi rok mengikuti paha yang terangkat
+OK Reload saat crouch
+OK crouch_reload kondisi audit tetap berjalan kaki
+POSE crouch_reload selisih_grip=0.0000 m bungkuk_min=30.3 derajat
+OK crouch_reload senjata menempel tangan akhir (<2.5cm)
+OK crouch_reload model pistol tetap terlihat
+OK crouch_reload orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_reload ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_reload tinggi pinggul normal, tidak diturunkan dua kali
+OK crouch_reload memakai state animasi jongkok
+OK crouch_reload koreksi rok mengikuti paha yang terangkat
+OK crouch_putar kondisi audit tetap berjalan kaki
+POSE crouch_putar selisih_grip=0.0000 m bungkuk_min=30.3 derajat
+OK crouch_putar senjata menempel tangan akhir (<2.5cm)
+OK crouch_putar model pistol tetap terlihat
+OK crouch_putar orientasi dan ukuran senjata mengikuti grip dalam meter
+OK crouch_putar ukuran model senjata tidak mengecil oleh skala impor rig
+OK crouch_putar tinggi pinggul normal, tidak diturunkan dua kali
+OK crouch_putar memakai state animasi jongkok
+OK crouch_putar koreksi rok mengikuti paha yang terangkat
+OK transisi_berdiri kondisi audit tetap berjalan kaki
+POSE transisi_berdiri selisih_grip=0.0000 m bungkuk_min=-0.6 derajat
+OK transisi_berdiri senjata menempel tangan akhir (<2.5cm)
+OK transisi_berdiri model pistol tetap terlihat
+OK transisi_berdiri orientasi dan ukuran senjata mengikuti grip dalam meter
+OK transisi_berdiri ukuran model senjata tidak mengecil oleh skala impor rig
+OK Kembali ke locomotion berdiri
+OK berdiri_lagi kondisi audit tetap berjalan kaki
+POSE berdiri_lagi selisih_grip=0.0000 m bungkuk_min=-4.4 derajat
+OK berdiri_lagi senjata menempel tangan akhir (<2.5cm)
+OK berdiri_lagi model pistol tetap terlihat
+OK berdiri_lagi orientasi dan ukuran senjata mengikuti grip dalam meter
+OK berdiri_lagi ukuran model senjata tidak mengecil oleh skala impor rig
+OK Koreksi rok kembali nol saat berdiri
+UJI_CROUCH_MIXAMO gagal=0

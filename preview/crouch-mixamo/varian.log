@@ -1,0 +1,36 @@
+00:06.172  render           | Saved: 'D:\Learn\Projects\experiment\Games\Bandung2077\preview\crouch-mixamo\varian-rok\crouch_idle_0.6.png'
+00:06.219  render           | Saved: 'D:\Learn\Projects\experiment\Games\Bandung2077\preview\crouch-mixamo\varian-rok\crouch_walk_0.6.png'
+00:08.375  render           | Saved: 'D:\Learn\Projects\experiment\Games\Bandung2077\preview\crouch-mixamo\varian-rok\crouch_idle_0.8.png'
+00:08.422  render           | Saved: 'D:\Learn\Projects\experiment\Games\Bandung2077\preview\crouch-mixamo\varian-rok\crouch_walk_0.8.png'
+00:10.531  render           | Saved: 'D:\Learn\Projects\experiment\Games\Bandung2077\preview\crouch-mixamo\varian-rok\crouch_idle_1.0.png'
+00:10.594  render           | Saved: 'D:\Learn\Projects\experiment\Games\Bandung2077\preview\crouch-mixamo\varian-rok\crouch_walk_1.0.png'
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+CROUCH {'crouch_idle': {'durasi': 1.6666666666666667, 'laju_asli': 8.979900933795532e-09, 'drift_sesudah': 8.731149137020111e-11}, 'crouch_walk': {'durasi': 1.1666666666666667, 'laju_asli': 1.0695392845078247, 'drift_sesudah': 1.4901161193847656e-08}}
+ROK {'z_hem': 0.606, 'z_waist': 0.985, 'vertex_gaun': 3456, 'vertex_diubah': 2452, 'xL': 0.085}
+INFO {'v_walk': 1.1044, 'sisa_drift_walk': 0.0, 'v_run': 4.95, 'walk_len': 1.1667, 'run_len': 0.6333, 'idle_len': 8.3333, 'jump': {'lompat_awal': (9, 16), 'lompat_udara': (16, 34), 'lompat_mendarat': (34, 50)}, 'apex_hips_setelah_clamp': 0.806, 'tinggi_mesh': 1.6, 'tracks': ['idle', 'walk', 'run', 'crouch_idle', 'crouch_walk', 'lompat_awal', 'lompat_udara', 'lompat_mendarat']}
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+CROUCH {'crouch_idle': {'durasi': 1.6666666666666667, 'laju_asli': 8.979900933795532e-09, 'drift_sesudah': 8.731149137020111e-11}, 'crouch_walk': {'durasi': 1.1666666666666667, 'laju_asli': 1.0695392845078247, 'drift_sesudah': 1.4901161193847656e-08}}
+ROK {'z_hem': 0.606, 'z_waist': 0.985, 'vertex_gaun': 3456, 'vertex_diubah': 2452, 'xL': 0.085}
+INFO {'v_walk': 1.1044, 'sisa_drift_walk': 0.0, 'v_run': 4.95, 'walk_len': 1.1667, 'run_len': 0.6333, 'idle_len': 8.3333, 'jump': {'lompat_awal': (9, 16), 'lompat_udara': (16, 34), 'lompat_mendarat': (34, 50)}, 'apex_hips_setelah_clamp': 0.806, 'tinggi_mesh': 1.6, 'tracks': ['idle', 'walk', 'run', 'crouch_idle', 'crouch_walk', 'lompat_awal', 'lompat_udara', 'lompat_mendarat']}
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+FBX version: 7700
+CROUCH {'crouch_idle': {'durasi': 1.6666666666666667, 'laju_asli': 8.979900933795532e-09, 'drift_sesudah': 8.731149137020111e-11}, 'crouch_walk': {'durasi': 1.1666666666666667, 'laju_asli': 1.0695392845078247, 'drift_sesudah': 1.4901161193847656e-08}}
+ROK {'z_hem': 0.606, 'z_waist': 0.985, 'vertex_gaun': 3456, 'vertex_diubah': 2452, 'xL': 0.085}
+INFO {'v_walk': 1.1044, 'sisa_drift_walk': 0.0, 'v_run': 4.95, 'walk_len': 1.1667, 'run_len': 0.6333, 'idle_len': 8.3333, 'jump': {'lompat_awal': (9, 16), 'lompat_udara': (16, 34), 'lompat_mendarat': (34, 50)}, 'apex_hips_setelah_clamp': 0.806, 'tinggi_mesh': 1.6, 'tracks': ['idle', 'walk', 'run', 'crouch_idle', 'crouch_walk', 'lompat_awal', 'lompat_udara', 'lompat_mendarat']}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

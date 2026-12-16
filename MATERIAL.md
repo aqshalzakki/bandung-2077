@@ -379,6 +379,35 @@ file GLB asli maupun hasil generator tidak diubah. Ini pose prosedural, belum
 klip animasi crouch khusus. Jika mengganti klip, pertahankan tinggi collision
 1,10 m, tinggi kamera dan titik persepsi supaya cover tetap berfungsi.
 
+### Animasi crouch Mixamo dan corrective rok — 16 Desember 2026
+
+- Sumber dari unduhan pengguna di Mixamo: `Crouch Walking.fbx` dan
+  `Crouch Idle.fbx`. Salinan untuk generator: `sumber_crouch/crouch_walk.fbx`
+  dan `sumber_crouch/crouch_idle.fbx`; hash sumber lengkap ada di
+  `preview/audit-crouch-mixamo/audit.json`. Keduanya memakai ketentuan Mixamo yang
+  sama dengan idle/walk/run/jump sebelumnya; bukan aset CC0. FBX mentah lokal
+  tidak ikut Git/impor Godot. Tidak perlu koneksi internet saat memainkan GLB.
+- Track hasil `crouch_idle` / `crouch_walk` dibuat oleh
+  `bangun_heroine_game.py`: retarget rest pose, in-place horizontal, vertikal
+  dipertahankan. Sumber asli tidak diubah; ulangi generator untuk membangun GLB.
+- Perbaikan lengan tanpa senjata: unduhan pengguna `Crouched Walking.fbx`
+  disalin sebagai `sumber_crouch/crouch_arms.fbx`, mengikuti ketentuan Mixamo
+  dan perlindungan FBX mentah yang sama. Generator mengambil rotasi bahu,
+  lengan, siku dan tangan klip ini, menyelaraskan fase ke `crouch_walk`, lalu
+  membake ke track yang sudah ada. Badan/kaki tetap dari `Crouch Walking`;
+  klip bantuan tidak diekspor. Pose siap senjata/bidik memakai IK yang ada.
+  SHA256 sumber: `3b20ebefd75157f6eb806bde8ca6963c3f89142cc4def13355ec94861e8444a9`.
+- Material `heroine_rok` memakai tekstur/ORM heroine yang sama dan dua sisi
+  (`cull_disabled` di hasil impor), supaya lipatan kain tidak menghilang saat
+  sisi dalam terlihat. Kulit/tubuh tetap memakai material asli. Tidak ada lampu
+  atau tekstur baru. Slot kain menambah satu surface draw pada karakter.
+- `koreksi_rok.py` membuat morph `RokLututL` / `RokLututR` pada hasil generator,
+  berdasarkan penetrasi kain terhadap pendekatan kapsul paha di enam pose.
+  Koreksi dipudarkan di batas dan dihaluskan; offset tiap morph dibatasi 0,10 m.
+  `sistem_tembak.gd` mengatur bobot berdasarkan tekukan paha setelah animasi,
+  hanya saat crouch/transisinya, kembali nol saat berdiri/berkendara. Ini
+  corrective mesh ringan, tanpa simulasi kain atau perubahan heroine.glb asli.
+
 ### Sumber Rujukan Audio Senjata Tambahan (CC0)
 
 - **Free Firearms SFX Library (GitHub mirror):**

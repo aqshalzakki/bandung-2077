@@ -27,6 +27,9 @@ static var cache_sfx: Dictionary = {}
 var kurir: CharacterBody3D
 var skel: Skeleton3D
 var indeks_tulang: Dictionary = {}
+var mesh_rok: MeshInstance3D
+var koreksi_rok := PackedInt32Array()
+var bobot_rok_sebelum := Vector2(-1.0, -1.0)
 
 var senjata_aktif: Dictionary = {
 	"id": "kujang_9",
@@ -126,9 +129,17 @@ func pasang_ke_skeleton() -> void:
 	if skel == null:
 		return
 	indeks_tulang.clear()
+	for m in kurir.model.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh is ArrayMesh and m.mesh.get_blend_shape_count() >= 2:
+			var kiri: int = m.find_blend_shape_by_name("RokLututL")
+			var kanan: int = m.find_blend_shape_by_name("RokLututR")
+			if kiri >= 0 and kanan >= 0:
+				mesh_rok = m
+				koreksi_rok = PackedInt32Array([kiri, kanan])
+				break
 	bangun_model_pistol()
-	# Kurir memasang PoseJongkok lebih dulu. IK tangan membaca torso yang sudah
-	# membungkuk, dan pose senjata tidak dihitung ulang dari animasi sebelum crouch.
+	# IK tangan membaca hasil AnimationTree termasuk klip crouch. Attachment
+	# mengikuti pose akhir sehingga senjata tetap menggenggam saat transisi.
 	var pose := POSE_SENJATA.new()
 	pose.name = "PoseSenjata"
 	pose.sistem_tembak = self
@@ -780,6 +791,27 @@ func perbarui_efek(dt: float) -> void:
 			if s <= 0.0:
 				p.visible = false
 
+func perbarui_koreksi_rok() -> void:
+	if mesh_rok == null or skel == null:
+		return
+	var bobot := float(kurir.get("bobot_jongkok")) if not bool(kurir.get("sedang_mengemudi")) else 0.0
+	if bobot <= 0.001:
+		if bobot_rok_sebelum != Vector2.ZERO:
+			for idx in koreksi_rok:
+				mesh_rok.set_blend_shape_value(idx, 0.0)
+			bobot_rok_sebelum = Vector2.ZERO
+		return
+	for i in 2:
+		var sisi := "Left" if i == 0 else "Right"
+		var paha := _idx("mixamorig_" + sisi + "UpLeg")
+		var lutut := _idx("mixamorig_" + sisi + "Leg")
+		var delta := skel.global_basis * (skel.get_bone_global_pose(lutut).origin - skel.get_bone_global_pose(paha).origin)
+		var sudut := acos(clampf(delta.normalized().dot(Vector3.DOWN), -1.0, 1.0))
+		var nilai := smoothstep(deg_to_rad(25.0), deg_to_rad(85.0), sudut) * bobot
+		if absf(nilai - bobot_rok_sebelum[i]) > 0.0005:
+			mesh_rok.set_blend_shape_value(koreksi_rok[i], nilai)
+			bobot_rok_sebelum[i] = nilai
+
 func _process(_dt: float) -> void:
 	if Engine.is_editor_hint() or kurir == null:
 		return
@@ -931,6 +963,8 @@ func terapkan_pose_tembak(w: float) -> void:
 	# Tangan kiri: menopang grip saat membidik, atau meraih magasin saat reload.
 	# Saat jalan/lari/lompat biasa, bobot_kiri = 0 sehingga lengan kiri berayun alami.
 	var bobot_kiri := maxf(faktor_bidik, 1.0 if sedang_reload else 0.0) * w
+	# Saat crouch bersenjata, tangan kiri menopang pistol pada low-ready juga.
+	bobot_kiri = maxf(bobot_kiri, float(kurir.get("bobot_jongkok")) * w)
 	if bobot_kiri > 0.02:
 		var target_kiri: Vector3 = target_kanan + sumbu_kiri * 0.032 - sumbu_atas * 0.022 + arah_laras * 0.020
 		if sedang_reload:

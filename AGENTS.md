@@ -130,7 +130,11 @@ kurir.gd      (@tool)    Karakter pemain heroine (assets/characters/heroine_game
                          lompat_awal/udara/mendarat. Jalan 1.3 m/s, Shift lari
                          4.2 m/s, Spasi lompat (v 3.6, gravitasi 12). Lampu isi
                          wajah (cull mask 8). Kamera SpringArm3D third-person,
-                         reset R, HUD judul dan petunjuk.
+                         reset F8, HUD judul dan petunjuk.
+                         Crouch Mixamo: state jongkok (crouch_idle/crouch_walk),
+                         Ctrl/LB tahan, crossfade 0,20 s, 0,95 m/s. Pose badan
+                         prosedural sudah diganti. IK senjata dan corrective
+                         rok bekerja sesudah klip; lihat PROGRESS.md terbaru.
 assets/characters/
   heroine.glb            Model asli Meshy 6 Lite (CC BY 4.0). JANGAN diubah.
   tahap2_heroine.py      Skrip tahap 2: skala 1.6 m, pivot, decimate 28k, tekstur 1K.
@@ -140,6 +144,8 @@ assets/characters/
   heroine_orm_1k.png     Roughness (G) / metallic (B) 1K.
   bangun_heroine_game.py Menggabungkan semua di atas jadi heroine_game.glb
                          (root motion dibuang, jump dipecah, bobot rok diperbaiki).
+                         Crouch memakai badan/kaki Crouch Walking dan lengan
+                         netral Crouched Walking; sumber lokal di sumber_crouch/.
   heroine_game.glb       Aset yang dipakai game. Jalankan ulang skrip, jangan edit tangan.
 karakter/                TIDAK DIPAKAI LAGI: karakter prosedural lama (wanita.glb,
                          build_karakter.py). Belum dihapus, tunggu keputusan user.

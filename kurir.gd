@@ -20,7 +20,8 @@ const GRAVITASI = 12.0
 const ANCANG = 0.2333 # durasi lompat_awal, impuls diberikan di akhirnya
 const V_LOMPAT = 3.6 # waktu di udara ~0,6 s = durasi lompat_udara
 const LAPIS_KURIR = 8 # layer visual karakter, hanya disinari lampu wajah
-const POSE_JONGKOK = preload("res://komponen/pose_jongkok.gd")
+const CROUCH_WALK_ALAMI := 1.0695393
+const CROUCH_WALK_DUR := 1.1666667
 const TINGGI_BERDIRI := 1.54
 const TINGGI_JONGKOK := 1.10
 const LAJU_JONGKOK := 0.95
@@ -85,12 +86,6 @@ func _ready():
 	add_child(collider)
 	collider.position.y = 0.77
 	kapsul_kurir = collider
-	var skel_jongkok := model.find_child("Skeleton3D", true, false) as Skeleton3D
-	if skel_jongkok != null:
-		var pose := POSE_JONGKOK.new()
-		pose.name = "PoseJongkok"
-		pose.kurir = self
-		skel_jongkok.add_child(pose)
 	rig = Node3D.new()
 	arm = SpringArm3D.new()
 	add_child(rig)
@@ -193,8 +188,14 @@ func mesin_animasi() -> AnimationNodeStateMachine:
 	gerak.add_blend_point(klip("idle",true),0.0,-1,"idle")
 	gerak.add_blend_point(klip("walk",true,WALK_DUR*WALK_ALAMI/JALAN),JALAN,-1,"walk")
 	gerak.add_blend_point(klip("run",true,RUN_DUR*RUN_ALAMI/LARI),LARI,-1,"run")
+	var jongkok := AnimationNodeBlendSpace1D.new()
+	jongkok.min_space = 0.0
+	jongkok.max_space = LAJU_JONGKOK
+	jongkok.add_blend_point(klip("crouch_idle", true), 0.0, -1, "idle")
+	jongkok.add_blend_point(klip("crouch_walk", true, CROUCH_WALK_DUR * CROUCH_WALK_ALAMI / LAJU_JONGKOK), LAJU_JONGKOK, -1, "walk")
 	var sm = AnimationNodeStateMachine.new()
 	sm.add_node("gerak",gerak)
+	sm.add_node("jongkok",jongkok)
 	for n in ["lompat_awal","lompat_udara","lompat_mendarat"]:
 		sm.add_node(n,klip(n,false))
 	var sambung = func(a,b,fade,otomatis,syarat := ""):
@@ -208,6 +209,9 @@ func mesin_animasi() -> AnimationNodeStateMachine:
 				t.advance_expression = syarat
 		sm.add_transition(a,b,t)
 	sambung.call("Start","gerak",0.0,true)
+	sambung.call("gerak","jongkok",0.20,false)
+	sambung.call("jongkok","gerak",0.20,false)
+	sambung.call("jongkok","lompat_udara",0.15,false)
 	sambung.call("gerak","lompat_awal",0.1,false)
 	sambung.call("lompat_awal","lompat_udara",0.06,true)
 	sambung.call("gerak","lompat_udara",0.2,false) # jatuh tanpa melompat
@@ -369,6 +373,8 @@ func atur_jongkok(aktif: bool) -> bool:
 	var tinggi := TINGGI_JONGKOK if aktif else TINGGI_BERDIRI
 	(kapsul_kurir.shape as CapsuleShape3D).height = tinggi
 	kapsul_kurir.position.y = tinggi * 0.5
+	if playback != null and lompat == 0 and playback.get_current_node() in [&"gerak", &"jongkok"]:
+		playback.travel("jongkok" if aktif else "gerak")
 	return true
 
 func _physics_process(dt):
@@ -499,6 +505,13 @@ func _physics_process(dt):
 		model.rotation.y = lerp_angle(model.rotation.y,atan2(-dir.x,-dir.z),1-exp(-14*dt))
 	var speed = get_real_velocity().slide(Vector3.UP).length()
 	tree.set("parameters/gerak/blend_position",minf(speed,LARI))
+	tree.set("parameters/jongkok/blend_position", minf(speed, LAJU_JONGKOK))
+	# Setelah mendarat, state machine kembali ke gerak; sinkronkan lagi bila Ctrl
+	# masih ditahan agar animasi tidak berdiri dengan kapsul yang masih crouch.
+	if lompat == 0 and playback.get_current_node() in [&"gerak", &"jongkok"]:
+		var tujuan := &"jongkok" if mengendap else &"gerak"
+		if playback.get_current_node() != tujuan:
+			playback.travel(tujuan)
 	var f_bidik := float(sistem_tembak.get("faktor_bidik")) if sistem_tembak != null else 0.0
 	arm.position.x = lerpf(0.29, 0.56, f_bidik)
 	arm.spring_length = lerpf(3.15, 1.68, f_bidik)

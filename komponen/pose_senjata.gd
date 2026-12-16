@@ -1,12 +1,15 @@
 extends SkeletonModifier3D
-## Dijalankan sesudah PoseJongkok, sebelum Skeleton3D memperbarui attachment/skin.
+## IK tangan sesudah animasi locomotion/crouch, sebelum attachment/skin diperbarui.
 var sistem_tembak: Node3D
 
 func _process_modification() -> void:
 	if not is_instance_valid(sistem_tembak):
 		return
 	var kurir: CharacterBody3D = sistem_tembak.get("kurir")
-	if kurir == null or bool(kurir.get("sedang_mengemudi")):
+	if kurir == null:
+		return
+	sistem_tembak.call("perbarui_koreksi_rok")
+	if bool(kurir.get("sedang_mengemudi")):
 		return
 	var w: float = sistem_tembak.get("bobot_siaga")
 	if w > 0.01:
