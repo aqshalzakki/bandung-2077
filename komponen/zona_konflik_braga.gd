@@ -13,8 +13,10 @@ const FORMASI := [
 	{"tipe": 2, "pos": Vector3(18.0, 2.50, -6.5)},
 ]
 
+@export var spawn_otomatis := false
+
 var daftar_musuh: Array[Node3D] = []
-var mode_infinite := true
+var mode_infinite := false
 var gelombang := 1
 var sisa_gelombang_baru := 0.0
 
@@ -22,11 +24,16 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("zona_konflik")
-	call_deferred("munculkan_skuad")
+	if spawn_otomatis:
+		call_deferred("munculkan_skuad")
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F9:
 		mode_infinite = not mode_infinite
+		if mode_infinite and jumlah_hidup() == 0:
+			munculkan_skuad()
+		elif not mode_infinite:
+			sisa_gelombang_baru = 0.0
 		for h in get_tree().get_nodes_in_group("hud_cyber"):
 			if h.has_method("tampilkan_toast"):
 				h.call("tampilkan_toast", "MODE INFINITE MUSUH: " + ("NYALA [F9]" if mode_infinite else "MATI [F9]"), Color("00E5FF") if mode_infinite else Color("FFD166"), 2.2)
@@ -44,10 +51,15 @@ func _process(dt: float) -> void:
 func reset_skuad() -> void:
 	gelombang = 1
 	sisa_gelombang_baru = 0.0
+	for m in daftar_musuh:
+		if is_instance_valid(m):
+			m.queue_free()
+	daftar_musuh.clear()
 	for ln in get_tree().get_nodes_in_group("loot_dunia"):
 		if is_instance_valid(ln):
 			ln.queue_free()
-	munculkan_skuad()
+	if spawn_otomatis:
+		munculkan_skuad()
 
 func munculkan_skuad() -> void:
 	for m in daftar_musuh:
