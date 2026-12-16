@@ -866,6 +866,43 @@ func _tambah_rot_tulang(nama: String, euler: Vector3, w: float) -> void:
 	var target := asal * Quaternion.from_euler(euler)
 	skel.set_bone_pose_rotation(idx, asal.slerp(target, w))
 
+func _slerp_rest(nama: String, euler_tambahan: Vector3, bobot: float) -> void:
+	var idx := _idx(nama)
+	if idx < 0 or bobot <= 0.001:
+		return
+	var q_rest := skel.get_bone_rest(idx).basis.get_rotation_quaternion() * Quaternion.from_euler(euler_tambahan)
+	var q_asal := skel.get_bone_pose_rotation(idx)
+	skel.set_bone_pose_rotation(idx, q_asal.slerp(q_rest, clampf(bobot, 0.0, 1.0)))
+
+func _ratakan_tulang_dunia(nama: String, kanan_dunia: Vector3, pitch_rad: float, yaw_rad: float, bobot: float) -> void:
+	var idx := _idx(nama)
+	if idx < 0 or bobot <= 0.001:
+		return
+	var b_rest_dunia := (skel.global_basis * skel.get_bone_global_rest(idx).basis).orthonormalized()
+	var rot_dunia := Basis(Vector3.UP, yaw_rad) * Basis(kanan_dunia, pitch_rad)
+	var b_target_dunia := (rot_dunia * b_rest_dunia).orthonormalized()
+	var par := skel.get_bone_parent(idx)
+	var g_par := skel.get_bone_global_pose(par).basis if par >= 0 else Basis.IDENTITY
+	var b_skel_target := (skel.global_basis.inverse() * b_target_dunia).orthonormalized()
+	var b_lokal := (g_par.inverse() * b_skel_target).orthonormalized()
+	var q_asal := skel.get_bone_pose_rotation(idx)
+	skel.set_bone_pose_rotation(idx, q_asal.slerp(b_lokal.get_rotation_quaternion(), clampf(bobot, 0.0, 1.0)))
+	skel.force_update_bone_child_transform(idx)
+
+func perbarui_stabilisasi_jongkok() -> void:
+	if skel == null or not is_instance_valid(kurir):
+		return
+	var mdl := kurir.get("model") as Node3D
+	if mdl == null:
+		return
+	var jgk := clampf(float(kurir.get("bobot_jongkok")), 0.0, 1.0)
+	if jgk <= 0.01:
+		return
+	var kanan: Vector3 = mdl.global_basis.x
+	_ratakan_tulang_dunia("mixamorig_Spine2", kanan, -0.22, 0.0, jgk * 0.45)
+	_ratakan_tulang_dunia("mixamorig_Neck", kanan, -0.06, 0.0, jgk * 0.70)
+	_ratakan_tulang_dunia("mixamorig_Head", kanan, 0.0, 0.0, jgk * 0.88)
+
 func _ik_lengan(nama_arm: String, nama_fore: String, nama_hand: String, target_global: Vector3, bobot: float, kutub_lokal: Vector3) -> void:
 	var arm_idx := _idx(nama_arm)
 	var fore_idx := _idx(nama_fore)
@@ -928,15 +965,10 @@ func terapkan_pose_tembak(w: float) -> void:
 	# Pose badan atas hanya dikunci saat membidik/menembak/reload (bobot_angkat).
 	# Saat berjalan, lari, atau lompat tanpa membidik, tulang punggung dan lengan kiri
 	# tetap bebas mengikuti animasi Mixamo alami.
+	var jgk := clampf(float(kurir.get("bobot_jongkok")), 0.0, 1.0)
 	var w_angkat := bobot_angkat * w
 	var lari_atau_lompat := (kecepatan_kurir > 2.5 or sedang_lompat) and not membidik and not sedang_reload
 	var w_torso := w_angkat * (0.25 if lari_atau_lompat else 1.0)
-	if w_torso > 0.01:
-		var pitch_spine := -sudut_aim_pitch * 0.42
-		_tambah_rot_tulang("mixamorig_Spine", Vector3(pitch_spine * 0.42, -0.10 * faktor_bidik, 0.0), w_torso)
-		_tambah_rot_tulang("mixamorig_Spine1", Vector3(pitch_spine * 0.58 - kick_senjata * 0.06, -0.08 * faktor_bidik, 0.0), w_torso)
-		_tambah_rot_tulang("mixamorig_Head", Vector3(sudut_aim_pitch * 0.25, 0.14 * faktor_bidik, 0.0), w_torso)
-		skel.force_update_bone_child_transform(_idx("mixamorig_Spine"))
 
 	var maju: Vector3 = -mdl.global_basis.z
 	var kanan: Vector3 = mdl.global_basis.x
@@ -945,30 +977,50 @@ func terapkan_pose_tembak(w: float) -> void:
 	var arah_rendah: Vector3 = (maju * 0.86 - atas * 0.34 + kanan * 0.08).normalized()
 	var arah_aktif: Vector3 = arah_rendah.slerp(arah_bidik, w_angkat).normalized()
 
+	if w_torso > 0.01:
+		var w_rata := w_torso * maxf(jgk * 0.92, maxf(faktor_bidik * 0.65, 0.35))
+		var condong_jgk := -0.14 * jgk
+		_ratakan_tulang_dunia("mixamorig_Spine", kanan, condong_jgk + sudut_aim_pitch * 0.25, -0.06 * faktor_bidik, w_rata)
+		_ratakan_tulang_dunia("mixamorig_Spine1", kanan, condong_jgk * 0.8 + sudut_aim_pitch * 0.45 + kick_senjata * 0.05, -0.08 * faktor_bidik, w_rata)
+		_ratakan_tulang_dunia("mixamorig_Spine2", kanan, condong_jgk * 0.5 + sudut_aim_pitch * 0.60 + kick_senjata * 0.06, -0.08 * faktor_bidik, w_rata)
+		_ratakan_tulang_dunia("mixamorig_Neck", kanan, sudut_aim_pitch * 0.65, 0.0, maxf(w_rata, w_torso * 0.70))
+		_ratakan_tulang_dunia("mixamorig_Head", kanan, sudut_aim_pitch * 0.80, 0.0, maxf(w_rata, w_torso * 0.90))
+
+	var w_klav := w_angkat * maxf(jgk * 0.90, faktor_bidik * 0.75)
+	if w_klav > 0.01:
+		_slerp_rest("mixamorig_RightShoulder", Vector3.ZERO, w_klav)
+		_slerp_rest("mixamorig_LeftShoulder", Vector3.ZERO, w_klav)
+		var idx_sp2 := _idx("mixamorig_Spine2")
+		if idx_sp2 >= 0:
+			skel.force_update_bone_child_transform(idx_sp2)
+
 	var fase_rel := 0.0
 	if sedang_reload:
 		fase_rel = clampf(waktu_reload / float(senjata_aktif["reload_dur"]), 0.0, 1.0)
 	var angkat_rel := sin(fase_rel * PI) if sedang_reload else 0.0
 
-	# Jangkar ke posisi aktual tulang dada (Spine2/Spine1) agar tangan selalu ikut
-	# ayunan langkah jalan, lari, dan lompat.
+	# Jangkar ke posisi aktual tulang dada (Spine2/Spine1) sebagai fallback,
+	# lalu jangkar utama ke bahu kanan aktual (mixamorig_RightArm) sesudah klavikula stabil.
 	var idx_dada := _idx("mixamorig_Spine2")
 	if idx_dada < 0:
 		idx_dada = _idx("mixamorig_Spine1")
 	var pusat_dada := skel.to_global(skel.get_bone_global_pose(idx_dada).origin) if idx_dada >= 0 else (kurir.global_position + atas * 1.18)
+	var idx_bahu_r := _idx("mixamorig_RightArm")
+	var p_bahu_r := skel.to_global(skel.get_bone_global_pose(idx_bahu_r).origin) if idx_bahu_r >= 0 else (pusat_dada + kanan * 0.18)
 
 	# Target tangan kanan:
-	# - Saat bidik: siku sedikit ditekuk alami di depan dada kanan (tidak lurus kaku).
+	# - Saat bidik: siku sedikit ditekuk alami di depan bahu/dada kanan (tidak melintir).
 	# - Saat low-ready (jalan/lari/lompat): dibawa santai di samping kanan-bawah.
 	var adalah_male := int(kurir.get("jenis_karakter")) == 1
-	var jangkau := 0.43 if adalah_male else 0.38
-	var pos_bidik: Vector3 = pusat_dada + kanan * lerpf(0.15, 0.11, faktor_bidik) + arah_bidik * (jangkau - kick_senjata * 0.045 - angkat_rel * 0.08) + atas * (0.06 + kick_senjata * 0.035 - angkat_rel * 0.03)
+	var jangkau := 0.44 if adalah_male else 0.39
+	var masuk_kiri := lerpf(0.03, 0.075, faktor_bidik)
+	var pos_bidik: Vector3 = p_bahu_r + arah_bidik * (jangkau - kick_senjata * 0.045 - angkat_rel * 0.08) - kanan * masuk_kiri - atas * (0.04 - kick_senjata * 0.035 + angkat_rel * 0.03)
 	var ayun_lari := sin(float(kurir.get("fase_ayun"))) * (0.032 if kecepatan_kurir > 2.5 else 0.014)
-	var pos_rendah: Vector3 = pusat_dada + kanan * (0.28 if adalah_male else 0.24) + maju * (0.23 if adalah_male else 0.19) - atas * (0.13 if lari_atau_lompat else 0.10)
+	var pos_rendah: Vector3 = p_bahu_r + kanan * 0.05 + maju * (0.24 if adalah_male else 0.20) - atas * (0.22 if lari_atau_lompat else 0.18) + atas * ayun_lari * 0.25
 	var target_kanan: Vector3 = pos_rendah.lerp(pos_bidik, w_angkat)
 
 	var w_lengan_kanan := w * (0.68 if lari_atau_lompat else 1.0)
-	var kutub_r: Vector3 = (skel.global_basis.inverse() * (kanan * 0.72 - atas * 0.78 - maju * 0.35)).normalized()
+	var kutub_r: Vector3 = (skel.global_basis.inverse() * (kanan * 0.65 - atas * 0.95 + maju * 0.10)).normalized()
 	_ik_lengan("mixamorig_RightArm", "mixamorig_RightForeArm", "mixamorig_RightHand", target_kanan, w_lengan_kanan, kutub_r)
 
 	# Orientasi pergelangan tangan kanan (Mixamo RightHand: +X ibu jari, +Y ujung jari, +Z telapak).
@@ -995,17 +1047,16 @@ func terapkan_pose_tembak(w: float) -> void:
 		_tambah_rot_tulang("mixamorig_RightHandThumb1", Vector3(0.35, 0.0, -0.45), w_lengan_kanan)
 		skel.force_update_bone_child_transform(r_hand)
 
-	# Tangan kiri: menopang grip saat membidik, atau meraih magasin saat reload.
-	# Saat jalan/lari/lompat biasa, bobot_kiri = 0 sehingga lengan kiri berayun alami.
+	# Tangan kiri: menopang grip saat membidik/menembak, atau meraih magasin saat reload.
+	# Saat jalan/lari/crouch biasa tanpa membidik, lengan kiri berayun alami.
 	var bobot_kiri := maxf(faktor_bidik, 1.0 if sedang_reload else 0.0) * w
-	# Saat crouch bersenjata, tangan kiri menopang pistol pada low-ready juga.
-	bobot_kiri = maxf(bobot_kiri, float(kurir.get("bobot_jongkok")) * w)
+	bobot_kiri = maxf(bobot_kiri, w_angkat * jgk)
 	if bobot_kiri > 0.02:
-		var target_kiri: Vector3 = target_kanan + sumbu_kiri * (0.038 if adalah_male else 0.032) - sumbu_atas * 0.024 + arah_laras * 0.022
+		var target_kiri: Vector3 = target_kanan + sumbu_kiri * 0.014 - sumbu_atas * 0.020 - arah_laras * 0.038
 		if sedang_reload:
 			var turun_tangan := sin(clampf((fase_rel - 0.12) / 0.48, 0.0, 1.0) * PI) if (fase_rel > 0.12 and fase_rel < 0.60) else 0.0
-			target_kiri = target_kanan + sumbu_kiri * 0.02 - sumbu_atas * (0.065 + turun_tangan * 0.22) + arah_laras * 0.025
-		var kutub_l: Vector3 = (skel.global_basis.inverse() * (-kanan * 0.72 - atas * 0.78 - maju * 0.35)).normalized()
+			target_kiri = target_kanan + sumbu_kiri * 0.02 - sumbu_atas * (0.065 + turun_tangan * 0.22) + arah_laras * 0.015
+		var kutub_l: Vector3 = (skel.global_basis.inverse() * (-kanan * 0.65 - atas * 0.95 + maju * 0.10)).normalized()
 		_ik_lengan("mixamorig_LeftArm", "mixamorig_LeftForeArm", "mixamorig_LeftHand", target_kiri, bobot_kiri, kutub_l)
 		var l_hand := _idx("mixamorig_LeftHand")
 		if l_hand >= 0:
@@ -1020,8 +1071,9 @@ func terapkan_pose_tembak(w: float) -> void:
 			var q_asal_l := skel.get_bone_pose_rotation(l_hand)
 			skel.set_bone_pose_rotation(l_hand, q_asal_l.slerp(lokal_l.get_rotation_quaternion(), bobot_kiri))
 			for jari_l in ["mixamorig_LeftHandIndex", "mixamorig_LeftHandMiddle", "mixamorig_LeftHandRing", "mixamorig_LeftHandPinky"]:
-				_tambah_rot_tulang(jari_l + "1", Vector3(0.95, 0.0, 0.0), bobot_kiri)
-				_tambah_rot_tulang(jari_l + "2", Vector3(0.85, 0.0, 0.0), bobot_kiri)
+				_tambah_rot_tulang(jari_l + "1", Vector3(1.28, 0.0, 0.0), bobot_kiri)
+				_tambah_rot_tulang(jari_l + "2", Vector3(1.22, 0.0, 0.0), bobot_kiri)
+			_tambah_rot_tulang("mixamorig_LeftHandThumb1", Vector3(0.35, 0.0, 0.45), bobot_kiri)
 
 func info_hud() -> Dictionary:
 	var rasio_rel := clampf(waktu_reload / float(senjata_aktif["reload_dur"]), 0.0, 1.0) if sedang_reload else 0.0

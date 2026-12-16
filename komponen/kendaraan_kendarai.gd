@@ -563,7 +563,8 @@ func _unhandled_input(e: InputEvent) -> void:
 func _process(_dt: float) -> void:
 	if dikendarai and jenis <= 1 and transisi == Transisi.DIAM and kurir != null:
 		if jenis == 1:
-			kursi.position.z = -0.14 + minf(absf(sudut_stang) * 0.20, 0.135)
+			var z_dasar := -0.17 if _adalah_male() else -0.14
+			kursi.position.z = z_dasar + minf(absf(sudut_stang) * 0.20, 0.135)
 		kurir.global_transform = transform_kursi()
 		kurir.velocity = Vector3.ZERO
 		terapkan_pose_duduk(1.0, clampf(sudut_stang / 0.55, -1.0, 1.0), clampf(-visual.rotation.z / 0.40, -1.0, 1.0))
@@ -651,6 +652,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 func naik() -> void:
 	if dikendarai or transisi != Transisi.DIAM:
 		return
+	_pastikan_skel_mc()
 	jeda_interaksi = 0.55
 	pintu_bunyi_tutup = false
 	kurir.set("sedang_mengemudi", true)
@@ -662,8 +664,7 @@ func naik() -> void:
 	if kurir.tree != null:
 		kurir.tree.active = false
 	asal_tf = Transform3D(kurir.global_basis.orthonormalized(), kurir.global_position)
-	if jenis == 1:
-		kursi.position.z = -0.14
+	_sesuaikan_kursi_karakter()
 	sisi_naik = 1.0 if to_local(asal_tf.origin).x >= 0.0 else -1.0
 	tujuan_tf = transform_kursi()
 	if jenis == 0:
@@ -687,6 +688,7 @@ func naik() -> void:
 func turun() -> void:
 	if not dikendarai or transisi != Transisi.DIAM:
 		return
+	_pastikan_skel_mc()
 	if linear_velocity.length_squared() >= 0.36:
 		minta_turun = true
 		return
@@ -722,7 +724,7 @@ func turun() -> void:
 	if kurir.tree != null:
 		kurir.tree.active = false
 	sisi_naik = 1.0 if to_local(keluar).x >= 0.0 else -1.0
-	if jenis == 0 and kurir_skel != null and pose_mobil_duduk.size() == kurir_skel.get_bone_count():
+	if jenis == 0 and is_instance_valid(kurir_skel) and pose_mobil_duduk.size() == kurir_skel.get_bone_count():
 		for i in kurir_skel.get_bone_count():
 			pose_mobil_duduk[i] = kurir_skel.get_bone_pose_rotation(i)
 	dur_transisi = 0.82 if jenis <= 1 else 0.55
@@ -812,7 +814,7 @@ func proses_transisi(dt: float) -> void:
 			kurir.velocity = Vector3.ZERO
 			kurir.visible = true
 			kurir.model.visible = true
-			if kurir_skel != null:
+			if is_instance_valid(kurir_skel):
 				kurir_skel.reset_bone_poses()
 			if kurir.tree != null:
 				kurir.tree.active = true
@@ -824,11 +826,24 @@ func proses_transisi(dt: float) -> void:
 			if cam_kurir != null:
 				cam_kurir.current = true
 
+func _adalah_male() -> bool:
+	return kurir != null and int(kurir.get("jenis_karakter")) == 1
+
+func _sesuaikan_kursi_karakter() -> void:
+	var male := _adalah_male()
+	if jenis == 0:
+		kursi.position = Vector3(0.32, -0.52 if male else -0.39, -0.30 if male else -0.28)
+	elif jenis == 1:
+		kursi.position = Vector3(0.0, -0.02 if male else 0.06, -0.17 if male else -0.14)
+
 func _pastikan_skel_mc() -> void:
 	if kurir == null:
 		return
-	if kurir_skel == null or not is_instance_valid(kurir_skel):
-		var skels := kurir.find_children("*", "Skeleton3D", true, false)
+	var badan := kurir.get("badan_aktif") as Node
+	if kurir_skel == null or not is_instance_valid(kurir_skel) or (badan != null and not badan.is_ancestor_of(kurir_skel)):
+		kurir_skel = null
+		var akar: Node = badan if badan != null else kurir
+		var skels := akar.find_children("*", "Skeleton3D", true, false)
 		if not skels.is_empty():
 			kurir_skel = skels[0] as Skeleton3D
 			indeks_pose.clear()
@@ -866,21 +881,23 @@ func interpolasi_basis_pose(a: Basis, b: Basis, bobot: float) -> Basis:
 	return a.orthonormalized().slerp(b.orthonormalized(), bobot)
 
 func pose_transisi_mobil(u: float, masuk: bool) -> void:
+	_pastikan_skel_mc()
 	var t := u if masuk else 1.0 - u
 	var luar := asal_tf if masuk else tujuan_tf
 	var duduk := transform_kursi()
 	# Merendah di luar bukaan, baru bergeser ke dalam setelah kepala muat.
-	var samping := visual.to_global(Vector3(sisi_naik * 1.02, kursi.position.y, kursi.position.z))
-	var rendahkan := smoothstep(0.08, 0.43, t)
-	var geser := smoothstep(0.43, 0.80, t)
+	var samping := visual.to_global(Vector3(sisi_naik * 1.02, kursi.position.y - 0.04, kursi.position.z))
+	var rendahkan := smoothstep(0.05, 0.38, t)
+	var geser := smoothstep(0.40, 0.80, t)
 	var posisi := luar.origin.lerp(samping, rendahkan).lerp(duduk.origin, geser)
 	kurir.global_transform = Transform3D(interpolasi_basis_pose(luar.basis, duduk.basis, rendahkan), posisi)
-	if kurir_skel != null and not pose_mobil_duduk.is_empty():
-		var bobot := smoothstep(0.05, 0.43, t)
+	if is_instance_valid(kurir_skel) and not pose_mobil_duduk.is_empty():
+		var bobot := smoothstep(0.04, 0.38, t)
 		for i in kurir_skel.get_bone_count():
 			kurir_skel.set_bone_pose_rotation(i, pose_mobil_asal[i].slerp(pose_mobil_duduk[i], bobot))
 
 func pose_transisi_motor(u: float, naik_motor: bool) -> void:
+	_pastikan_skel_mc()
 	var t := u if naik_motor else 1.0 - u
 	var lantai := asal_tf.origin if naik_motor else tujuan_tf.origin
 	var sadel := transform_kursi()
@@ -1044,7 +1061,8 @@ func pose_pengemudi_mobil(w: float) -> void:
 		putar_tulang("mixamorig_"+nama+"HandIndex1", Vector3(0.7 * w, 0, 0))
 
 func terapkan_pose_duduk(bobot := 1.0, belok := 0.0, miring := 0.0) -> void:
-	if kurir_skel == null:
+	_pastikan_skel_mc()
+	if not is_instance_valid(kurir_skel):
 		return
 	kurir_skel.reset_bone_poses()
 	var w := clampf(bobot, 0.0, 1.0)

@@ -11,6 +11,7 @@ func _process_modification() -> void:
 	sistem_tembak.call("perbarui_koreksi_rok")
 	if bool(kurir.get("sedang_mengemudi")):
 		return
+	sistem_tembak.call("perbarui_stabilisasi_jongkok")
 	var w: float = sistem_tembak.get("bobot_siaga")
 	if w > 0.01:
 		sistem_tembak.call("terapkan_pose_tembak", w)

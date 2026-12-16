@@ -54,6 +54,7 @@ var sistem_tembak: Node3D
 var data_rpg: Node
 var baru_tangkap_kursor := false
 var dash_input_lalu := false
+var jarak_kamera := 3.15
 var hp_maks := 100.0
 var hp := 100.0
 var medkit := 2
@@ -254,6 +255,8 @@ func _unhandled_input(e):
 			sistem_tembak.call("minta_dash", _arah_gerak_aktual())
 		elif e.button_index == JOY_BUTTON_DPAD_RIGHT and not sedang_mengemudi:
 			pakai_medkit()
+		elif e.button_index == JOY_BUTTON_RIGHT_STICK and not sedang_mengemudi:
+			jarak_kamera = 1.35 if jarak_kamera > 2.6 else (2.15 if jarak_kamera < 1.7 else 3.15)
 		return
 	if e is InputEventJoypadMotion and absf(e.axis_value) > 0.22:
 		joy_id = e.device
@@ -272,11 +275,17 @@ func _unhandled_input(e):
 			get_viewport().set_input_as_handled()
 			return
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+	elif e is InputEventMouseButton and e.pressed:
 		pakai_gamepad = false
-		if not get_tree().paused and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			baru_tangkap_kursor = true
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			if not get_tree().paused and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+				baru_tangkap_kursor = true
+		elif not sedang_mengemudi and not get_tree().paused:
+			if e.button_index == MOUSE_BUTTON_WHEEL_UP:
+				jarak_kamera = maxf(1.15, jarak_kamera - 0.28)
+			elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				jarak_kamera = minf(4.25, jarak_kamera + 0.28)
 	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		pakai_gamepad = false
 		if not sedang_mengemudi:
@@ -518,8 +527,8 @@ func _physics_process(dt):
 		mendarat += dt
 	# lanjut jalan tanpa menunggu bangkit penuh; kalau diam, tunggu klip hampir habis
 	bangkit = mendarat > MENDARAT - 0.25 or (dir.length_squared() > 0 and mendarat > 0.12)
-	var angkat_senjata := sistem_tembak != null and float(sistem_tembak.get("bobot_angkat")) > 0.25
-	if sedang_bidik or angkat_senjata:
+	var sedang_tembak := sistem_tembak != null and float(sistem_tembak.get("sisa_pose_tembak")) > 0.05
+	if sedang_bidik or sedang_tembak:
 		model.rotation.y = lerp_angle(model.rotation.y, rig.rotation.y, 1-exp(-18*dt))
 	elif dir.length_squared() > 0:
 		model.rotation.y = lerp_angle(model.rotation.y,atan2(-dir.x,-dir.z),1-exp(-14*dt))
@@ -535,7 +544,8 @@ func _physics_process(dt):
 	var f_bidik := float(sistem_tembak.get("faktor_bidik")) if sistem_tembak != null else 0.0
 	var geser_bidik := 0.62 if jenis_karakter == 1 else 0.56
 	arm.position.x = lerpf(0.29, geser_bidik, f_bidik)
-	arm.spring_length = lerpf(3.15, 1.68, f_bidik)
+	var target_jarak := lerpf(jarak_kamera, minf(jarak_kamera, 1.68), f_bidik)
+	arm.spring_length = lerpf(arm.spring_length, target_jarak, minf(dt * 12.0, 1.0))
 	if cam != null:
 		var fov_dasar := 66.0 + clampf((speed - JALAN) / (LARI - JALAN), 0.0, 1.0) * 4.5 + (6.0 if sedang_dash else 0.0)
 		var target_fov := lerpf(fov_dasar, 52.0, f_bidik)
