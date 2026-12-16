@@ -1,5 +1,41 @@
 # Progres malam — Bandung 2077
 
+## Tahap 5 — VFX Tempur `GPUParticles3D` (siap dicek) — 16 Desember 2026
+
+- **Sistem VFX Pooled (`komponen/vfx_tempur.gd`, `Braga.tscn`)**:
+  menambahkan node `VfxTempur` (grup `"vfx_tempur"`) berbasis `GPUParticles3D`
+  native Godot 4.8 tanpa GDExtension eksternal, seluruh emitter mematikan
+  `cast_shadow`.
+  - **Pool Percikan Impak** (4 slot): 14 partikel `QuadMesh` billboard
+    additive emissive mengikuti arah normal pantulan; warna mengikuti elemen
+    peluru (standar emas/oranye, `EMP` cyan listrik, `API` bara merah-oranye).
+  - **Pool Ledakan Cyber** (3 slot): 24 partikel ledakan + cincin kejut
+    `TorusMesh` additive emissive yang membesar dan memudar selama 0,26 dtk.
+- **Integrasi Gameplay**:
+  - `komponen/sistem_tembak.gd`: `munculkan_impak()` memicu `VFX.percik()`
+    sesuai elemen senjata aktif.
+  - `komponen/musuh_cyber.gd`: `mati()` memicu `VFX.ledak_cyber()` (versi
+    `kuat=true` untuk Drone Keamanan).
+  - `komponen/destructible/kerusakan_kendaraan.gd`: memicu
+    `VFX.ledak_cyber(..., true)` saat kendaraan memasuki kerusakan tingkat 3.
+  - Material additive emissive dicatat di `MATERIAL.md`.
+- **Uji Khusus & Regresi (`--headless --fixed-fps 60`, `preview/tahap5-vfx/regresi.log`)**:
+  semua lolos `gagal=0`, `EXIT=0`: `preview/tahap5-vfx/uji_vfx.gd`,
+  `uji_regresi_shooter_senyap.gd`, `uji_combat_tahap2.gd`, dan
+  `uji_gameplay_osm.gd`.
+- **Performa & Visual (`ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop)**:
+
+  | Titik | FPS / ms (max) | Frame >16,67 ms |
+  |---|---:|---:|
+  | `awal` | 74,2 / 13,48 (14,99) | 0 |
+  | `cyber_toko` | 73,1 / 13,68 (21,39) | 35 |
+  | `kendaraan` | 82,3 / 12,15 (17,43) | 2 |
+
+- Nol error/warning shader/GPU di `fps.log` maupun `foto_vfx.log`.
+  Screenshot aksi VFX di `preview/tahap5-vfx/vfx_aksi.png` dan titik ukur di
+  `preview/tahap5-vfx/sesudah_*.png`. Seluruh tahap 1–5 dari daftar item video
+  selesai. Belum commit/push.
+
 ## Tahap 4 — Workflow Tekstur PBR Material Maker (siap dicek) — 16 Desember 2026
 
 - **Template Material Maker (`tools/material_maker/trotoar_braga.ptex`)**:

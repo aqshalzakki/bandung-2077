@@ -4,6 +4,7 @@ extends CharacterBody3D
 ## headshot/crit, hit-flash, stagger, EMP/Api, dan telegraph serangan.
 
 const NAV_RECAST := preload("res://komponen/navigasi_penjaga.gd")
+const VFX := preload("res://komponen/vfx_tempur.gd")
 
 signal tumbang(musuh: Node3D, posisi: Vector3, tipe: int)
 signal kena_tembak(titik: Vector3, damage: int, kritis: bool)
@@ -418,6 +419,7 @@ func mati(arah: Vector3) -> void:
 		if is_instance_valid(p["node"]):
 			p["node"].queue_free()
 	proyektil.clear()
+	VFX.ledak_cyber(self, global_position + Vector3.UP * (0.0 if tipe == Tipe.DRONE else 0.9), tipe == Tipe.DRONE)
 	tumbang.emit(self, global_position, int(tipe))
 
 func _garis_pandang_terbuka(asal: Vector3, tujuan: Vector3) -> bool:

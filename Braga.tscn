@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://gang.gd" id="1"]
 [ext_resource type="Script" path="res://kurir.gd" id="2"]
@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://komponen/zona_konflik_braga.gd" id="13"]
 [ext_resource type="Script" path="res://komponen/sistem_gig.gd" id="14"]
 [ext_resource type="Script" path="res://komponen/navigasi_braga.gd" id="15"]
+[ext_resource type="Script" path="res://komponen/vfx_tempur.gd" id="16"]
 
 [sub_resource type="BoxShape3D" id="Pengaman"]
 size = Vector3(60, 1, 70)
@@ -185,6 +186,9 @@ script = ExtResource("13")
 
 [node name="SistemGig" type="Node3D" parent="."]
 script = ExtResource("14")
+
+[node name="VfxTempur" type="Node3D" parent="."]
+script = ExtResource("16")
 
 [node name="LantaiPengaman" type="StaticBody3D" parent="Peta"]
 position = Vector3(11, -1.5, 2)

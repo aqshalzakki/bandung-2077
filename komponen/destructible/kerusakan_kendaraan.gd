@@ -3,6 +3,7 @@ extends Node
 ## 0 = Utuh, 1 = Penyok, 2 = Lampu & Kaca Pecah, 3 = Asap mesin.
 
 const SUARA_KACA := preload("res://assets/audio/destructible/pecah_kaca.ogg")
+const VFX := preload("res://komponen/vfx_tempur.gd")
 
 @export var kelola_sendiri := true
 
@@ -148,6 +149,7 @@ func terapkan_tingkat() -> void:
 			vis.scale = Vector3(1.02, 0.96, 0.90)
 		if asap != null:
 			asap.emitting = true
+			VFX.ledak_cyber(kend, asap.global_position, true)
 
 func perbaiki() -> void:
 	hp = 100.0

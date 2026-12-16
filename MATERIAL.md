@@ -10,6 +10,7 @@ Empat set tekstur 1K disimpan di `res://textures/`. Setiap set menggunakan tiga 
 | material/Logam.tres | Pipa, penutup toko dan daun gerbang dengan bekas karat. | [Rusty Metal 06](https://polyhaven.com/a/rusty_metal_06) |
 | material/Neon.tres | Material dasar emissive. Scene membuat variasi warna dan daya untuk papan serta lampu. | Dibuat di Godot tanpa gambar eksternal. |
 | material/TrotoarBraga.tres | Tegel batu andesit/terazo 4×4 (50 cm/ubin, triplanar) pada trotoar barat & timur Jalan Braga (`textures/trotoar_braga_{albedo,normal,rough}.png`). | Orisinal proyek (CC0). Template Material Maker: `tools/material_maker/trotoar_braga.ptex`; generator offline 1K: `tools/buat_pbr_trotoar_braga.py`. |
+| komponen/vfx_tempur.gd | Material partikel billboard & cincin kejut additive emissive (`BLEND_MODE_ADD`, unshaded, tanpa bayangan) untuk percikan impak (standar/EMP/API) dan ledakan cyber. | Dibuat di Godot tanpa tekstur eksternal. |
 
 [Sumber lisensi Poly Haven](https://polyhaven.com/license) dan [ringkasan CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Lisensi sumber berlaku untuk tekstur. Warna pencahayaan, penyetelan material, dan masker genangan dibuat di proyek.
 

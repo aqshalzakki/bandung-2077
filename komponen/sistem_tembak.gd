@@ -9,6 +9,7 @@ const WAKTU_SIAGA := 4.5
 const JUMLAH_TRACER := 6
 const JUMLAH_IMPAK := 6
 const POSE_SENJATA := preload("res://komponen/pose_senjata.gd")
+const VFX := preload("res://komponen/vfx_tempur.gd")
 
 const JALUR_SFX := {
 	"tembak": "res://assets/audio/senjata/pistol_tembak.ogg",
@@ -589,7 +590,7 @@ func lakukan_raycast_tembakan() -> void:
 			normal = hit["normal"]
 			kena = true
 			sasaran = hit["collider"]
-			munculkan_impak(titik_akhir, normal)
+			munculkan_impak(titik_akhir, normal, elemen)
 			if _p == 0 and sfx_impak != null:
 				sfx_impak.global_position = titik_akhir
 				sfx_impak.stream = cache_sfx["impak"]
@@ -636,7 +637,8 @@ func munculkan_tracer(asal: Vector3, tujuan: Vector3) -> void:
 		mat.albedo_color.a = 0.92
 	item["sisa"] = float(item["dur"])
 
-func munculkan_impak(titik: Vector3, normal: Vector3) -> void:
+func munculkan_impak(titik: Vector3, normal: Vector3, elemen := "") -> void:
+	VFX.percik(self, titik, normal, elemen)
 	var item := pool_impak[idx_impak]
 	idx_impak = (idx_impak + 1) % pool_impak.size()
 	var p := item["node"] as Node3D
