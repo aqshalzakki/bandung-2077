@@ -121,6 +121,7 @@ func terapkan(pilihan: Preset) -> void:
 	var dunia := get_parent().get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if dunia != null and dunia.environment != null:
 		dunia.environment.ssr_max_steps = [48, 48, 128][aktif]
+		dunia.environment.ssil_enabled = (aktif == Preset.TINGGI)
 	var ukuran_kabut := 48 if aktif == Preset.SEDANG else int(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_size"))
 	var kedalaman_kabut := int(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_depth"))
 	RenderingServer.environment_set_volumetric_fog_volume_size(ukuran_kabut, kedalaman_kabut)
@@ -131,6 +132,8 @@ func terapkan(pilihan: Preset) -> void:
 			viewport.positional_shadow_atlas_size = 1024
 			viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_2X
 			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
+			RenderingServer.directional_shadow_atlas_set_size(1024, true)
+			RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
 		Preset.SEDANG:
 			# UI tetap setajam resolusi layar. Buffer 3D punya ruang untuk
 			# lonjakan beban di gang sempit yang dipenuhi lampu dan pantulan.
@@ -139,12 +142,17 @@ func terapkan(pilihan: Preset) -> void:
 			viewport.positional_shadow_atlas_size = 2048
 			viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_8X
 			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+			RenderingServer.directional_shadow_atlas_set_size(1024, true)
+			RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 		Preset.TINGGI:
 			viewport.scaling_3d_scale = 1.25
 			viewport.mesh_lod_threshold = 1.0
 			viewport.positional_shadow_atlas_size = 4096
 			viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_16X
 			RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+			RenderingServer.directional_shadow_atlas_set_size(4096, true)
+			RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+			RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_MEDIUM, true, 0.5, 4, 50.0, 300.0)
 	awal_sampel_usec = 0
 	jumlah_frame = 0
 	indikator = "%s   ·   — FPS   ·   — ms/frame" % NAMA[aktif].capitalize()

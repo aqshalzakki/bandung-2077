@@ -1,8 +1,9 @@
 # Pencahayaan Gang Braga
 
 Gang pertama dan semua chunk OSM memakai environment bersama `material/MalamBraga.tres`.
-Preset ini mempertahankan ambient biru 0,13, eksposur 0,94, glow 0,54, SSR 128
-langkah, serta kabut volumetrik dengan densitas 0,009 dan jangkauan 36 m.
+Preset ini memakai ambient biru 0,10, eksposur 0,98, glow 0,62, SSR 128 langkah
+(48 pada Rendah/Sedang), SSIL aktif khusus preset Tinggi, serta kabut
+volumetrik dengan densitas 0,011, anisotropi 0,58, dan jangkauan 36 m.
 
 `peta/preset_osm.gd` memakai lampu jalan hangat dari palet LampuJalan, neon
 cyan/magenta, dan aspal basah yang sama dengan gang. Target jarak tiang di
@@ -31,18 +32,19 @@ Klik resource **Malam Braga** pada properti Environment. Angka berikut adalah se
 | Bagian Inspector | Nilai | Efek |
 |---|---|---|
 | Background | Color, #101D40 | Biru gelap di sela gedung. Warna latar tidak menentukan terang tembok karena sumber ambient diatur terpisah. |
-| Ambient Light | Color #A2BAFF, Energy 0.13 | Memberi cahaya dingin pada area tanpa sorot langsung. Naikkan sedikit jika detail di bayangan hilang. |
-| Tonemap | AgX, Exposure 0.94, White 4 | AgX menjaga warna neon (cyan/magenta/emas) tetap kaya tanpa pecah putih pucat. Adjustment kontras 1.06 & saturasi 1.08. |
-| Glow | Intensity 0.54, Bloom 0.06, Screen, HDR Threshold 1.05 | Bloom bertingkat (level 1–4) memberi pendaran lembut pada neon, hologram, dan lampu jalan. |
+| Ambient Light | Color #A2BAFF, Energy 0.10 | Memberi cahaya dingin pada area tanpa sorot langsung. Naikkan sedikit jika detail di bayangan hilang. |
+| Tonemap | AgX, Exposure 0.98, White 5 | AgX menjaga warna neon (cyan/magenta/emas) tetap kaya tanpa pecah putih pucat. Adjustment kontras 1.10 & saturasi 1.12. |
+| Glow | Intensity 0.62, Strength 0.96, Bloom 0.08, Screen, HDR Threshold 1.02 | Bloom bertingkat (level 1–5) memberi pendaran lembut pada neon, hologram, dan lampu jalan. |
 | SSAO | Radius 0.65, Intensity 1.25 | Menggelapkan celah dan pertemuan permukaan. Radius mengatur jangkauan dan Intensity mengatur kuatnya efek. |
+| SSIL | Radius 2.8, Intensity 0.65 (aktif pada preset Tinggi) | Indirect lighting antar permukaan; diaktifkan khusus preset Tinggi di `kualitas.gd` (`ENV_SSIL_QUALITY_MEDIUM`) agar preset Sedang tetap ≥60 FPS. |
 | SSR | Aktif | Menampilkan pantulan dari bagian scene yang terlihat kamera pada permukaan mengilap. Pantulan bisa hilang di tepi layar. |
-| Volumetric Fog | Density 0.009, Length 36 m | Density menambah kepekatan. Length mengatur jarak perhitungan kabut dari kamera. Fog biasa dimatikan. |
-| Volumetric Fog | Albedo #BCD4FF, Ambient Inject 0.38 | Albedo mewarnai cahaya yang tersebar. Ambient Inject menentukan kontribusi cahaya ambient ke kabut. |
-| Volumetric Fog | Anisotropy 0.2, Sky Affect 0.22 | Anisotropy positif menonjolkan hamburan saat melihat ke arah sumber. Sky Affect mengatur seberapa banyak kabut menutupi latar. |
+| Volumetric Fog | Density 0.011, Length 36 m | Density menambah kepekatan. Length mengatur jarak perhitungan kabut dari kamera. Fog biasa dimatikan. |
+| Volumetric Fog | Albedo #BCD4FF, Ambient Inject 0.30 | Albedo mewarnai cahaya yang tersebar. Ambient Inject menentukan kontribusi cahaya ambient ke kabut. |
+| Volumetric Fog | Anisotropy 0.58, Sky Affect 0.22 | Anisotropy positif menonjolkan hamburan saat melihat ke arah sumber. Sky Affect mengatur seberapa banyak kabut menutupi latar. |
 
 ## Lampu dan permukaan
 
-Pilih satu atau beberapa anak node **Lampu** di `Braga.tscn`. Kopi dan Buku berwarna cyan, Cuci dan Mie magenta. Ketiga lampu Isi membantu mempertahankan detail dan menghasilkan bayangan.
+Pilih satu atau beberapa anak node **Lampu** di `Braga.tscn`. Kopi dan Buku berwarna cyan, Cuci dan Mie magenta. Node **BulanMalam** (`DirectionalLight3D` orthogonal 1-split, jarak bayangan 28 m, warna `#8FB5FF`, energi 0,28) memberi cahaya bulan dingin dan bayangan napak untuk karakter, kendaraan, serta tiang; ukuran directional shadow atlas diatur per preset di `kualitas.gd` (1024 pada Rendah/Sedang, 4096 pada Tinggi). Ketiga lampu `IsiAwal`, `IsiTengah`, dan `IsiUjung` tetap menjaga detail gang tanpa bayangan (`shadow_enabled = false`) agar tidak menumpuk di atas `BulanMalam` dan `SSAO`.
 
 Lampu yang menjadi bagian sebuah benda kini ada di scene komponennya (folder `komponen/`), jadi ikut terpasang di mana pun benda itu dipakai. Buka scene komponennya untuk mengubah lampu tersebut; perubahan berlaku untuk semua salinan.
 

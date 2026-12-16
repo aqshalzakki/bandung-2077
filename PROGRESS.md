@@ -1,5 +1,30 @@
 # Progres malam — Bandung 2077
 
+## Overhaul Grafik Tahap 2 — Pencahayaan Sinematik, Bayangan & Atmosfer (siap dicek) — 16 Desember 2026
+
+- **Cahaya Bulan Berbayangan (`Braga.tscn`)**:
+  - Menambahkan `Lampu/BulanMalam` (`DirectionalLight3D`, `light_color = Color(0.56, 0.71, 1, 1)`, `light_energy = 0.28`, `shadow_enabled = true`, `directional_shadow_mode = 0` orthogonal 1-split, `directional_shadow_max_distance = 28.0`, `directional_shadow_fade_start = 0.78`) untuk bayangan napak pada karakter, kendaraan, dan tiang.
+  - Menonaktifkan `shadow_enabled` pada `IsiAwal`, `IsiTengah`, dan `IsiUjung` agar beban shadow cubemap tidak menumpuk di atas `BulanMalam`.
+- **Kalibrasi Environment (`material/MalamBraga.tres`)**:
+  - `ambient_light_energy = 0.10`, `tonemap_exposure = 0.98`, `tonemap_white = 5.0`, `adjustment_contrast = 1.10`, `adjustment_saturation = 1.12` (AgX tetap aktif).
+  - Glow neon diperkuat (`glow_intensity = 0.62`, `glow_strength = 0.96`, `glow_bloom = 0.08`, `glow_hdr_threshold = 1.02`, `glow_levels` 1–5).
+  - Volumetric fog tetap pada `length = 36.0` dengan `density = 0.011`, `ambient_inject = 0.30`, dan `anisotropy = 0.58`.
+- **Uji SSIL & Skalabilitas Preset (`kualitas.gd`)**:
+  - SSIL sempat diuji aktif pada preset **Sedang** (`ENV_SSIL_QUALITY_VERY_LOW`), namun FPS turun ke `58,2 FPS` (`awal`) dan `56,1 FPS` (`kendaraan`).
+  - Untuk menjaga target **≥ 60 FPS** pada Sedang 1080p, `ssil_enabled` diatur aktif khusus preset **Tinggi** (`ENV_SSIL_QUALITY_MEDIUM`), dan `directional_shadow_atlas_set_size` disetel `1024` (Rendah/Sedang) dan `4096` (Tinggi).
+- **Dokumentasi**: diperbarui di `PENCAHAYAAN.md`.
+- **Performa & Visual (`preview/.uji-malam/ukur_malam.gd`, Sedang 1920×1080, Forward+, RTX 3050 Laptop, `--kamera-tetap`)**:
+
+  | Titik | BEFORE FPS / ms (p95 / max) | AFTER FPS / ms (p95 / max) | Draw / Objek (BEFORE → AFTER) |
+  |---|---:|---:|---|
+  | `awal` | 65,4 / 15,29 (20,11 / 23,29) | 68,6 / 14,58 (15,52 / 18,40) | 977 / 2067 → 1116 / 2565 |
+  | `cyber_toko` | 75,0 / 13,34 (15,11 / 19,73) | 67,9 / 14,73 (16,28 / 19,32) | 433 / 1155 → 930 / 2092 |
+  | `warga` | 73,5 / 13,61 (16,00 / 33,89) | 67,1 / 14,91 (15,86 / 26,41) | 1572 / 3197 → 1274 / 3141 |
+  | `kendaraan` | 70,8 / 14,12 (16,57 / 21,00) | 63,0 / 15,87 (17,35 / 18,32) | 871 / 2139 → 1459 / 3037 |
+
+- Nol error/warning shader atau GPU di `preview/overhaul-tahap2/sesudah.log`. Seluruh 4 titik lolos **≥ 60 FPS** pada preset Sedang 1920×1080.
+- Kolase perbandingan Before vs After tersedia di `preview/overhaul-tahap2/banding_before_after.png` (catatan: pada `warga`, karakter sempat terkena serangan dan respawn ke Gang Braga baik di BEFORE maupun AFTER). Menunggu review pengguna sebelum Overhaul Tahap 3. Belum commit/push.
+
 ## Overhaul Grafik Tahap 1 — Upgrade Material Fasad & Props (siap dicek) — 16 Desember 2026
 
 - **Shader Fasad & Props (`material/benda.gdshader`, `komponen/detail_gang.gd`)**:

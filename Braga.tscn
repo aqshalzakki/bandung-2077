@@ -39,6 +39,21 @@ environment = ExtResource("8")
 
 [node name="Lampu" type="Node3D" parent="."]
 
+[node name="BulanMalam" type="DirectionalLight3D" parent="Lampu"]
+rotation = Vector3(-0.91, -0.56, 0)
+light_color = Color(0.56, 0.71, 1, 1)
+light_energy = 0.28
+light_specular = 0.45
+light_volumetric_fog_energy = 0.15
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.2
+shadow_opacity = 0.72
+shadow_blur = 1.4
+directional_shadow_mode = 0
+directional_shadow_fade_start = 0.78
+directional_shadow_max_distance = 28.0
+
 [node name="KopiCyan" type="OmniLight3D" parent="Lampu"]
 position = Vector3(-1.42, 2.48, 8.65)
 light_color = Color(0.1451, 0.86667, 1, 1)
@@ -109,7 +124,7 @@ light_energy = 0.42
 light_specular = 0.24
 light_volumetric_fog_energy = 0.2
 omni_range = 5
-shadow_enabled = true
+shadow_enabled = false
 
 [node name="IsiTengah" type="OmniLight3D" parent="Lampu"]
 position = Vector3(0.5, 3.8, -2)
@@ -118,7 +133,7 @@ light_energy = 0.62
 light_specular = 0.24
 light_volumetric_fog_energy = 0.2
 omni_range = 5
-shadow_enabled = true
+shadow_enabled = false
 
 [node name="IsiUjung" type="OmniLight3D" parent="Lampu"]
 position = Vector3(0, 3.4, -11)
@@ -127,7 +142,7 @@ light_energy = 0.6
 light_specular = 0.24
 light_volumetric_fog_energy = 0.2
 omni_range = 5
-shadow_enabled = true
+shadow_enabled = false
 
 [node name="Pantulan" type="Node3D" parent="."]
 
