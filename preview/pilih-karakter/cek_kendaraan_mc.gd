@@ -48,7 +48,16 @@ func _uji() -> void:
 		mc.global_position = motor.global_position + motor.global_basis.x * 0.95
 		motor.call("naik")
 		if idx == 1:
-			for _f in 30:
+			for _f in 6:
+				await physics_frame
+			await process_frame
+			cam.global_position = motor.global_position + motor.global_basis.x * 2.3 + motor.global_basis.z * 0.8 + Vector3.UP * 1.15
+			cam.look_at(motor.global_position + Vector3.UP * 0.85, Vector3.UP)
+			cam.current = true
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("preview/pilih-karakter/sesudah_motor_awal_male.png")
+			print("SAVED sesudah_motor_awal_male.png")
+			for _f in 24:
 				await physics_frame
 			await process_frame
 			cam.global_position = motor.global_position + motor.global_basis.x * 2.3 + motor.global_basis.z * 0.8 + Vector3.UP * 1.15

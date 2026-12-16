@@ -72,6 +72,7 @@ var indeks_pose: Dictionary = {}
 var sisi_naik := 1.0
 var pose_mobil_asal: Array[Quaternion] = []
 var pose_mobil_duduk: Array[Quaternion] = []
+var pose_motor_asal: Array[Quaternion] = []
 
 static var prompt_layer: CanvasLayer
 static var prompt_label: Label
@@ -669,6 +670,10 @@ func naik() -> void:
 	tujuan_tf = transform_kursi()
 	if jenis == 0:
 		siapkan_pose_mobil()
+	elif jenis == 1 and is_instance_valid(kurir_skel):
+		pose_motor_asal.clear()
+		for i in kurir_skel.get_bone_count():
+			pose_motor_asal.append(kurir_skel.get_bone_pose_rotation(i))
 	dur_transisi = 0.90 if jenis <= 1 else 0.55
 	t_transisi = 0.0
 	transisi = Transisi.NAIK
@@ -814,10 +819,11 @@ func proses_transisi(dt: float) -> void:
 			kurir.velocity = Vector3.ZERO
 			kurir.visible = true
 			kurir.model.visible = true
-			if is_instance_valid(kurir_skel):
-				kurir_skel.reset_bone_poses()
 			if kurir.tree != null:
 				kurir.tree.active = true
+				kurir.tree.advance(0.0)
+			elif is_instance_valid(kurir_skel):
+				kurir_skel.reset_bone_poses()
 			if kurir_col != null:
 				kurir_col.disabled = false
 			kurir.process_mode = Node.PROCESS_MODE_INHERIT
@@ -908,15 +914,27 @@ func pose_transisi_motor(u: float, naik_motor: bool) -> void:
 	var tf := Transform3D(interpolasi_basis_pose(lantai_tf_basis(naik_motor), sadel.basis, smoothstep(0.0, 0.65, t)), lantai.lerp(samping, mendekat).lerp(sadel.origin, menunggang))
 	tf.origin.y += sin(menunggang * PI) * 0.13
 	kurir.global_transform = tf
-	terapkan_pose_duduk(smoothstep(0.20, 0.94, t))
+	terapkan_pose_duduk(1.0)
 	# Kaki di seberang motor melintasi belakang jok, bukan menembus tangki.
 	var ayun := sin(smoothstep(0.27, 0.96, t) * PI)
+	var idx_upleg := -1
+	var idx_leg := -1
+	var idx_foot := -1
 	if ayun > 0.01:
 		var kiri := sisi_naik < 0.0
 		var nama := "Left" if kiri else "Right"
+		idx_upleg = indeks_tulang("mixamorig_" + nama + "UpLeg")
+		idx_leg = indeks_tulang("mixamorig_" + nama + "Leg")
+		idx_foot = indeks_tulang("mixamorig_" + nama + "Foot")
 		var target := visual.to_global(Vector3(-sisi_naik * lerpf(0.38, 0.25, menunggang), 0.43 + ayun * 0.49, -0.18 - ayun * 0.25))
 		var kutub := (kurir_skel.global_basis.inverse() * visual.global_basis * Vector3(-sisi_naik, 0.1, 0.5)).normalized()
 		arahkan_lengan_ke_grip("mixamorig_"+nama+"UpLeg", "mixamorig_"+nama+"Leg", "mixamorig_"+nama+"Foot", target, ayun, kutub)
+	if is_instance_valid(kurir_skel) and pose_motor_asal.size() == kurir_skel.get_bone_count():
+		var w_pose := smoothstep(0.08, 0.88, t)
+		for i in kurir_skel.get_bone_count():
+			var w_i := maxf(w_pose, ayun) if (ayun > 0.01 and (i == idx_upleg or i == idx_leg or i == idx_foot)) else w_pose
+			var q_target := kurir_skel.get_bone_pose_rotation(i)
+			kurir_skel.set_bone_pose_rotation(i, pose_motor_asal[i].slerp(q_target, w_i))
 
 func lantai_tf_basis(naik_motor: bool) -> Basis:
 	return asal_tf.basis if naik_motor else tujuan_tf.basis
