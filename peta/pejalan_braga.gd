@@ -106,10 +106,10 @@ func _ready() -> void:
 	cat_payung.set_shader_parameter("kasar", 0.22)
 
 	var bagian := ekstrak_mesh()
-	jaket = batch(visual, "Jaket", bagian["Badan"], cat, jumlah)
-	kepala = batch(visual, "Kepala", bagian["Kepala"], cat, jumlah)
-	lengan = batch(visual, "Lengan", bagian["Lengan"], cat, jumlah * 2)
-	kaki = batch(visual, "Kaki", bagian["Kaki"], cat, jumlah * 2)
+	jaket = batch(visual, "Jaket", bagian["Badan"], cat_bagian(cat, 0), jumlah)
+	kepala = batch(visual, "Kepala", bagian["Kepala"], cat_bagian(cat, 1), jumlah)
+	lengan = batch(visual, "Lengan", bagian["Lengan"], cat_bagian(cat, 2), jumlah * 2)
+	kaki = batch(visual, "Kaki", bagian["Kaki"], cat_bagian(cat, 3), jumlah * 2)
 	payung = batch(visual, "Payung", bagian["Payung"], cat_payung, PEMBAWA_PAYUNG.size())
 
 	for i in jumlah:
@@ -123,10 +123,10 @@ func _ready() -> void:
 		payung.set_instance_color(i, Color(WARNA_PAYUNG[i]))
 
 	var jg := TINGGI_GANG.size()
-	g_jaket = batch(visual_gang, "Jaket", bagian["Badan"], cat, jg)
-	g_kepala = batch(visual_gang, "Kepala", bagian["Kepala"], cat, jg)
-	g_lengan = batch(visual_gang, "Lengan", bagian["Lengan"], cat, jg * 2)
-	g_kaki = batch(visual_gang, "Kaki", bagian["Kaki"], cat, jg * 2)
+	g_jaket = batch(visual_gang, "Jaket", bagian["Badan"], cat_bagian(cat, 0), jg)
+	g_kepala = batch(visual_gang, "Kepala", bagian["Kepala"], cat_bagian(cat, 1), jg)
+	g_lengan = batch(visual_gang, "Lengan", bagian["Lengan"], cat_bagian(cat, 2), jg * 2)
+	g_kaki = batch(visual_gang, "Kaki", bagian["Kaki"], cat_bagian(cat, 3), jg * 2)
 	g_payung = batch(visual_gang, "Payung", bagian["Payung"], cat_payung, PAYUNG_GANG.size())
 	for i in jg:
 		var warna := Color(WARNA_GANG[i])
@@ -521,6 +521,12 @@ func pose_warga_jatuh(
 		var p_rot: Vector3 = st["p_rot"]
 		var p_pos: Vector3 = st["p_pos"]
 		m_payung.set_instance_transform(u, Transform3D(Basis.from_euler(p_rot).scaled_local(Vector3(1.0, skala, 1.0)), p_pos))
+
+# Material NPC per bagian tubuh (lihat npc_warga.gdshader `bagian`).
+func cat_bagian(cat: ShaderMaterial, bagian_tubuh: int) -> ShaderMaterial:
+	var m := cat.duplicate() as ShaderMaterial
+	m.set_shader_parameter("bagian", bagian_tubuh)
+	return m
 
 func batch(induk: Node3D, label: String, mesh: Mesh, cat: Material, jumlah: int) -> MultiMesh:
 	var m := MultiMesh.new()

@@ -28,6 +28,8 @@ const GAS := 1.65
 const RADIUS_KURIR := 0.42
 const JARAK_ANTAR_KENDARAAN := 1.3
 
+## Lalu lintas Jalan Braga kini dilayani `peta/kehidupan_osm.gd` (jaringan menerus tanpa putaran); sirkuit lama dimatikan.
+@export var aktif := false
 @export var jalur_kurir := NodePath("../../../MC")
 @export var warna_angkot := Color("209883")
 @export var warna_motor := Color("b44c82")
@@ -76,6 +78,9 @@ var bagian_npc: Dictionary = {}
 var jeda_bajak := 0.0
 
 func _ready() -> void:
+	if not aktif:
+		set_physics_process(false)
+		return
 	ekstrak_aset()
 	var angkot := buat_kendaraan("AngkotListrik", 8.0, Vector3(1.72, 1.92, 3.48))
 	var motor := buat_kendaraan("MotorLintas", 24.5, Vector3(0.72, 1.65, 1.86))

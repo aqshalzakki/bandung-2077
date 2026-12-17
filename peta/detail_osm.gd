@@ -1,6 +1,9 @@
 extends "res://bentuk.gd"
 ## Detail OSM dalam batch yang sama dengan props Gang Braga.
 const DETAIL := preload("res://komponen/DetailGang.tscn")
+const SHADER_GENANGAN := preload("res://material/genangan_cahaya.gdshader")
+const SHADER_SOROT := preload("res://material/sorot_kabut.gdshader")
+const SHADER_KAKI := preload("res://material/bayang_kaki.gdshader")
 const PRESET := preload("res://peta/preset_osm.gd")
 const INTI := Rect2(-18, -34, 60, 67)
 const TOKO := ["KOPI", "OPTIK", "ROTI", "APOTEK", "RADIO", "BATIK", "BUKU", "WARUNG", "SERVIS", "GALERI"]
@@ -28,6 +31,15 @@ var sel_perabot := {}
 var sel_parkir := {}
 var bodi_parkir: StaticBody3D
 var jumlah_toko := 0
+var cahaya_palsu: Array[Vector4] = []  # xyz bohlam, w jangkauan; warna di cahaya_warna
+var cahaya_warna := PackedColorArray()
+var sorot_lampu: Array[Transform3D] = []
+var kaki: Array[Transform3D] = []
+static var mat_kaki: ShaderMaterial
+static var mat_genangan: ShaderMaterial
+static var mat_sorot: ShaderMaterial
+static var mesh_sorot: CylinderMesh
+static var mesh_kotak: BoxMesh
 
 func mulai() -> void:
 	benda_terpasang.clear()
@@ -159,6 +171,7 @@ func lampu_jalan(p: Vector3, arah: Vector3) -> void:
 	kotak(Transform3D.IDENTITY, "dinding", ujung + Vector3.UP * 0.12, Vector3(0.48, 0.16, 0.43), "202935")
 	kotak(Transform3D.IDENTITY, "led", ujung, Vector3(0.37, 0.05, 0.35), "ffe2aa")
 	calon_jalan.append(ujung - Vector3.UP * 0.2)
+	pendar(ujung - Vector3.UP * 0.2, 7.5, Color(PRESET.LAMPU_JALAN[0]))
 
 func lampu_klasik_bandung(p: Vector3, arah: Vector3) -> void:
 	# Lampu PJU besi cor klasik khas Jalan Braga, Asia Afrika, dan Alun-Alun.
@@ -174,6 +187,7 @@ func lampu_klasik_bandung(p: Vector3, arah: Vector3) -> void:
 	kotak(Transform3D.IDENTITY, "led", ujung - Vector3.UP * 0.12, Vector3(0.24, 0.22, 0.24), "ffe2aa")
 	kotak(Transform3D.IDENTITY, "dinding", ujung - Vector3.UP * 0.24, Vector3(0.18, 0.05, 0.18), "1c222b")
 	calon_jalan.append(ujung - Vector3.UP * 0.3)
+	pendar(ujung - Vector3.UP * 0.3, 7.0, Color("ffd9a8"))
 
 func bola_batu_asia_afrika(p: Vector3) -> void:
 	kotak(Transform3D.IDENTITY, "dinding", p + Vector3.UP * 0.16, Vector3(0.42, 0.32, 0.42), "2a2e36")
@@ -284,6 +298,8 @@ func toko(f: Transform3D, lebar: float, seed: int, nama: String, gaya := 0) -> v
 		for i in 7:
 			detail.piece(f, "dinding", Vector3((i - 3.0) * belang, 3.29, tonjolan * 0.5), Vector3(belang, 0.1, tonjolan),
 				["d8d2c4", CAT[seed % 8]][i % 2], Vector3(0.15, 0, 0))
+	elif seed % 5 == 3:  # kanopi seng berkarat
+		detail.piece(f, "seng", Vector3(0, 3.31, tonjolan * 0.5), Vector3(lebar + 0.1, 0.05, tonjolan + 0.1), "b0aaa2", Vector3(0.2, 0, 0))
 	else:
 		detail.piece(f, "dinding", Vector3(0, 3.29, tonjolan * 0.5), Vector3(lebar + 0.05, 0.1, tonjolan), CAT[seed % 8], Vector3(0.15, 0, 0))
 	if seed % 7 == 3:  # toko tutup: rolling door
@@ -310,6 +326,7 @@ func toko(f: Transform3D, lebar: float, seed: int, nama: String, gaya := 0) -> v
 	var sorot := f * Vector3(0, 1.85, 1.35)
 	calon_toko.append(sorot)
 	warna_toko[sorot] = Color(PRESET.LAMPU_TOKO[0]).lerp(Color(neon), 0.48)
+	pendar(f * Vector3(0, 2.4, 1.1), 3.0, Color(PRESET.LAMPU_TOKO[0]).lerp(Color(neon), 0.6), false)
 	jumlah_toko += 1
 
 # Standar gang di lantai atas dan kaki fasad (AC lama, pipa, stiker) plus variasi tiap fasad:
@@ -334,6 +351,9 @@ func dinding_atas(f: Transform3D, lebar: float, tinggi: float, seed: int, gaya :
 		var d: float = r.randf_range(0.08, 0.14)
 		detail.piece(f, "poster", Vector3(r.randf_range(-sisa, sisa), r.randf_range(3.8, minf(tinggi - 0.4, 5.2)), 0.012),
 			Vector3(d, d, 1), detail.AKSEN[r.randi() % detail.AKSEN.size()], Vector3.ZERO, Color(3, r.randf(), r.randf(), 0))
+	if not ada_balkon and tinggi >= 9.0 and lebar >= 4.5 and r.randf() < 0.22:
+		var lt := minf(2.6, lebar * 0.45)
+		tangga_darurat(f, r.randf_range(-lebar * 0.5 + lt * 0.5 + 0.2, lebar * 0.5 - lt * 0.5 - 0.2), lt, tinggi)
 	if tinggi >= 7.4 and lebar >= 3.0 and r.randf() < 0.16:
 		papan_vertikal(f, lebar, tinggi, r)
 	if r.randf() < 0.22:
@@ -413,6 +433,14 @@ func sisi_polos(f: Transform3D, lebar: float, tinggi: float, seed: int) -> void:
 		var x := r.randf_range(-(lebar - w) * 0.5, (lebar - w) * 0.5)
 		detail.piece(f, "poster", Vector3(x, 1.85, 0.014), Vector3(w, 2.0, 1),
 			detail.AKSEN[r.randi() % detail.AKSEN.size()], Vector3.ZERO, Color(r.randi_range(0, 2), r.randf(), r.randf() * 0.6, 0))
+	if r.randf() < 0.35:  # tambalan seng di kaki dinding
+		var w := minf(r.randf_range(2.0, 4.0), lebar - 0.4)
+		detail.piece(f, "seng", Vector3(r.randf_range(-(lebar - w) * 0.5, (lebar - w) * 0.5), 1.1, 0.04), Vector3(w, 2.2, 0.04), "a8a49c")
+	if tinggi >= 9.0 and lebar >= 5.0 and r.randf() < 0.4:
+		iklan_raksasa(f, lebar, tinggi, r)
+	elif tinggi >= 8.0 and lebar >= 4.0 and r.randf() < 0.4:
+		var lt := minf(2.6, lebar * 0.45)
+		tangga_darurat(f, r.randf_range(-lebar * 0.5 + lt * 0.5 + 0.2, lebar * 0.5 - lt * 0.5 - 0.2), lt, tinggi)
 	if r.randf() < 0.45:
 		var x := r.randf_range(-lebar * 0.5 + 0.5, lebar * 0.5 - 0.5)
 		var h := r.randf_range(2.5, minf(tinggi * 0.75, 7.0))
@@ -431,6 +459,11 @@ func perabot_atap(titik: Vector2, tinggi: float, ukuran: float, seed: int, gaya:
 	r.seed = 9001 + seed * 131
 	var f := Transform3D(Basis.IDENTITY, Vector3(titik.x, tinggi, titik.y))
 	var geser := ukuran * 0.28
+	if ukuran >= 2.6 and r.randf() < 0.35:  # gubuk seng di atap (gudang/kamar tambahan)
+		var o := Vector3(-geser, 1.0 if gaya in [4, 5] else 0.2, geser)
+		detail.piece(f, "seng", o + Vector3(0, 0.95, 0), Vector3(2.0, 1.9, 1.6), "a39d94")
+		detail.piece(f, "seng", o + Vector3(0, 1.98, 0), Vector3(2.3, 0.06, 1.95), "8f877c", Vector3(0.12, 0, 0))
+		detail.piece(f, "dinding", o + Vector3(0.5, 0.85, 0.81), Vector3(0.7, 1.7, 0.04), "2b3036")
 	match r.randi() % 4:
 		0:
 			var o := Vector3(r.randf_range(-geser, geser), 0.0, r.randf_range(-geser, geser))
@@ -550,3 +583,134 @@ func benda_depan(f: Transform3D, x: float, seed: int) -> void:
 func selesai() -> void:
 	detail.build()
 	detail.parts.clear()
+	bangun_cahaya_palsu()
+	bangun_bayang_kaki()
+
+# Lampu palsu: bohlam di `p`, jangkauan `r` meter. Lampu tiang juga memberi kerucut kabut.
+func pendar(p: Vector3, r: float, warna: Color, kerucut := true) -> void:
+	cahaya_palsu.append(Vector4(p.x, p.y, p.z, r))
+	cahaya_warna.append(warna)
+	if kerucut:
+		sorot_lampu.append(Transform3D(Basis.IDENTITY, p - Vector3.UP * 2.1))
+
+# Satu MultiMesh volume cahaya + satu MultiMesh kerucut kabut per chunk (2 draw call).
+func bangun_cahaya_palsu() -> void:
+	if cahaya_palsu.is_empty():
+		return
+	if mat_genangan == null:
+		mat_genangan = ShaderMaterial.new()
+		mat_genangan.shader = SHADER_GENANGAN
+		mesh_kotak = BoxMesh.new()
+		mat_sorot = ShaderMaterial.new()
+		mat_sorot.shader = SHADER_SOROT
+		mat_sorot.set_shader_parameter("warna", Color("ffcf99"))
+		mat_sorot.set_shader_parameter("kuat", 0.075)
+		mesh_sorot = CylinderMesh.new()
+		mesh_sorot.top_radius = 0.2
+		mesh_sorot.bottom_radius = 1.9
+		mesh_sorot.height = 4.2
+		mesh_sorot.radial_segments = 12
+		mesh_sorot.rings = 1
+		mesh_sorot.cap_top = false
+		mesh_sorot.cap_bottom = false
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = mesh_kotak
+	mm.instance_count = cahaya_palsu.size()
+	for i in cahaya_palsu.size():
+		var c := cahaya_palsu[i]
+		var bawah := maxf(c.y - c.w, -0.5)
+		var atas := c.y + 0.5
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(c.w * 2.0, atas - bawah, c.w * 2.0)), Vector3(c.x, (atas + bawah) * 0.5, c.z)))
+		mm.set_instance_color(i, cahaya_warna[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "CahayaPalsu"
+	mmi.multimesh = mm
+	mmi.material_override = mat_genangan
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+	if sorot_lampu.is_empty():
+		return
+	var ms := MultiMesh.new()
+	ms.transform_format = MultiMesh.TRANSFORM_3D
+	ms.mesh = mesh_sorot
+	ms.instance_count = sorot_lampu.size()
+	for i in sorot_lampu.size():
+		ms.set_instance_transform(i, sorot_lampu[i])
+	var msi := MultiMeshInstance3D.new()
+	msi.name = "SorotKabut"
+	msi.multimesh = ms
+	msi.material_override = mat_sorot
+	msi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(msi)
+
+# Strip contact shadow di tanah depan fasad `f` (lokal +z = keluar dinding).
+func kaki_dinding(f: Transform3D, lebar: float) -> void:
+	kaki.append(f.scaled_local(Vector3(lebar + 0.2, 1.0, 1.0)))
+
+func bangun_bayang_kaki() -> void:
+	if kaki.is_empty():
+		return
+	if mat_kaki == null:
+		mat_kaki = ShaderMaterial.new()
+		mat_kaki.shader = SHADER_KAKI
+		mat_kaki.render_priority = 10  # sesudah volume cahaya aditif, supaya gelapnya tidak tertimpa
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for f in kaki:
+		var p0 := f * Vector3(-0.5, 0.02, 0.0)
+		var p1 := f * Vector3(0.5, 0.02, 0.0)
+		var p2 := f * Vector3(0.5, 0.02, 1.6)
+		var p3 := f * Vector3(-0.5, 0.02, 1.6)
+		for v in [[p0, Vector2(0, 0)], [p1, Vector2(1, 0)], [p2, Vector2(1, 1)], [p0, Vector2(0, 0)], [p2, Vector2(1, 1)], [p3, Vector2(0, 1)]]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(v[1])
+			st.add_vertex(v[0])
+	var mi := MeshInstance3D.new()
+	mi.name = "BayangKaki"
+	mi.mesh = st.commit()
+	mi.material_override = mat_kaki
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+# Tangga darurat besi: platform jeruji tiap lantai (3 m), pagar, siku penyangga, tangga miring bolak-balik.
+func tangga_darurat(f: Transform3D, x: float, lw: float, tinggi: float) -> void:
+	var y := 3.9
+	var n := 0
+	var besi := "3a3f45"
+	while y + 1.2 < tinggi:
+		detail.piece(f, "jeruji", Vector3(x, y, 0.62), Vector3(lw, 0.05, 1.15), "8a8f94")
+		for t in [1.0, 0.5]:
+			detail.link(f, "tabung", Vector3(x - lw * 0.5, y + t, 1.18), Vector3(x + lw * 0.5, y + t, 1.18), 0.035, besi)
+		for px in [-0.5, 0.0, 0.5]:
+			detail.link(f, "tabung", Vector3(x + lw * px, y, 1.18), Vector3(x + lw * px, y + 1.0, 1.18), 0.03, besi)
+		for sx in [-0.5, 0.5]:
+			detail.link(f, "tabung", Vector3(x + lw * sx, y + 1.0, 0.08), Vector3(x + lw * sx, y + 1.0, 1.18), 0.03, besi)
+			detail.link(f, "tabung", Vector3(x + (lw * 0.5 - 0.1) * sx * 2.0, y - 0.6, 0.02), Vector3(x + (lw * 0.5 - 0.1) * sx * 2.0, y, 1.0), 0.03, besi)
+		if y + 3.0 + 1.2 < tinggi:
+			var arah := 1.0 if n % 2 == 0 else -1.0
+			var a := Vector3(x - arah * (lw * 0.5 - 0.3), y, 0.0)
+			var b := Vector3(x + arah * (lw * 0.5 - 0.3), y + 3.0, 0.0)
+			for z in [0.3, 0.95]:
+				detail.link(f, "tabung", a + Vector3(0, 0, z), b + Vector3(0, 0, z), 0.03, besi)
+			for k in 9:
+				var p := a.lerp(b, (k + 0.5) / 9.0)
+				detail.piece(f, "jeruji", p + Vector3(0, 0, 0.62), Vector3(0.2, 0.035, 0.62), "8a8f94")
+		y += 3.0
+		n += 1
+
+# Papan iklan raksasa bercahaya di dinding samping + pendar ke jalan (volume cahaya palsu).
+func iklan_raksasa(f: Transform3D, lebar: float, tinggi: float, r: RandomNumberGenerator) -> void:
+	var w := minf(lebar * 0.75, 9.0)
+	var h := w * 0.56
+	var y := maxf(tinggi - h * 0.5 - 1.2, 3.8 + h * 0.5)
+	if y + h * 0.5 > tinggi - 0.3:
+		return
+	var x := r.randf_range(-(lebar - w) * 0.5, (lebar - w) * 0.5)
+	var warna: String = NEON_VAR[r.randi() % NEON_VAR.size()]
+	detail.piece(f, "dinding", Vector3(x, y, 0.06), Vector3(w + 0.3, h + 0.3, 0.12), "1a1d24")
+	detail.piece(f, "iklan", Vector3(x, y, 0.125), Vector3(w, h, 1), warna, Vector3.ZERO, Color(r.randi_range(0, 2), r.randf(), r.randf(), 0))
+	for sx in [-0.42, 0.42]:  # lampu sorot di atas papan
+		detail.link(f, "tabung", Vector3(x + w * sx, y + h * 0.5 + 0.1, 0.1), Vector3(x + w * sx, y + h * 0.5 + 0.25, 0.7), 0.04, "2a2f36")
+	pendar(f * Vector3(x, y - h * 0.3, 1.6), 4.5, Color(warna), false)

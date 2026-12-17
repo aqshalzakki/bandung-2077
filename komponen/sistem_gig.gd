@@ -506,7 +506,7 @@ func info_misi() -> Dictionary:
 	return {
 		"aktif": false,
 		"fase": "BEBAS",
-		"judul": "TEMUI FIXER KANG RAKA",
+		"judul": "TEMUI FIXER",
 		"detail": "Tekan E di Terminal Fixer Gang Braga untuk kontrak Gig",
 		"target_pos": POS_FIXER,
 		"jarak": roundi(Vector2(POS_FIXER.x - pos_k.x, POS_FIXER.z - pos_k.z).length()),

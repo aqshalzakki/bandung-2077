@@ -176,3 +176,31 @@ Kaca mobil pemain kini transparan dengan alpha depth pre-pass (lihat
 MATERIAL.md), sehingga jok dan dashboard dapat terlihat dari luar.
 Seluruh foto di preview/interior-mobil diambil memakai environment game,
 termasuk foto dashboard dengan kamera uji di dekat pintu yang dibuka.
+
+## Atmosfer & cahaya kota OSM (polish 17 Des)
+
+- **Kabut kedalaman kota** (`material/MalamBraga.tres`, `peta/peta_osm.gd` `perbarui_atmosfer()`): `fog_enabled = true`
+  dengan `fog_density = 0` (gang tetap seperti sebelumnya). Saat kamera keluar dari `INTI` (≥ 25 m), densitas naik
+  perlahan ke 0,0135 (warna `fog_light_color` ungu gelap, `fog_sky_affect = 0`) dan `ambient_light_energy` turun
+  0,10 → 0,075 supaya genangan cahaya lebih menonjol.
+- **Volume cahaya palsu** (`material/genangan_cahaya.gdshader`, `peta/detail_osm.gd` `pendar()`): tiap lampu jalan
+  (jangkauan 7,5 m), lampu klasik (7 m) dan toko (3,6 m, warna neon toko) mendapat kotak MultiMesh yang membaca depth
+  buffer, merekonstruksi posisi + normal, lalu menambah cahaya = warna lampu × warna layar (meniru albedo) + sedikit
+  aditif. Satu draw call per chunk, tanpa OmniLight tambahan. Pool OmniLight lama (5 jalan + 4 toko) tetap.
+- **Kerucut kabut lampu kota** (`SorotKabut`, `sorot_kabut.gdshader`, kuat 0,075): sama dengan lampu gang.
+
+## Grading & atmosfer kota (17 Des)
+
+- **LUT** `material/grading_kota.png` (32³, impor `3d_texture` 32 irisan horizontal) di `adjustment_color_correction`
+  `MalamBraga.tres`; `adjustment_saturation` 1,12 → 1,0. LUT: warna dasar dikusamkan 34 % kecuali neon terang-jenuh,
+  bayangan bergeser teal, highlight sedikit hangat, kurva S 0,28. Dibuat dengan skrip Python (dicatat di PROGRESS).
+- **Haze kota** (`peta_osm.gd` `perbarui_atmosfer()`): saat keluar inti, `volumetric_fog_density` 0,011 → 0,019, albedo
+  kabut bergeser ke teal, `tonemap_exposure` 0,98 → 1,08 (dasar gedung lebih gelap).
+- **Volume cahaya palsu** `kuat` 2,4 → 3,3 (mengimbangi dinding yang kini kusam); iklan raksasa ikut memberi pendar 4,5 m.
+  Kotak volume kini hanya dari tanah sampai 0,5 m di atas bohlam (bohlam = puncak − 0,5 m) dan piksel di luar jangkauan
+  di-`discard`; jangkauan toko 3,0 m, OmniLight toko nyata 4 → 2 (`JUMLAH_LAMPU_TOKO`).
+- **Lampu depan kendaraan kota** (`kehidupan_osm.gd` `tambah_sorot_kendaraan()`): volume yang sama (bohlam virtual 1,4 m,
+  jangkau 4,2 m angkot / 3,0 m motor, `kuat` 2,6, `dasar` 0,09) + kerucut kabut `sorot_kabut` (`kuat` 0,06). Tanpa
+  OmniLight/SpotLight, terlihat ≤ 55–60 m.
+- **SDFGI** hanya preset Tinggi (`kualitas.gd`: 4 cascade, occlusion, energi 1,2): neon & iklan memantul ke dinding/aspal.
+  Sedang/Rendah tidak berubah.

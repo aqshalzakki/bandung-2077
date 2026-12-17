@@ -68,12 +68,15 @@ func _siapkan_lalu_lintas() -> void:
 			continue
 		var a := Vector3(seg.a[0], 0, seg.a[1])
 		var b := Vector3(seg.b[0], 0, seg.b[1])
-		if a.distance_to(b) > terbaik and not Rect2(-20, -36, 64, 72).has_point(Vector2(a.x, a.z)):
+		var dalam := Rect2(135, 15, 90, 90)  # jauh dari tepi chunk 1,0 supaya proksi selalu di atas lantai
+		if a.distance_to(b) > terbaik and dalam.has_point(Vector2(a.x, a.z)) and dalam.has_point(Vector2(b.x, b.z)):
 			terbaik = a.distance_to(b)
 			titik = a.lerp(b, 0.5)
 	kamera.global_position = titik + Vector3.UP * 2.0
 	kurir.global_position = titik + Vector3(0, 0.1, 6)
 	await osm.muat_chunk("1,0")
+	await osm.muat_chunk("2,0")
+	await osm.muat_chunk("1,1")
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 9000:
 		await process_frame
@@ -202,12 +205,10 @@ func _hp(veh: Node) -> float:
 	return float(kr.hp) if kr != null else 100.0
 
 func _uji_lalu_lintas_braga() -> void:
-	var lalu = null
-	for n in current_scene.find_children("*", "Node3D", true, false):
-		var sk = n.get_script()
-		if sk != null and str(sk.resource_path).ends_with("lalu_lintas_braga.gd"):
-			lalu = n
-			break
+	var lalu = load("res://komponen/LaluLintasBraga.tscn").instantiate()
+	lalu.set("aktif", true)
+	current_scene.add_child(lalu)
+	await process_frame
 	cek("LaluLintasBraga ditemukan", lalu != null)
 	if lalu == null:
 		return

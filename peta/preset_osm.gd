@@ -10,7 +10,7 @@ const NEON := ["42fff0", "ff365c"]
 const JARAK_TIANG := 18.0
 const JANGKAUAN_AKTIF := 43.0
 const JUMLAH_LAMPU_JALAN := 5
-const JUMLAH_LAMPU_TOKO := 4
+const JUMLAH_LAMPU_TOKO := 2  # pendar toko sebagian besar dari volume cahaya palsu (detail_osm.gd pendar())
 
 static func siapkan_lampu(n: OmniLight3D, profil: Array) -> void:
 	n.light_color = Color(profil[0])

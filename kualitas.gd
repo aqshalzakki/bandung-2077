@@ -140,6 +140,11 @@ func terapkan(pilihan: Preset) -> void:
 	if dunia != null and dunia.environment != null:
 		dunia.environment.ssr_max_steps = [48, 48, 128][aktif]
 		dunia.environment.ssil_enabled = (aktif == Preset.TINGGI)
+		# Pantulan cahaya global (neon & iklan memantul ke dinding/aspal) hanya di Tinggi: terlalu mahal untuk Sedang.
+		dunia.environment.sdfgi_enabled = (aktif == Preset.TINGGI)
+		dunia.environment.sdfgi_use_occlusion = true
+		dunia.environment.sdfgi_cascades = 4
+		dunia.environment.sdfgi_energy = 1.2
 	var ukuran_kabut := 48 if aktif == Preset.SEDANG else int(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_size"))
 	var kedalaman_kabut := int(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_depth"))
 	RenderingServer.environment_set_volumetric_fog_volume_size(ukuran_kabut, kedalaman_kabut)

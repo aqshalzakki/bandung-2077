@@ -10,11 +10,24 @@ const EFEK_GORE := preload("res://komponen/efek_gore.gd")
 const BANGKAI := preload("res://komponen/bangkai_kendaraan.gd")
 const KENDARAAN_SCENE := preload("res://komponen/KendaraanKendarai.tscn")
 const KENDARAAN_SCRIPT := preload("res://komponen/kendaraan_kendarai.gd")
+const SHADER_NPC := preload("res://material/npc_warga.gdshader")
+const NOISE_DETAIL := preload("res://material/GenanganNoise.tres")
+const SHADER_BAYANG := preload("res://material/bayang_bulat.gdshader")
+const SHADER_BODI := preload("res://material/bodi_kendaraan.gdshader")
+const SHADER_GENANGAN := preload("res://material/genangan_cahaya.gdshader")
+const SHADER_SOROT := preload("res://material/sorot_kabut.gdshader")
+const HURUF_PLAT := ["AB", "XY", "KT", "RZ", "MN", "BD", "LP", "QS", "UJ", "FH", "EV", "GW", "CA", "TR", "OK", "DY"]
 
+const KORIDOR_BRAGA := Rect2(12.0, -12.0, 14.0, 46.0)
+const BRAGA_UTARA := Vector3(18.0, 0.0, -10.5)
+const BRAGA_SELATAN := Vector3(18.0, 0.0, 30.2)
+# Data OSM membuat kait tajam di (18,35)-(23.2,29.4); diganti penghubung lurus ke jalan utama.
+const BRAGA_SAMBUNG := Vector3(25.78, 0.0, 39.38)
+const KAIT_OSM := Rect2(16.0, 28.0, 9.0, 8.5)
 const JUMLAH_WARGA := 32
 const JUMLAH_PAYUNG := 14
-const JUMLAH_ANGKOT := 4
-const JUMLAH_MOTOR := 7
+const JUMLAH_ANGKOT := 6
+const JUMLAH_MOTOR := 10
 
 const WARNA_JAKET := ["a85258", "417e91", "c58a49", "516660", "687db6",
 	"9b5566", "648e66", "a68e72", "745f91", "8f5540", "487d5a", "b86b4b"]
@@ -40,6 +53,11 @@ var mm_kepala: MultiMesh
 var mm_lengan: MultiMesh
 var mm_kaki: MultiMesh
 var mm_payung: MultiMesh
+var mat_sorot_lampu: ShaderMaterial  # kerucut kabut lampu depan (bersama)
+var mat_cahaya_lampu: ShaderMaterial  # volume cahaya lampu depan di aspal (bersama)
+var mm_bayang: MultiMesh  # blob shadow di bawah tiap warga
+var mat_bayang: ShaderMaterial
+var mesh_bayang: PlaneMesh
 
 var seg_jalan_kaki: Array[Dictionary] = []
 var ujung_seg := {}  # kunci titik ujung -> daftar indeks seg_jalan_kaki yang berujung di situ
@@ -81,16 +99,25 @@ func siapkan_warga() -> void:
 			bagian[nama] = n.mesh
 	src.free()
 
-	var cat := StandardMaterial3D.new()
-	cat.vertex_color_use_as_albedo = true
-	cat.vertex_color_is_srgb = true
-	cat.roughness = 0.78
+	# Standar pejalan Gang Braga: tenun kain, lembap hujan, rim light (bukan plastik polos).
+	var cat := ShaderMaterial.new()
+	cat.shader = SHADER_NPC
+	cat.set_shader_parameter("peta_detail", NOISE_DETAIL)
+	cat.set_shader_parameter("adalah_payung", 0.0)
+	cat.set_shader_parameter("kasar", 0.76)
+	var cat_payung := ShaderMaterial.new()
+	cat_payung.shader = SHADER_NPC
+	cat_payung.set_shader_parameter("peta_detail", NOISE_DETAIL)
+	cat_payung.set_shader_parameter("adalah_payung", 1.0)
+	cat_payung.set_shader_parameter("kasar", 0.22)
+	siapkan_bayang()
 
-	mm_jaket = buat_multimesh(wadah_warga, "Jaket", bagian.get("Badan"), cat, JUMLAH_WARGA)
-	mm_kepala = buat_multimesh(wadah_warga, "Kepala", bagian.get("Kepala"), cat, JUMLAH_WARGA)
-	mm_lengan = buat_multimesh(wadah_warga, "Lengan", bagian.get("Lengan"), cat, JUMLAH_WARGA * 2)
-	mm_kaki = buat_multimesh(wadah_warga, "Kaki", bagian.get("Kaki"), cat, JUMLAH_WARGA * 2)
-	mm_payung = buat_multimesh(wadah_warga, "Payung", bagian.get("Payung"), cat, JUMLAH_PAYUNG)
+	mm_jaket = buat_multimesh(wadah_warga, "Jaket", bagian.get("Badan"), cat_bagian(cat, 0), JUMLAH_WARGA)
+	mm_kepala = buat_multimesh(wadah_warga, "Kepala", bagian.get("Kepala"), cat_bagian(cat, 1), JUMLAH_WARGA)
+	mm_lengan = buat_multimesh(wadah_warga, "Lengan", bagian.get("Lengan"), cat_bagian(cat, 2), JUMLAH_WARGA * 2)
+	mm_kaki = buat_multimesh(wadah_warga, "Kaki", bagian.get("Kaki"), cat_bagian(cat, 3), JUMLAH_WARGA * 2)
+	mm_payung = buat_multimesh(wadah_warga, "Payung", bagian.get("Payung"), cat_payung, JUMLAH_PAYUNG)
+	mm_bayang = buat_multimesh(wadah_warga, "Bayang", mesh_bayang, mat_bayang, JUMLAH_WARGA)
 
 	for i in JUMLAH_WARGA:
 		var warna := Color(WARNA_JAKET[i % WARNA_JAKET.size()])
@@ -123,6 +150,33 @@ func siapkan_warga() -> void:
 	for i in JUMLAH_PAYUNG:
 		mm_payung.set_instance_color(i, Color(WARNA_PAYUNG[i % WARNA_PAYUNG.size()]))
 		mm_payung.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3(0.0, -50.0, 0.0)))
+
+# Material NPC per bagian tubuh (rambut/wajah, kerah/ritsleting, tangan, sepatu digambar shader menurut `bagian`).
+func cat_bagian(cat: ShaderMaterial, bagian_tubuh: int) -> ShaderMaterial:
+	var m := cat.duplicate() as ShaderMaterial
+	m.set_shader_parameter("bagian", bagian_tubuh)
+	return m
+
+func siapkan_bayang() -> void:
+	if mat_bayang != null:
+		return
+	mat_bayang = ShaderMaterial.new()
+	mat_bayang.shader = SHADER_BAYANG
+	mesh_bayang = PlaneMesh.new()
+	mesh_bayang.size = Vector2.ONE
+
+# Blob shadow anak node kendaraan (ikut bergerak bersama node).
+func tambah_bayang(node: Node3D, ukuran: Vector2) -> void:
+	siapkan_bayang()
+	var mi := MeshInstance3D.new()
+	mi.name = "Bayang"
+	mi.mesh = mesh_bayang
+	mi.material_override = mat_bayang
+	mi.scale = Vector3(ukuran.x, 1.0, ukuran.y)
+	mi.position = Vector3(0.0, 0.035, 0.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 70.0
+	node.add_child(mi)
 
 func buat_multimesh(induk: Node3D, label: String, mesh: Mesh, cat: Material, jumlah: int) -> MultiMesh:
 	var m := MultiMesh.new()
@@ -186,9 +240,16 @@ func pasang_bodi(induk: Node3D, mesh: Mesh, warna: Color, aksen: Color, k_info: 
 			if dup == null:
 				continue
 			if m.resource_name == "Bodi":
-				dup.albedo_color = warna
-				dup.roughness = 0.24
-				dup.metallic = 0.45
+				# Standar kendaraan Braga: cat metalik bervariasi, garis panel, kotoran jalan, clearcoat hujan, livery angkot.
+				var sb := ShaderMaterial.new()
+				sb.shader = SHADER_BODI
+				sb.set_shader_parameter("peta_detail", NOISE_DETAIL)
+				sb.set_shader_parameter("warna_bodi", warna)
+				sb.set_shader_parameter("logam", 0.50)
+				sb.set_shader_parameter("kasar", 0.20)
+				sb.set_shader_parameter("livery_angkot", 0.0 if bool(k_info["motor"]) else 1.0)
+				mi.set_surface_override_material(i, sb)
+				continue
 			elif m.resource_name == "Aksen":
 				dup.albedo_color = aksen
 				dup.emission_enabled = true
@@ -214,6 +275,76 @@ func tambah_lampu_depan(induk: Node3D, pos: Vector3, ukuran: Vector3, mat: Mater
 	mi.visibility_range_end_margin = 6.0
 	induk.add_child(mi)
 
+# Lampu depan: genangan cahaya di aspal di depan kendaraan + kerucut kabut (terlihat di hujan/haze).
+func tambah_sorot_kendaraan(node: Node3D, lampu: Vector3, jangkau: float, lebar_kerucut: float) -> void:
+	if mat_cahaya_lampu == null:
+		mat_cahaya_lampu = ShaderMaterial.new()
+		mat_cahaya_lampu.shader = SHADER_GENANGAN
+		mat_cahaya_lampu.set_shader_parameter("kuat", 2.6)
+		mat_cahaya_lampu.set_shader_parameter("dasar", 0.09)
+		mat_sorot_lampu = ShaderMaterial.new()
+		mat_sorot_lampu.shader = SHADER_SOROT
+		mat_sorot_lampu.set_shader_parameter("warna", Color("fff0cc"))
+		mat_sorot_lampu.set_shader_parameter("kuat", 0.06)
+	# Kotak volume: "bohlam" virtual 1,4 m di atas aspal, jangkau m di depan lampu (konvensi genangan_cahaya: bohlam = puncak - 0,5).
+	var y_bohlam := 1.4
+	var bawah := -0.5
+	var atas := y_bohlam + 0.5
+	var kotak := BoxMesh.new()
+	kotak.size = Vector3(jangkau * 2.0, atas - bawah, jangkau * 2.0)
+	var vol := MeshInstance3D.new()
+	vol.name = "CahayaLampu"
+	vol.mesh = kotak
+	vol.material_override = mat_cahaya_lampu
+	vol.position = Vector3(0.0, (atas + bawah) * 0.5, lampu.z + jangkau * 0.9)
+	vol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	vol.visibility_range_end = 55.0
+	node.add_child(vol)
+	var kerucut := CylinderMesh.new()
+	kerucut.top_radius = 0.12
+	kerucut.bottom_radius = lebar_kerucut * 2.2
+	kerucut.height = jangkau * 1.5
+	kerucut.radial_segments = 10
+	kerucut.rings = 1
+	kerucut.cap_top = false
+	kerucut.cap_bottom = false
+	var sorot := MeshInstance3D.new()
+	sorot.name = "SorotLampu"
+	sorot.mesh = kerucut
+	sorot.material_override = mat_sorot_lampu
+	sorot.rotation.x = -PI * 0.5 + 0.1  # puncak (UV.y = 0) di lampu, melebar ke depan dan sedikit turun
+	sorot.position = lampu + Vector3(0.0, -kerucut.height * 0.5 * sin(0.1), kerucut.height * 0.5 * cos(0.1))
+	sorot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sorot.visibility_range_end = 60.0
+	node.add_child(sorot)
+
+# Plat nomor Bandung (kode D) di belakang kendaraan, terbaca dari dekat saja.
+func tambah_plat(node: Node3D, pos: Vector3, idx: int) -> void:
+	var papan := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.42, 0.13, 0.015)
+	papan.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("111317")
+	mat.roughness = 0.5
+	papan.material_override = mat
+	papan.position = pos
+	papan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	papan.visibility_range_end = 30.0
+	node.add_child(papan)
+	var teks := Label3D.new()
+	teks.font = KIT.FONT_MONO
+	teks.font_size = 64
+	teks.pixel_size = 0.075 / 64.0
+	teks.outline_size = 0
+	teks.text = "D %d %s" % [1000 + (idx * 7919) % 9000, HURUF_PLAT[idx % HURUF_PLAT.size()]]
+	teks.modulate = Color("e8e8e0")
+	teks.double_sided = false
+	teks.rotation.y = PI
+	teks.position = pos + Vector3(0.0, 0.0, -0.01)
+	teks.visibility_range_end = 22.0
+	node.add_child(teks)
+
 func buat_angkot_visual(idx: int, mesh_v: Dictionary, mesh_npc: Dictionary, mat_depan: Material) -> Dictionary:
 	var info: Array = TRAYEK_ANGKOT[idx % TRAYEK_ANGKOT.size()]
 	var warna := Color(info[1])
@@ -222,6 +353,7 @@ func buat_angkot_visual(idx: int, mesh_v: Dictionary, mesh_npc: Dictionary, mat_
 	node.name = "AngkotOSM_%d" % idx
 	node.visible = false
 	wadah_lalu.add_child(node)
+	tambah_bayang(node, Vector2(2.3, 4.6))
 
 	var k := {
 		"node": node,
@@ -253,6 +385,8 @@ func buat_angkot_visual(idx: int, mesh_v: Dictionary, mesh_npc: Dictionary, mat_
 			(k["roda"] as Array[Node3D]).append(r)
 	for sx in [-0.56, 0.56]:
 		tambah_lampu_depan(node, Vector3(sx, 0.62, 1.73), Vector3(0.20, 0.09, 0.04), mat_depan)
+	tambah_sorot_kendaraan(node, Vector3(0.0, 0.62, 1.75), 4.2, 0.7)
+	tambah_plat(node, Vector3(0.0, 0.5, -1.77), idx)
 
 	var lbl := Label3D.new()
 	lbl.font = KIT.FONT_MONO
@@ -299,6 +433,7 @@ func buat_motor_visual(idx: int, mesh_v: Dictionary, mesh_npc: Dictionary, mat_d
 	node.name = "MotorOSM_%d" % idx
 	node.visible = false
 	wadah_lalu.add_child(node)
+	tambah_bayang(node, Vector2(0.9, 2.1))
 
 	var k := {
 		"node": node,
@@ -333,6 +468,8 @@ func buat_motor_visual(idx: int, mesh_v: Dictionary, mesh_npc: Dictionary, mat_d
 		r.position = Vector3(0.0, 0.27, sz)
 		(k["roda"] as Array[Node3D]).append(r)
 	tambah_lampu_depan(node, Vector3(0.0, 0.86, 0.62), Vector3(0.14, 0.09, 0.04), mat_depan)
+	tambah_sorot_kendaraan(node, Vector3(0.0, 0.86, 0.66), 3.0, 0.4)
+	tambah_plat(node, Vector3(0.0, 0.62, -0.95), idx + JUMLAH_ANGKOT)
 
 	var peng := Node3D.new()
 	peng.position = Vector3(0.0, 0.90, -0.15)
@@ -363,16 +500,14 @@ func _process(dt: float) -> void:
 	if peta_osm == null:
 		return
 	var fokus := peta_osm.posisi_fokus() as Vector3
-	if DETAIL.INTI.has_point(Vector2(fokus.x, fokus.z)):
-		if visible:
-			visible = false
-		info_mesin_cache["aktif"] = false
-		return
+	var di_inti := DETAIL.INTI.has_point(Vector2(fokus.x, fokus.z))
 	if not visible:
 		visible = true
+	wadah_warga.visible = not di_inti  # zona inti punya pejalan sendiri; lalu lintas berjalan di seluruh peta
 	jam += dt
 	segarkan_daftar_segmen()
-	perbarui_warga(fokus, dt)
+	if not di_inti:
+		perbarui_warga(fokus, dt)
 	perbarui_lalu_lintas(fokus, dt)
 	perbarui_bajak_osm(dt)
 
@@ -389,7 +524,6 @@ func segarkan_daftar_segmen() -> void:
 	aspal.clear()
 	aspal_setengah.clear()
 	var zona_inti_warga := DETAIL.INTI.grow(4.0)
-	var zona_inti_kend := DETAIL.INTI.grow(15.0)
 	for k_raw in keys:
 		var raw: Dictionary = peta_osm.chunks_data.get(k_raw, {})
 		for seg in raw.get("jalan", []):
@@ -400,6 +534,13 @@ func segarkan_daftar_segmen() -> void:
 				if str(seg.get("kelas", "")) not in ["footway", "steps", "path", "pedestrian", "cycleway"]:
 					aspal.append(Vector4(a.x, a.z, b.x, b.z))
 					aspal_setengah.append(float(seg.get("lebar", 6.0)) * 0.5)
+					var lebar_p := float(seg.get("lebar", 6.0))
+					var a_p := Vector2(a.x, a.z)
+					var b_p := Vector2(b.x, b.z)
+					var mid_p := (a_p + b_p) * 0.5
+					var dalam := DETAIL.INTI.has_point(mid_p) or DETAIL.INTI.has_point(a_p) or DETAIL.INTI.has_point(b_p)
+					if lebar_p >= 3.5 and panjang >= 2.0 and not KAIT_OSM.has_point(mid_p) and (KORIDOR_BRAGA.has_point(mid_p) or not dalam):
+						seg_kendaraan.append({"a": a, "b": b, "mid": (a + b) * 0.5, "panjang": panjang, "lebar": lebar_p})
 				continue
 			var a2 := Vector2(a.x, a.z)
 			var b2 := Vector2(b.x, b.z)
@@ -417,8 +558,16 @@ func segarkan_daftar_segmen() -> void:
 					if not ujung_seg.has(kunci):
 						ujung_seg[kunci] = []
 					ujung_seg[kunci].append(seg_jalan_kaki.size() - 1)
-			if jalan_kend and lebar >= 6.0 and panjang >= 18.0 and not zona_inti_kend.has_point(a2) and not zona_inti_kend.has_point(b2) and not zona_inti_kend.has_point(mid2):
+			# Lalu lintas memakai semua ruas jalan kendaraan (juga yang pendek) agar rute tidak putus;
+			# zona inti hanya dilewati lewat koridor Jalan Braga buatan tangan di bawah.
+			var di_koridor := KORIDOR_BRAGA.has_point(mid2)
+			var di_inti_mid := DETAIL.INTI.has_point(mid2) or DETAIL.INTI.has_point(a2) or DETAIL.INTI.has_point(b2)
+			if jalan_kend and lebar >= 3.5 and panjang >= 2.0 and not KAIT_OSM.has_point(mid2) and (di_koridor or not di_inti_mid):
 				seg_kendaraan.append({"a": a, "b": b, "mid": (a + b) * 0.5, "panjang": panjang, "lebar": lebar})
+	# Jalan Braga buatan tangan (8 m, x = 18): ujung utara buntu (simpang), ujung selatan menyambung ke jalan OSM.
+	var panjang_braga := BRAGA_UTARA.distance_to(BRAGA_SELATAN)
+	seg_kendaraan.append({"a": BRAGA_UTARA, "b": BRAGA_SELATAN, "mid": (BRAGA_UTARA + BRAGA_SELATAN) * 0.5, "panjang": panjang_braga, "lebar": 8.0})
+	seg_kendaraan.append({"a": BRAGA_SELATAN, "b": BRAGA_SAMBUNG, "mid": (BRAGA_SELATAN + BRAGA_SAMBUNG) * 0.5, "panjang": BRAGA_SELATAN.distance_to(BRAGA_SAMBUNG), "lebar": 9.0})
 
 func kunci_titik(v: Vector3) -> Vector2i:
 	return Vector2i(roundi(v.x * 10.0), roundi(v.z * 10.0))
@@ -461,8 +610,12 @@ func perbarui_warga(fokus: Vector3, dt: float) -> void:
 			if (st["pos"] as Vector3).distance_squared_to(fokus) > 58.0 * 58.0:
 				lepas_warga(i)
 				continue
-			s = clampf(s, 0.0, total)
-			st["arah_jalur"] = -float(st["arah_jalur"])
+			if s >= total and float(st["arah_jalur"]) > 0.0 and lanjutkan_jalur(st):
+				s = float(st["s"])
+				total = float(st["total"])
+			else:
+				s = clampf(s, 0.0, total)
+				st["arah_jalur"] = -float(st["arah_jalur"])  # benar-benar buntu: berbalik (diputar halus di bawah)
 		st["s"] = s
 		var tarik: Vector3 = st["tarik"]
 		tarik = tarik.lerp(Vector3.ZERO, minf(dt * 1.4, 1.0))
@@ -470,7 +623,10 @@ func perbarui_warga(fokus: Vector3, dt: float) -> void:
 		var p := titik_jalur(st) + tarik
 		var arah_jalan := tangen_jalur(st) * float(st["arah_jalur"])
 		st["pos"] = p
-		st["yaw"] = lerp_angle(float(st["yaw"]), atan2(arah_jalan.x, arah_jalan.z), minf(dt * 8.0, 1.0))
+		# Putar badan dibatasi kecepatan sudut: frame tersendat tidak membuat warga berbalik seketika.
+		var yaw_lama := float(st["yaw"])
+		var yaw_halus := lerp_angle(yaw_lama, atan2(arah_jalan.x, arah_jalan.z), minf(dt * 8.0, 1.0))
+		st["yaw"] = rotate_toward(yaw_lama, yaw_halus, minf(5.0 * dt, 0.6))
 		var ayun := sin(jam * TAU * 1.8 + i * 0.7)
 
 		if cek_tabrak_kendaraan(st, p, skala, i < JUMLAH_PAYUNG and hujan_nyala, daftar_kendarai):
@@ -486,6 +642,40 @@ func perbarui_warga(fokus: Vector3, dt: float) -> void:
 				st["kaget"] = 1.6
 				break
 		pose_warga_osm(i, p, float(st["yaw"]), ayun, -1.0, float(st["kaget"]), float(st["tinggi"]), hujan_nyala)
+
+# Ujung jalur tercapai di dalam pandangan (ujung ruas, atau jalur terpotong di depan jalan lebar): sambung ke ruas
+# trotoar yang ujungnya <= 14 m dari warga (simpul ruas ada di tengah persimpangan), paling searah langkah (belok boleh, balik arah tidak), mulai dari posisi
+# warga sekarang. false bila tidak ada sambungan yang layak.
+func lanjutkan_jalur(st: Dictionary) -> bool:
+	var pos: Vector3 = st["pos"]
+	var arah := tangen_jalur(st)
+	var calon: Array[Vector3] = []  # x = indeks ruas, y = 1 bila mulai dari a, z = skor
+	for k in seg_jalan_kaki.size():
+		if k == int(st["seg_id"]):
+			continue
+		var seg := seg_jalan_kaki[k]
+		var a: Vector3 = seg["a"]
+		var b: Vector3 = seg["b"]
+		var dari_a := pos.distance_squared_to(a) <= pos.distance_squared_to(b)
+		var dekat := a if dari_a else b
+		if pos.distance_squared_to(dekat) > 196.0:
+			continue
+		var skor := arah.dot(dekat.direction_to(b if dari_a else a))
+		if skor > -0.35:
+			calon.append(Vector3(k, int(dari_a), skor))
+	calon.sort_custom(func(x: Vector3, y: Vector3) -> bool: return x.z > y.z)
+	for n in mini(calon.size(), 3):
+		var c := calon[n]
+		var jalur := bangun_jalur(int(c.x), c.y > 0.5, float(st.get("sisi", 1.0)), pos)
+		if jalur.size() < 12 or jalur[0].distance_to(pos) > 0.6:
+			continue  # terlalu pendek, atau awalnya terpangkas (warga di atas aspal) sehingga akan melompat
+		st["jalur"] = jalur
+		st["total"] = float(jalur.size() - 1)
+		st["seg_id"] = int(c.x)
+		st["s"] = 0.0
+		st["tarik"] = Vector3.ZERO
+		return true
+	return false
 
 func titik_jalur(st: Dictionary) -> Vector3:
 	var jalur: PackedVector3Array = st["jalur"]
@@ -628,6 +818,8 @@ func pose_jatuh_osm(i: int, st: Dictionary) -> void:
 	var f := Transform3D(Basis.from_euler(st["rot"]).scaled_local(Vector3(lebar, skala, lebar)), st["pos"]) * Transform3D(Basis.IDENTITY, -pusat)
 	mm_jaket.set_instance_transform(i, f)
 	mm_kepala.set_instance_transform(i, f)
+	var pb: Vector3 = st["pos"]
+	mm_bayang.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(1.4, 1.0, 1.4)), Vector3(pb.x, 0.03, pb.z)))
 	var acak := float(st["pose_acak"])
 	var sisa := 1.0 - float(st["bangkit"])
 	var goyang := clampf((st["vel"] as Vector3).length() * 0.08, 0.0, 0.45) * sin(jam * 10.0 + acak)
@@ -683,6 +875,7 @@ func tempatkan_warga(idx: int, fokus: Vector3, cam: Camera3D) -> bool:
 		st["seg_id"] = sid
 		st["jalur"] = jalur
 		st["total"] = float(jalur.size() - 1)
+		st["sisi"] = 1.0 if (idx / 2 + n) % 2 == 0 else -1.0
 		st["s"] = mulai_s
 		st["arah_jalur"] = 1.0
 		st["tarik"] = Vector3.ZERO
@@ -696,8 +889,10 @@ func tempatkan_warga(idx: int, fokus: Vector3, cam: Camera3D) -> bool:
 
 # Jalur trotoar sepanjang <= 170 m yang mengikuti ruas bersambung (belokan paling lurus lebih dulu),
 # disampel tiap 1 m. Dipotong sebelum zona inti atau aspal jalan lain yang lebih lebar dari 12 m.
-func bangun_jalur(awal_idx: int, dari_a: bool, sisi: float) -> PackedVector3Array:
+func bangun_jalur(awal_idx: int, dari_a: bool, sisi: float, awal_pos := Vector3.INF) -> PackedVector3Array:
 	var titik := PackedVector3Array()
+	if awal_pos.is_finite():
+		titik.append(awal_pos)  # sambungan mulus dari posisi warga saat jalur diperpanjang
 	var cur := awal_idx
 	var arah_dari_a := dari_a
 	var kunjungan := {}
@@ -808,6 +1003,7 @@ func sembunyikan_warga(i: int) -> void:
 	mm_kaki.set_instance_transform(i * 2 + 1, nol)
 	if i < JUMLAH_PAYUNG:
 		mm_payung.set_instance_transform(i, nol)
+	mm_bayang.set_instance_transform(i, nol)
 
 func pose_warga_osm(i: int, p: Vector3, yaw: float, ayun: float, dur_obrol: float, kaget: float, tinggi: float, hujan: bool) -> void:
 	var basis := Basis(Vector3.UP, yaw)
@@ -815,6 +1011,7 @@ func pose_warga_osm(i: int, p: Vector3, yaw: float, ayun: float, dur_obrol: floa
 	var lebar := 0.94 + 0.04 * (i % 4)
 	var f := Transform3D(basis.scaled_local(Vector3(lebar, skala, lebar)), p)
 	var bob := absf(ayun) * 0.032
+	mm_bayang.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.95, 1.0, 0.95)), Vector3(p.x, 0.03, p.z)))
 	mm_jaket.set_instance_transform(i, f.translated_local(Vector3(0.0, bob, 0.0)))
 	var angguk := 0.010 * sin(jam * 2.2 + i)
 	mm_kepala.set_instance_transform(i, f.translated_local(Vector3(0.0, bob + angguk, 0.0)))
@@ -840,6 +1037,7 @@ func pose_warga_osm(i: int, p: Vector3, yaw: float, ayun: float, dur_obrol: floa
 
 func perbarui_lalu_lintas(fokus: Vector3, dt: float) -> void:
 	var daftar_kendarai := get_tree().get_nodes_in_group("kendaraan_kendarai")
+	var cam := get_viewport().get_camera_3d()
 	var mesin_terbaik_d2 := 22.0 * 22.0
 	var mesin_terbaik: Dictionary = {"aktif": false, "pos": Vector3.ZERO, "laju": 0.0, "motor": false}
 
@@ -854,51 +1052,83 @@ func perbarui_lalu_lintas(fokus: Vector3, dt: float) -> void:
 			node.visible = false
 			continue
 		proses_pengendara_jatuh(k, dt)
-		var perlu_spawn := not bool(k["aktif"])
-		if not perlu_spawn:
-			var pos_k: Vector3 = k["pos"]
-			if pos_k.distance_squared_to(fokus) > 95.0 * 95.0:
-				perlu_spawn = true
-		if perlu_spawn:
-			if not tempatkan_kendaraan(idx, fokus):
-				k["aktif"] = false
+		if not bool(k["aktif"]):
+			if not tempatkan_kendaraan(idx, fokus, cam):
 				node.visible = false
 				continue
+		elif (k["pos"] as Vector3).distance_squared_to(fokus) > 110.0 * 110.0:
+			k["aktif"] = false  # jauh di luar pandangan; muncul lagi di tempat lain di luar pandangan
+			node.visible = false
+			continue
 
-		var panjang := maxf(1.0, float(k["panjang"]))
-		var jarak := float(k["jarak"])
-		if jarak >= panjang - 0.5:
-			if not lanjutkan_segmen_kendaraan(idx, fokus):
-				if not tempatkan_kendaraan(idx, fokus):
+		var u := Vector3.ZERO
+		var pos := Vector3.ZERO
+		var laju := float(k["laju"])
+		var panjang := float(k["panjang"])
+		var a: Vector3 = k["a"]
+		var b: Vector3 = k["b"]
+		var lat := move_toward(float(k["lat"]), float(k["lebar"]) * 0.24, 1.5 * dt)
+		k["lat"] = lat
+		if float(k.get("uturn", -1.0)) >= 0.0:
+			# Putar balik di ujung jalan buntu: setengah lingkaran dari lajur kiri ke lajur seberang.
+			var th := float(k["uturn"]) + minf(laju, 3.2) * dt / maxf(lat, 0.8)
+			var arah: Vector3 = k["u_arah"]
+			var kiri := Vector3(arah.z, 0.0, -arah.x)
+			var c: Vector3 = k["u_pusat"]
+			var r := float(k["u_r"])
+			pos = c + kiri * r * cos(th) + arah * r * sin(th)
+			u = (-kiri * sin(th) + arah * cos(th)).normalized()
+			laju = move_toward(laju, 3.2, 6.0 * dt)
+			if th >= PI:
+				k["uturn"] = -1.0
+				tetapkan_segmen(k, b, a, panjang, float(k["lebar"]), r)
+			else:
+				k["uturn"] = th
+		else:
+			u = a.direction_to(b)
+			var jarak := float(k["jarak"])
+			if jarak >= panjang - 0.5 and (k["lanjut"] as Dictionary).is_empty() == false:
+				var l: Dictionary = k["lanjut"]
+				var celah := b.distance_to(l["a"])
+				if celah > 0.6:
+					# Jembatani celah antar ruas dengan ruas lurus sementara, lalu lanjut ke ruas tujuan.
+					tetapkan_segmen(k, b, l["a"], celah, float(l["lebar"]), 0.0)
+					k["lanjut"] = l
+				else:
+					tetapkan_segmen(k, l["a"], l["b"], float(l["panjang"]), float(l["lebar"]), maxf(0.0, jarak - panjang))
+				a = k["a"]
+				b = k["b"]
+				panjang = float(k["panjang"])
+				u = a.direction_to(b)
+				jarak = float(k["jarak"])
+			elif (k["lanjut"] as Dictionary).is_empty() and jarak >= panjang - maxf(lat, 1.0) - 0.05:
+				# Ujung buntu: di luar pandangan cukup ditarik, di dalam pandangan putar balik.
+				if (b as Vector3).distance_squared_to(fokus) > 85.0 * 85.0:
 					k["aktif"] = false
 					node.visible = false
 					continue
-
-		var a: Vector3 = k["a"]
-		var b: Vector3 = k["b"]
-		var u := a.direction_to(b)
-		var kanan := Vector3(-u.z, 0.0, u.x)
-		# Lajur kiri sesuai aturan lalu lintas Indonesia.
-		var offset_lajur := kanan * -(float(k["lebar"]) * 0.24)
-		var pos_sekarang := a + u * float(k["jarak"]) + offset_lajur
-
-		var halangan := cek_halangan_depan(k, pos_sekarang, u, daftar_kendarai, idx)
-		var target_laju := 0.0 if halangan else float(k["laju_target"])
-		var aksel := 8.5 if halangan else 3.2
-		var laju := move_toward(float(k["laju"]), target_laju, aksel * dt)
+				var d := maxf(lat, 1.0)
+				k["uturn"] = 0.0
+				k["u_arah"] = u
+				k["u_r"] = d
+				k["u_pusat"] = a + u * (panjang - d)
+				continue
+			var kanan := Vector3(-u.z, 0.0, u.x)
+			var halangan := cek_halangan_depan(k, a + u * jarak - kanan * lat, u, daftar_kendarai, idx)
+			var target_laju := 0.0 if halangan else float(k["laju_target"])
+			laju = move_toward(laju, target_laju, (8.5 if halangan else 3.2) * dt)
+			k["mengerem"] = halangan and laju < float(k["laju_target"]) * 0.85
+			jarak += laju * dt
+			k["jarak"] = jarak
+			pos = a + u * minf(jarak, panjang) - kanan * lat
 		k["laju"] = laju
-		k["mengerem"] = halangan and laju < float(k["laju_target"]) * 0.85
-
+		# Offset lajur ikut berputar di tikungan; batasi langkah agar mobil menikung, bukan melompat.
+		pos = (k["pos"] as Vector3).move_toward(pos, (laju + 4.0) * dt)
 		var mat_rem := k["mat_rem"] as StandardMaterial3D
 		if mat_rem != null:
 			mat_rem.emission_energy_multiplier = 3.2 if bool(k["mengerem"]) else 0.9
-
-		jarak = float(k["jarak"]) + laju * dt
-		k["jarak"] = jarak
-		var pos := a + u * minf(jarak, float(k["panjang"])) + offset_lajur
 		k["pos"] = pos
-		var yaw := atan2(u.x, u.z)
-		k["yaw"] = lerp_angle(float(k["yaw"]), yaw, minf(dt * 6.5, 1.0))
+		k["yaw"] = lerp_angle(float(k["yaw"]), atan2(u.x, u.z), minf(dt * 6.5, 1.0))
 
 		node.visible = true
 		node.global_position = pos
@@ -916,82 +1146,90 @@ func perbarui_lalu_lintas(fokus: Vector3, dt: float) -> void:
 
 	info_mesin_cache = mesin_terbaik
 
-func tempatkan_kendaraan(idx: int, fokus: Vector3) -> bool:
-	if seg_kendaraan.is_empty():
-		return false
-	pulihkan_visual(kendaraan_osm[idx])
-	var kandidat: Array[int] = []
-	for s_idx in seg_kendaraan.size():
-		var d2 := (seg_kendaraan[s_idx]["mid"] as Vector3).distance_squared_to(fokus)
-		if d2 >= 625.0 and d2 <= 7225.0:
-			kandidat.append(s_idx)
-	if kandidat.is_empty():
-		for s_idx in seg_kendaraan.size():
-			var d2 := (seg_kendaraan[s_idx]["mid"] as Vector3).distance_squared_to(fokus)
-			if d2 <= 8100.0:
-				kandidat.append(s_idx)
-	if kandidat.is_empty():
-		return false
-
-	var pilih := kandidat[(idx * 11 + floori(jam * 0.5)) % kandidat.size()]
-	var seg := seg_kendaraan[pilih]
-	var balik := (idx + floori(jam)) % 2 == 1
-	var a: Vector3 = seg["b"] if balik else seg["a"]
-	var b: Vector3 = seg["a"] if balik else seg["b"]
-	var k := kendaraan_osm[idx]
-	k["aktif"] = true
-	k["seg_idx"] = pilih
+# Pasang kendaraan pada ruas a -> b pada jarak `jarak`, lalu cari ruas lanjutannya (kosong = jalan buntu).
+func tetapkan_segmen(k: Dictionary, a: Vector3, b: Vector3, panjang: float, lebar: float, jarak: float) -> void:
 	k["a"] = a
 	k["b"] = b
-	k["panjang"] = float(seg["panjang"])
-	k["lebar"] = float(seg["lebar"])
-	k["jarak"] = minf(float(seg["panjang"]) * 0.35, 3.0 + idx * 2.5)
-	k["laju"] = float(k["laju_target"]) * 0.6
-	var u := a.direction_to(b)
-	var kanan := Vector3(-u.z, 0.0, u.x)
-	k["pos"] = a + u * float(k["jarak"]) - kanan * (float(seg["lebar"]) * 0.24)
-	k["yaw"] = atan2(u.x, u.z)
-	return true
+	k["panjang"] = panjang
+	k["lebar"] = lebar
+	k["jarak"] = jarak
+	k["uturn"] = -1.0
+	k["lanjut"] = cari_lanjutan(a, b)
 
-func lanjutkan_segmen_kendaraan(idx: int, fokus: Vector3) -> bool:
-	var k := kendaraan_osm[idx]
-	var ujung: Vector3 = k["b"]
-	if ujung.distance_squared_to(fokus) > 90.0 * 90.0:
-		return false
-	var arah_lalu := (k["a"] as Vector3).direction_to(ujung)
-	var terbaik := -1
-	var balik_terbaik := false
+# Ruas yang menyambung di ujung b dengan belokan paling lurus; {} bila tidak ada.
+func cari_lanjutan(a: Vector3, b: Vector3) -> Dictionary:
+	var arah_lalu := a.direction_to(b)
+	var terbaik := {}
 	var skor_terbaik := -INF
-	for s_idx in seg_kendaraan.size():
-		if s_idx == int(k["seg_idx"]):
-			continue
-		var seg := seg_kendaraan[s_idx]
+	for seg in seg_kendaraan:
 		for balik in [false, true]:
 			var s_a: Vector3 = seg["b"] if balik else seg["a"]
 			var s_b: Vector3 = seg["a"] if balik else seg["b"]
-			var d_sambung := ujung.distance_to(s_a)
+			var d_sambung := b.distance_to(s_a)
 			if d_sambung > 6.5:
 				continue
+			if s_a.distance_to(a) < 0.5 and s_b.distance_to(b) < 0.5:
+				continue  # ruas yang sama
+			if s_b.distance_to(a) < 0.5 and s_a.distance_to(b) < 0.5:
+				continue  # ruas yang sama, arah balik (putar balik ditangani terpisah)
 			var dot := arah_lalu.dot(s_a.direction_to(s_b))
 			if dot < -0.25:
 				continue
 			var skor := dot * 10.0 - d_sambung
 			if skor > skor_terbaik:
 				skor_terbaik = skor
-				terbaik = s_idx
-				balik_terbaik = balik
-	if terbaik < 0:
+				terbaik = {"a": s_a, "b": s_b, "panjang": float(seg["panjang"]), "lebar": float(seg["lebar"])}
+	return terbaik
+
+# Kendaraan baru muncul di luar pandangan (dan di luar frustum kamera bila dekat); isi awal boleh di mana saja.
+# Kendaraan baru muncul di luar pandangan (dan di luar frustum kamera bila dekat); isi awal boleh di mana saja.
+func tempatkan_kendaraan(idx: int, fokus: Vector3, cam: Camera3D) -> bool:
+	if seg_kendaraan.is_empty():
 		return false
-	var seg_baru := seg_kendaraan[terbaik]
-	var a_baru: Vector3 = seg_baru["b"] if balik_terbaik else seg_baru["a"]
-	var b_baru: Vector3 = seg_baru["a"] if balik_terbaik else seg_baru["b"]
-	k["seg_idx"] = terbaik
-	k["a"] = a_baru
-	k["b"] = b_baru
-	k["panjang"] = float(seg_baru["panjang"])
-	k["lebar"] = float(seg_baru["lebar"])
-	k["jarak"] = 0.2
-	return true
+	var k := kendaraan_osm[idx]
+	var awal := not bool(k.get("pernah", false))
+	var jarak_min := 18.0 if awal else 42.0
+	var jarak_maks := 95.0
+	var kandidat: Array[int] = []
+	for s_idx in seg_kendaraan.size():
+		var seg := seg_kendaraan[s_idx]
+		if float(seg["panjang"]) < 14.0 or float(seg["lebar"]) < 6.0:
+			continue
+		var d := ((seg["mid"] as Vector3) - fokus).length()
+		if d >= jarak_min - 20.0 and d <= jarak_maks + 25.0:
+			kandidat.append(s_idx)
+	if kandidat.is_empty():
+		return false
+	var mulai := (idx * 11 + floori(jam * 0.5)) % kandidat.size()
+	for n in mini(kandidat.size(), 12):
+		var sid := kandidat[(mulai + n) % kandidat.size()]
+		var seg := seg_kendaraan[sid]
+		var balik := (idx + n + floori(jam)) % 2 == 1
+		var a: Vector3 = seg["b"] if balik else seg["a"]
+		var b: Vector3 = seg["a"] if balik else seg["b"]
+		var u := a.direction_to(b)
+		var panjang := float(seg["panjang"])
+		var lat := float(seg["lebar"]) * 0.24
+		var kanan := Vector3(-u.z, 0.0, u.x)
+		for langkah in 6:
+			var t := 0.08 + 0.84 * float((langkah + idx) % 6) / 5.0
+			var jarak := panjang * t
+			var pos := a + u * jarak - kanan * lat
+			var d := pos.distance_to(fokus)
+			if d < jarak_min or d > jarak_maks:
+				continue
+			if not awal and cam != null and d < 80.0 and cam.is_position_in_frustum(pos + Vector3.UP):
+				continue
+			pulihkan_visual(k)
+			k["aktif"] = true
+			k["pernah"] = true
+			k["lat"] = lat
+			tetapkan_segmen(k, a, b, panjang, float(seg["lebar"]), jarak)
+			k["laju"] = float(k["laju_target"]) * 0.6
+			k["pos"] = pos
+			k["yaw"] = atan2(u.x, u.z)
+			return true
+	return false
 
 func cek_halangan_depan(k: Dictionary, pos: Vector3, u: Vector3, daftar_kendarai: Array, idx_sendiri: int) -> bool:
 	var panjang_stop := float(k["setengah_panjang"]) + 7.2
@@ -1149,7 +1387,9 @@ func proses_tertabrak_osm(k: Dictionary, node: Node3D, dt: float, fokus: Vector3
 	proses_pengendara_jatuh(k, dt)
 	var jauh := node.global_position.distance_to(fokus) > 16.0
 	var umur := float(k["umur_tabrak"])
-	if (umur > 8.0 and jauh) or umur > 13.0 or rb == null or not is_instance_valid(rb):
+	# Proksi yang jatuh di tepi area termuat (chunk tetangga belum punya lantai) langsung dipulihkan.
+	var jatuh := node.global_position.y < -3.0
+	if (umur > 8.0 and jauh) or umur > 13.0 or jatuh or rb == null or not is_instance_valid(rb):
 		k["tertabrak"] = false
 		k["aktif"] = false
 		k["jeda_respawn"] = 1.0
@@ -1243,7 +1483,7 @@ func bajak_osm(idx: int) -> Node:
 	return baru
 
 func posisi_obrolan_terdekat(posisi: Vector3) -> Vector3:
-	if not visible:
+	if not wadah_warga.visible:
 		return Vector3.ZERO
 	var terbaik := Vector3.ZERO
 	var d2_terbaik := 100.0

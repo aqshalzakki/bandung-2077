@@ -29,6 +29,7 @@ var lampu_toko: Array[OmniLight3D] = []
 var isi_pemain: OmniLight3D
 var muatan: Array[String] = []
 var jeda_lampu := 0.0
+var atmosfer_kota := 0.0  # 0 di inti Braga, 1 di kota OSM; dipakai untuk kabut kedalaman
 var fokus_lalu := Vector3.INF
 var chunk_sedang_muat := ""
 var posisi_plaza: Dictionary[String, Vector3] = {}
@@ -53,6 +54,12 @@ func _ready() -> void:
 	mat_gedung_osm.set_shader_parameter("tekstur_beton", preload("res://textures/concrete_wall_001_Diffuse.jpg"))
 	mat_gedung_osm.set_shader_parameter("kasar_bata", preload("res://textures/brick_wall_001_Rough.jpg"))
 	mat_gedung_osm.set_shader_parameter("kasar_beton", preload("res://textures/concrete_wall_001_Rough.jpg"))
+	mat_gedung_osm.set_shader_parameter("normal_bata", preload("res://textures/brick_wall_001_nor_gl.jpg"))
+	mat_gedung_osm.set_shader_parameter("normal_beton", preload("res://textures/concrete_wall_001_nor_gl.jpg"))
+	mat_gedung_osm.set_shader_parameter("peta_noda", preload("res://material/GenanganNoise.tres"))
+	mat_gedung_osm.set_shader_parameter("tekstur_plester", preload("res://textures/red_plaster_weathered_Diffuse.jpg"))
+	mat_gedung_osm.set_shader_parameter("kasar_plester", preload("res://textures/red_plaster_weathered_Rough.jpg"))
+	mat_gedung_osm.set_shader_parameter("normal_plester", preload("res://textures/red_plaster_weathered_nor_gl.jpg"))
 
 	buat_pool(lampu_jalan, PRESET.JUMLAH_LAMPU_JALAN, PRESET.LAMPU_JALAN)
 	buat_pool(lampu_toko, PRESET.JUMLAH_LAMPU_TOKO, PRESET.LAMPU_TOKO)
@@ -564,11 +571,27 @@ func _process(dt: float) -> void:
 		isi_pemain.visible = not DETAIL.INTI.has_point(Vector2(posisi.x, posisi.z))
 		if isi_pemain.visible:
 			isi_pemain.global_position = posisi + Vector3.UP * 1.3
+		perbarui_atmosfer(kamera, dt)
 	jeda_lampu -= dt
 	if jeda_lampu <= 0.0:
 		jeda_lampu = 0.16
 		isi_pool(lampu_jalan, fokus, false)
 		isi_pool(lampu_toko, fokus, true)
+
+# Kabut kedalaman ungu gelap hanya di kota: siluet gedung jauh larut, jalan terasa dalam.
+func perbarui_atmosfer(kamera: Camera3D, dt: float) -> void:
+	var env := kamera.get_world_3d().environment
+	if env == null:
+		return
+	var p := Vector2(kamera.global_position.x, kamera.global_position.z)
+	var jarak_inti := maxf(0.0, maxf(absf(p.x - DETAIL.INTI.get_center().x) - DETAIL.INTI.size.x * 0.5, absf(p.y - DETAIL.INTI.get_center().y) - DETAIL.INTI.size.y * 0.5))
+	atmosfer_kota = move_toward(atmosfer_kota, clampf(jarak_inti / 25.0, 0.0, 1.0), dt * 0.5)
+	env.fog_density = 0.0135 * atmosfer_kota
+	env.ambient_light_energy = lerpf(0.10, 0.075, atmosfer_kota)
+	# Haze kota lebih tebal & kehijauan-teal; exposure sedikit naik karena dasar gedung kini kusam.
+	env.volumetric_fog_density = lerpf(0.011, 0.019, atmosfer_kota)
+	env.volumetric_fog_albedo = Color(0.73725, 0.83137, 1.0).lerp(Color(0.55, 0.86, 0.82), atmosfer_kota)
+	env.tonemap_exposure = lerpf(0.98, 1.08, atmosfer_kota)
 
 func antre_chunk_di_depan(fokus: Vector3, dt: float) -> void:
 	var lalu := fokus_lalu
@@ -1079,7 +1102,7 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 	var j2 := float(floori(seed_bangunan / 97.0) % 89) / 89.0
 	var j3 := float(floori(seed_bangunan / 8633.0) % 83) / 83.0
 	warna_dinding = Color.from_hsv(fposmod(warna_dinding.h + (j1 - 0.5) * 0.05, 1.0),
-		clampf(warna_dinding.s * (0.8 + j2 * 0.5), 0.0, 1.0), clampf(warna_dinding.v * (0.8 + j3 * 0.32), 0.0, 1.0))
+		clampf(warna_dinding.s * (0.7 + j2 * 0.45), 0.0, 1.0), clampf(warna_dinding.v * (0.85 + j3 * 0.35), 0.0, 1.0))
 	warna_dinding.a = (gaya + 1.0) / 7.0
 	var warna_atap := warna_dinding.lightened(0.14)
 
@@ -1118,7 +1141,12 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 			fasad = f
 			lebar_fasad = lebar
 		FASAD.ornamen(detail, f, lebar, tinggi, gaya, warna_hex)
+		if lebar >= 1.6:
+			# Cornice tebal di atas lantai toko: garis bayangan horizontal yang memecah dinding rata.
+			detail.kotak(f, "dinding", Vector3(0, 3.55, 0.14), Vector3(lebar + 0.12, 0.2, 0.32), warna_hex)
 		detail.dinding_atas(f, lebar, tinggi, seed_bangunan + i * 7, gaya)
+		if lebar >= 1.0:
+			detail.kaki_dinding(f, lebar)
 		semua_muka.append([f, lebar, seed_bangunan + i * 11])
 	for muka in semua_muka:
 		if not muka[0].origin.is_equal_approx(fasad.origin):
@@ -1138,6 +1166,7 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 			detail.toko(f, w, seed_bangunan + i, nama, gaya)
 			x += w + 0.32
 
+	var tinggi_atap := tambah_lantai_mundur(st, poly2, tinggi, seed_bangunan, warna_dinding, warna_atap, detail, warna_hex)
 	var idx := Geometry2D.triangulate_polygon(poly2)
 	if idx.size() >= 3:
 		var titik := (poly2[idx[0]] + poly2[idx[1]] + poly2[idx[2]]) / 3.0
@@ -1147,8 +1176,10 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 			jarak_tepi = minf(jarak_tepi, titik.distance_to(dekat))
 		var ukuran := minf(jarak_tepi * 1.25, 5.0)
 		if ukuran > 0.55:
-			FASAD.atap(detail, titik, tinggi, ukuran, gaya, warna_hex)
-			detail.perabot_atap(titik, tinggi, ukuran, seed_bangunan, gaya)
+			if tinggi_atap > tinggi:
+				ukuran *= 0.6  # perabot pindah ke atas lantai mundur yang lebih sempit
+			FASAD.atap(detail, titik, tinggi_atap, ukuran, gaya, warna_hex)
+			detail.perabot_atap(titik, tinggi_atap, ukuran, seed_bangunan, gaya)
 	for i in range(0, idx.size(), 3):
 		var p0 := poly2[idx[i]]
 		var p1 := poly2[idx[i + 1]]
@@ -1162,6 +1193,52 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 		st.set_normal(Vector3.UP)
 		st.set_color(warna_atap)
 		st.add_vertex(Vector3(p2.x, tinggi, p2.y))
+
+# Lantai mundur (setback) di sebagian gedung tinggi: puncak bertingkat, siluet tidak lagi kotak rata.
+# Mengembalikan tinggi atap teratas.
+func tambah_lantai_mundur(st: SurfaceTool, poly2: PackedVector2Array, tinggi: float, seed: int,
+		warna: Color, warna_atap: Color, detail: Node3D, warna_hex: String) -> float:
+	if tinggi < 8.5 or seed % 5 > 2:
+		return tinggi
+	var hasil := Geometry2D.offset_polygon(poly2, -(1.2 + float(seed % 3) * 0.35))
+	if hasil.size() != 1:
+		return tinggi
+	var dalam: PackedVector2Array = hasil[0]
+	var idx := Geometry2D.triangulate_polygon(dalam)
+	if dalam.size() < 3 or idx.size() < 3 or absf(luas_poligon(dalam)) < 14.0:
+		return tinggi
+	var h := tinggi + 2.9 + float(floori(seed / 5.0) % 3) * 0.55
+	var c := warna.darkened(0.12)
+	c.a = warna.a
+	var sign_n := 1.0 if luas_poligon(dalam) >= 0.0 else -1.0
+	for i in dalam.size():
+		var a := dalam[i]
+		var b := dalam[(i + 1) % dalam.size()]
+		var e := b - a
+		if e.length_squared() < 0.01:
+			continue
+		var n2 := Vector2(e.y, -e.x).normalized() * sign_n
+		var n := Vector3(n2.x, 0.0, n2.y)
+		tambah_quad(st, Vector3(a.x, tinggi, a.y), Vector3(b.x, tinggi, b.y), Vector3(b.x, h, b.y), Vector3(a.x, h, a.y), n, c)
+		if e.length() >= 1.05:
+			var tengah := (a + b) * 0.5
+			var f := Transform3D(Basis(Vector3.UP, atan2(n.x, n.z)), Vector3(tengah.x, 0, tengah.y))
+			detail.kotak(f, "dinding", Vector3(0, h + 0.09, -0.05), Vector3(e.length(), 0.2, 0.15), warna_hex)
+	for i in range(0, idx.size(), 3):
+		for j in 3:
+			var p := dalam[idx[i + j]]
+			st.set_normal(Vector3.UP)
+			st.set_color(warna_atap)
+			st.add_vertex(Vector3(p.x, h, p.y))
+	return h
+
+func luas_poligon(poly: PackedVector2Array) -> float:
+	var a := 0.0
+	for i in poly.size():
+		var p0 := poly[i]
+		var p1 := poly[(i + 1) % poly.size()]
+		a += p0.x * p1.y - p1.x * p0.y
+	return a * 0.5
 
 func skor_fasad(detail: Node3D, tengah: Vector2, normal: Vector2, lebar: float) -> float:
 	var skor := minf(lebar, 15.0) * 0.25 - 35.0

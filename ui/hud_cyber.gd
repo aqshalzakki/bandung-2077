@@ -761,7 +761,7 @@ func perbarui_kecepatan(mengemudi: bool) -> void:
 	var aktif_v: RigidBody3D = null
 	for v_item in get_tree().get_nodes_in_group("kendaraan_kendarai"):
 		var v := v_item as RigidBody3D
-		if v != null and bool(v.get("dikendarai")):
+		if v != null and v.get("dikendarai") == true:
 			aktif_v = v
 			break
 	if aktif_v == null:

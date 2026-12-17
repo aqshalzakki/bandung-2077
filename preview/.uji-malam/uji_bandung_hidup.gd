@@ -52,10 +52,10 @@ func uji() -> void:
 		push_error("DekorasiKhasBraga tidak ditemukan di ChunkJalanBraga.")
 		gagal += 1
 
-	# 2. Di Gang Awal, KehidupanOSM harus tersembunyi
+	# 2. Di Gang Awal, warga OSM tersembunyi (lalu lintas OSM kini juga mengisi Jalan Braga)
 	await process_frame
-	if kehidupan.visible:
-		push_error("KehidupanOSM seharusnya tersembunyi di Gang Awal.")
+	if kehidupan.wadah_warga.visible:
+		push_error("Warga OSM seharusnya tersembunyi di Gang Awal.")
 		gagal += 1
 
 	# 3. MinimapHUD nama_kawasan_aktif

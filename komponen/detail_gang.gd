@@ -11,6 +11,7 @@ const BENDA = preload("res://material/benda.gdshader")
 const NOISE_DETAIL = preload("res://material/GenanganNoise.tres")
 const INTERIOR = preload("res://material/interior.gdshader")
 const POSTER = preload("res://material/poster.gdshader")
+const IKLAN = preload("res://material/iklan.gdshader")
 const MOTOR = preload("res://komponen/Motor.tscn")
 const TINTA = "1b1d26"
 const JUDUL = ["LES\nROBOTIK", "SEDOT KABEL\n24 JAM", "KOS PUTRI\n• 6G •", "SERVIS\nMATA BIONIK",
@@ -23,6 +24,8 @@ const JENIS = {
 	"led": ["kotak", "nyala", false], "poster": ["kertas", "poster", false],
 	"interior": ["kotak", "interior", false], "daun": ["bola", "kusam", false], "genteng": ["prisma", "kusam", false], "bohlam": ["bola", "nyala", false],
 	"jendela": ["kotak", "redup", false],  # jendela menyala gedung Jalan Braga
+	"seng": ["kotak", "seng", false], "jeruji": ["kotak", "jeruji", false],  # PBR Poly Haven CC0, triplanar
+	"iklan": ["kertas", "iklan", false],  # papan iklan raksasa bercahaya
 }
 var parts := {}
 var rng := RandomNumberGenerator.new()
@@ -225,6 +228,26 @@ func material(glow: float) -> ShaderMaterial:
 	m.set_shader_parameter("peta_detail", NOISE_DETAIL)
 	return m
 
+# Material PBR triplanar dunia dari set tekstur textures/<nama>_{Diffuse,Rough,nor_gl}.jpg; warna instance mewarnai.
+static var cache_pbr := {}
+func pbr(nama: String, skala: float) -> StandardMaterial3D:
+	if cache_pbr.has(nama):
+		return cache_pbr[nama]
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://textures/%s_Diffuse.jpg" % nama)
+	m.roughness_texture = load("res://textures/%s_Rough.jpg" % nama)
+	m.normal_enabled = true
+	m.normal_texture = load("res://textures/%s_nor_gl.jpg" % nama)
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * skala
+	m.metallic = 0.35
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	cache_pbr[nama] = m
+	return m
+
 func build():
 	var can := CylinderMesh.new()
 	can.top_radius = 0.5
@@ -243,6 +266,14 @@ func build():
 	paper.shader = POSTER
 	var meshes := {"kotak": BoxMesh.new(), "tabung": can, "pot": pot, "bola": ball, "kertas": QuadMesh.new(), "prisma": PrismMesh.new()}
 	var mats := {"kusam": material(0.0), "nyala": material(4.0), "redup": material(0.9), "poster": paper}
+	if parts.has("seng"):
+		mats["seng"] = pbr("rusty_corrugated_iron", 0.55)
+	if parts.has("jeruji"):
+		mats["jeruji"] = pbr("metal_grate_rusty", 0.9)
+	if parts.has("iklan"):
+		var iklan := ShaderMaterial.new()
+		iklan.shader = IKLAN
+		mats["iklan"] = iklan
 	if parts.has("interior"):
 		var ruang := ShaderMaterial.new()
 		ruang.shader = INTERIOR
@@ -252,7 +283,7 @@ func build():
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
-		batch.use_custom_data = kind in ["poster", "interior"]
+		batch.use_custom_data = kind in ["poster", "interior", "iklan"]
 		batch.mesh = meshes[JENIS[kind][0]]
 		batch.instance_count = parts[kind].size()
 		for i in batch.instance_count:

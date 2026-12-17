@@ -3,8 +3,9 @@ extends RefCounted
 
 # Dua warna pekat per gaya (terakota/mustard, teal/biru, marun/salmon, zaitun/slate, ungu/mawar, khaki/sage);
 # tidak ada putih: gedung tetangga selalu beda gaya, jadi selalu beda warna.
-const WARNA := ["a5523f", "3f7f7b", "8a3a45", "5c6f4a", "7d6a9a", "8c7a5a"]
-const WARNA_B := ["b8863b", "4f6f9a", "c4785a", "4a5866", "b05f78", "5a8a6a"]
+# Kusam & lapuk (cat lama, karat, beton kotor) supaya neon yang menonjol, bukan dinding: tetap beda tiap gaya.
+const WARNA := ["7a4a3c", "35554f", "5e3a3e", "4c5a45", "54506a", "6b604f"]
+const WARNA_B := ["8a6a3f", "3e5266", "7a5546", "3f4850", "6e4a58", "4a6656"]
 
 static func warna_gedung(gaya: int, seed: int) -> String:
 	return WARNA_B[gaya] if seed % 2 == 1 else WARNA[gaya]

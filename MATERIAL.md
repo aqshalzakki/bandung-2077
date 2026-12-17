@@ -8,6 +8,9 @@ Empat set tekstur 1K disimpan di `res://textures/`. Setiap set menggunakan tiga 
 | material/Bata.tres | Fasad dengan bata dan nat yang sudah lapuk. | [Brick Wall 001](https://polyhaven.com/a/brick_wall_001) |
 | material/Beton.tres | Fasad berselang, kaki tembok, dan tepi jalan. | [Concrete Wall 001](https://polyhaven.com/a/concrete_wall_001) |
 | material/Logam.tres | Pipa, penutup toko dan daun gerbang dengan bekas karat. | [Rusty Metal 06](https://polyhaven.com/a/rusty_metal_06) |
+| material/fasad_osm.gdshader (plester) | Variasi dinding ketiga gedung kota (gaya 0 & 4): `textures/red_plaster_weathered_{Diffuse,Rough,nor_gl}.jpg` 1K, warna dinetralkan. | [Red Plaster Weathered](https://polyhaven.com/a/red_plaster_weathered) |
+| komponen/detail_gang.gd `seng` | Kanopi seng toko, tambalan seng kaki dinding, gubuk seng di atap (StandardMaterial3D world triplanar). `textures/rusty_corrugated_iron_*` 1K. | [Rusty Corrugated Iron](https://polyhaven.com/a/rusty_corrugated_iron) |
+| komponen/detail_gang.gd `jeruji` | Platform & anak tangga tangga darurat besi. `textures/metal_grate_rusty_*` 1K. | [Metal Grate Rusty](https://polyhaven.com/a/metal_grate_rusty) |
 | material/Neon.tres | Material dasar emissive. Scene membuat variasi warna dan daya untuk papan serta lampu. | Dibuat di Godot tanpa gambar eksternal. |
 | material/TrotoarBraga.tres | Tegel batu andesit/terazo 4×4 (50 cm/ubin, triplanar) pada trotoar barat & timur Jalan Braga (`textures/trotoar_braga_{albedo,normal,rough}.png`). | Orisinal proyek (CC0). Template Material Maker: `tools/material_maker/trotoar_braga.ptex`; generator offline 1K: `tools/buat_pbr_trotoar_braga.py`. |
 | komponen/vfx_tempur.gd | Material partikel billboard & cincin kejut additive emissive (`BLEND_MODE_ADD`, unshaded, tanpa bayangan) untuk percikan impak (standar/EMP/API) dan ledakan cyber. | Dibuat di Godot tanpa tekstur eksternal. |
@@ -57,12 +60,12 @@ Selain upgrade pada `material/benda.gdshader` dan pengikatan `peta_detail` (`mat
 
 ### Perapihan `karakter/` Lama & Shader Bodi Kendaraan (16 Desember 2026)
 
-- **Bodi Kendaraan (`material/bodi_kendaraan.gdshader`, `komponen/lalu_lintas_braga.gd`, `komponen/kendaraan_kendarai.gd`)**: shader *local-space dominant-axis* memakai `peta_detail` (`material/GenanganNoise.tres`) untuk variasi cat metalik, *micro-normal* halus, garis panel pintu & trim bawah, cipratan *road grime* basah di bagian bawah bodi, *clearcoat* hujan, serta strip livery krem angkot Bandung (`livery_angkot = 1.0`) tanpa menambah draw call.
+- **Bodi Kendaraan (`material/bodi_kendaraan.gdshader`, `komponen/lalu_lintas_braga.gd`, `komponen/kendaraan_kendarai.gd`)**: shader *local-space dominant-axis* memakai `peta_detail` (`material/GenanganNoise.tres`) untuk variasi cat metalik, *micro-normal* halus, garis panel pintu & trim bawah, cipratan *road grime* basah di bagian bawah bodi, *clearcoat* hujan, serta strip livery krem angkot Bandung (`livery_angkot = 1.0`) tanpa menambah draw call. Sejak 17 Des juga dipakai angkot & motor lalu lintas kota OSM (`peta/kehidupan_osm.gd` `pasang_bodi`), ditambah lampu depan yang menerangi aspal (volume `genangan_cahaya.gdshader` + kerucut `sorot_kabut.gdshader`, material bersama) dan plat nomor kode D fiktif (`Label3D`, ≤ 22 m).
 
 ### Upgrade Geometri & Material NPC Warga (16 Desember 2026)
 
 - **Geometri NPC (`assets/characters/buat_npc.py` → `assets/characters/npc_warga.glb`)**: diperhalus di Blender 5.3 (`loft_profile` 20 segmen, bevel pada detail kotak/sol/gagang/ransel, ransel urban + tali bahu, rambut berlapis, serta kubah payung 16 sisi; `3540 tris`, 5 bagian MultiMesh).
-- **Material NPC (`material/npc_warga.gdshader`, `peta/pejalan_braga.gd`)**: shader *local-space dominant-axis* memakai `peta_detail` (`material/GenanganNoise.tres`) untuk tekstur tenunan kain, efek lembap hujan di bahu/atas, *micro-normal*, dan *rim light* (`RIM = 0.50`). Payung memakai `adalah_payung = 1.0` dengan *clearcoat* *waterproof* (`0.88`) dan 16 rusuk radial.
+- **Material NPC (`material/npc_warga.gdshader`, `peta/pejalan_braga.gd`)**: shader *local-space dominant-axis* memakai `peta_detail` (`material/GenanganNoise.tres`) untuk tekstur tenunan kain, efek lembap hujan di bahu/atas, *micro-normal*, dan *rim light* (`RIM = 0.50`). Payung memakai `adalah_payung = 1.0` dengan *clearcoat* *waterproof* (`0.88`) dan 16 rusuk radial. Uniform `bagian` (0 badan, 1 kepala, 2 lengan, 3 kaki; material diduplikasi per MultiMesh lewat `cat_bagian()` di `pejalan_braga.gd` & `kehidupan_osm.gd`) menggambar detail prosedural per orang (`INSTANCE_ID`, lengan/kaki dibagi 2): rambut dengan garis rambut lembut atau jilbab berwarna (20%), bayangan rongga mata, kerah & keliman, ritsleting atau pita hoodie, telapak tangan 5 warna kulit, sepatu gelap/cokelat dengan sol sneakers putih.
 
 Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `komponen/detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") adalah scene `komponen/Motor.tscn` di depan toko 3.
 
@@ -291,3 +294,43 @@ darah, bangkit lalu kembali ke jalur). Jalur dibangun maksimal 4 per frame.
   kendaraan lain; kerusakan dihitung menurut perbandingan massa (motor ditabrak mobil lebih parah); percikan di titik
   kontak sebenarnya; motor yang dikendarai melempar pengemudi pada benturan > 7 m/s (`lempar_pengemudi()`, pemain
   terluka).
+- **Lalu lintas menerus** (`peta/kehidupan_osm.gd`): putaran tertutup `LaluLintasBraga` dimatikan (`aktif = false`,
+  skrip tetap ada untuk uji). Lalu lintas OSM kini meliputi Jalan Braga lewat ruas sintetis `BRAGA_UTARA`→`BRAGA_SELATAN`
+  (+ penghubung `BRAGA_SAMBUNG`, menggantikan kait OSM di `KAIT_OSM`) dan ruas pendek < 18 m, jadi rantai jalan tidak
+  putus. Lanjutan ruas disimpan (`cari_lanjutan()`, celah antar-ruas dijembatani), ujung buntu dalam pandangan diputar
+  balik setengah lingkaran, langkah posisi dibatasi `(laju + 4) * dt` agar tikungan tidak melompat, kendaraan baru
+  muncul di luar pandangan (42–95 m). Angkot 6, motor 10. Suara mesin Braga kini dari kendaraan OSM terdekat.
+
+### Polish gedung & kota OSM (17 Des)
+
+- **Siluet gedung** (`peta/peta_osm.gd`): `tambah_lantai_mundur()` memberi ~60 % gedung ≥ 8,5 m satu lantai mundur
+  (offset 1,2–1,9 m, tinggi 2,9–4,0 m, warna 12 % lebih gelap, lis atap), perabot atap pindah ke atasnya. Cornice
+  tebal (0,2 × 0,32 m) di y 3,55 m tiap fasad ≥ 1,6 m.
+- **Ceruk jendela palsu** (`material/fasad_osm.gdshader`): bingkai reveal gelap di sekitar kaca (lebih gelap di atas),
+  ambang terang di bawah jendela, isi jendela menyala bergradasi plafon→bawah dan sebagian bertirai.
+- **Contact shadow** (`material/bayang_kaki.gdshader`, `detail_osm.gd` `kaki_dinding()`): strip tanah 1,6 m di depan tiap
+  fasad (alpha hitam, `render_priority = 10` agar tidak tertimpa volume cahaya aditif) + gradasi gelap 0–0,9 m di kaki
+  dinding pada shader fasad.
+- **Blob shadow** (`material/bayang_bulat.gdshader`): MultiMesh `Bayang` di bawah tiap warga OSM, anak `Bayang` di tiap
+  angkot/motor lalu lintas.
+- **Warga OSM** kini memakai `npc_warga.gdshader` (standar pejalan gang: tenun kain, lembap hujan, rim light), payung
+  dengan material payung; sebelumnya StandardMaterial3D polos.
+- Catatan teknis: `visibility_range_end` pada MultiMesh selebar chunk dihitung dari pusat AABB chunk, jadi tidak dipakai
+  pada volume cahaya/strip (sempat menyembunyikan separuh jalan).
+
+
+### Gaya visual kota: grading, PBR, clutter (17 Des)
+
+Arah: suasana malam cyberpunk yang kusam-lembap dengan neon menonjol (kualitas umum genre; tanpa menyalin
+merek/desain game lain). Tiga set tekstur Poly Haven CC0 1K baru diunduh 17 Des 2026 (9 file JPG, ±6,1 MB,
+dl.polyhaven.org), tercatat di tabel atas.
+
+- **Palet gedung kusam** (`peta/fasad_osm.gd` `WARNA/WARNA_B`, jitter saturasi `peta_osm.gd`): cat lama, karat, beton
+  kotor; tetap tidak putih dan tetap beda tiap gaya.
+- **Fasad PBR** (`material/fasad_osm.gdshader`): normal map planar (dinding T = sepanjang, B = atas) dari set bata/beton/
+  plester, noda lembap skala besar (`peta_noda` = GenanganNoise) yang menggelapkan & sedikit mengilapkan dinding. Satu
+  set tekstur per piksel lewat percabangan per gaya (koheren per gedung) supaya biaya tetap rendah.
+- **Clutter baru** (`peta/detail_osm.gd`): `tangga_darurat()` (platform jeruji tiap 3 m, pagar, siku, tangga zig-zag) di
+  22 % fasad utama ≥ 9 m dan 40 % dinding samping ≥ 8 m; `iklan_raksasa()` di 40 % dinding samping ≥ 9 m
+  (`material/iklan.gdshader`: 3 tata letak prosedural tanpa merek, garis pindai LED, kedip halus, pendar ke jalan);
+  kanopi seng (toko `seed % 5 == 3`), tambalan seng kaki dinding, gubuk seng di atap.

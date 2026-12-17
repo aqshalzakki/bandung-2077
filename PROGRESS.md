@@ -99,3 +99,46 @@
   terpental dengan proksi). `uji_gameplay_osm`, `uji_bandung_hidup`, `uji_kendarai_osm`, `uji_koridor_osm`,
   `uji_npc_jalan` gagal=0. FPS Sedang 1080p berfluktuasi antar-jalan (gang 59,0-68,7; 1,2 60,5-86,5), min 59,0.
   Belum commit/push.
+
+- Lalu lintas menerus (17 Des): `LaluLintasBraga` (putaran tertutup depan gang) dimatikan; lalu lintas OSM kini masuk
+  Jalan Braga, menyambung antar-ruas tanpa teleport/hilang, putar balik di ujung buntu. Tes baru
+  `preview/.uji-malam/uji_lalu_lintas_menerus.gd` gagal=0 (lompat=0, hilang=0). Proksi tabrak yang jatuh di tepi area
+  termuat langsung dipulihkan; HUD kecepatan tidak lagi error pada kendaraan tanpa `dikendarai`. Belum commit/push.
+
+- Polish kota OSM tahap A–D (17 Des): kabut kedalaman kota, volume cahaya palsu lampu/toko + kerucut kabut, lantai
+  mundur, cornice, ceruk jendela, contact shadow kaki dinding, blob shadow warga/kendaraan, shader kain gang untuk warga
+  OSM. Screenshot `preview/polish-a..d/` (sebelum: `preview/jalan-hidup/`). Regresi: lalu_lintas_menerus,
+  kendaraan_tabrak, bandung_hidup, kendarai_osm, koridor_osm, gameplay_osm, fasad_osm, mesin_berbeda gagal=0;
+  `uji_npc_jalan` sempat kadang gagal=1 (`putar=1`), diperbaiki di entri berikut.
+  FPS Sedang 1080p: gang 61,4; 0,0 69,3; 1,0 75,5; 0,2 94,6; -1,-1 83,9; 1,2 64,0 (min 61,4). Belum commit/push.
+
+- Warga OSM tidak lagi berbalik di ujung jalur (17 Des): `lanjutkan_jalur()` menyambung ke ruas trotoar terdekat
+  (<= 14 m, paling searah, belok boleh) mulai dari posisi warga; jalur yang awalnya terpangkas aspal ditolak (anti-lompat).
+  Berbalik hanya di jalan benar-benar buntu, dan putar badan dibatasi 5 rad/s (frame tersendat tidak membuat putar
+  instan). `uji_npc_jalan` gagal=0 berulang (sambung 4 : balik 1 per run, sebelumnya 0 : 5). Belum commit/push.
+
+- Gaya visual kota tahap 1–4 (17 Des, referensi video malam cyberpunk path-traced; dikejar suasananya, bukan disalin):
+  LUT grading `material/grading_kota.png` (`tools/buat_lut_grading.py`), palet gedung kusam, normal map + noda lembap
+  + plester lapuk di fasad, tangga darurat jeruji, iklan raksasa bercahaya, seng (kanopi/tambalan/gubuk atap), haze
+  teal kota, SDFGI khusus Tinggi. Unduhan: 3 set Poly Haven CC0 1K (9 JPG, ±6,1 MB). Screenshot `preview/gaya-1..4/`,
+  banding `preview/gaya-4/banding-sebelum-sesudah.jpg`. Regresi 8 uji gagal=0. FPS Sedang 1080p (laptop panas setelah
+  ±25 run beruntun; gang yang tak berubah ikut turun 65,7 → 59,7): gang 59,7; 0,0 63,7; 1,0 65,3; 0,2 80,0; -1,-1 75,4;
+  1,2 58,8. A/B: volume cahaya palsu ±4–6 FPS di chunk padat toko → sudah dipangkas (kotak setinggi bohlam, discard,
+  jangkauan toko 3,0 m, OmniLight toko 4 → 2). Perlu audit ulang saat laptop dingin. Belum commit/push.
+
+## Catatan tertunda (17 Desember 2026)
+
+- Pendar neon toko di kota lebih redup setelah grading + palet kusam (volume cahaya mengalikan dinding yang kini gelap).
+  Opsi: naikkan `kuat` di `material/genangan_cahaya.gdshader` atau beri neon toko porsi aditif lebih besar (`dasar`).
+- Papan iklan raksasa yang dekat kamera masih agak pucat (`material/iklan.gdshader`, emisi 1,35).
+- Audit FPS ulang saat laptop dingin: run terakhir gang 59,7 / chunk 1,2 58,8 di kondisi panas (gang tak berubah ikut
+  turun dari 65,7). Target ≥ 60 di Sedang 1080p.
+
+## Tampilan kendaraan & NPC kota (17 Desember 2026, siap dicek)
+
+- Angkot & motor OSM memakai `bodi_kendaraan.gdshader` (standar Braga: cat metalik, panel, kotoran, livery angkot),
+  lampu depan yang menerangi aspal + kerucut kabut, plat nomor kode D fiktif.
+- `npc_warga.gdshader` uniform `bagian`: rambut/jilbab, rongga mata, kerah, ritsleting/pita hoodie, tangan warna kulit,
+  sepatu + sol sneakers. Berlaku di gang & kota. Model tetap low-poly. Screenshot `preview/mobil-npc/closeup-*`.
+  Regresi 6 uji gagal=0. FPS Sedang 1080p: gang 62,7; 0,0 65,8; 1,0 66,8; 0,2 82,0; -1,-1 79,4; 1,2 58,3 (masih < 60,
+  sama seperti sebelum tahap ini 58,8–60,5). Belum commit/push.
