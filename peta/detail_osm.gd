@@ -4,7 +4,11 @@ const DETAIL := preload("res://komponen/DetailGang.tscn")
 const PRESET := preload("res://peta/preset_osm.gd")
 const INTI := Rect2(-18, -34, 60, 67)
 const TOKO := ["KOPI", "OPTIK", "ROTI", "APOTEK", "RADIO", "BATIK", "BUKU", "WARUNG", "SERVIS", "GALERI"]
-const CAT := ["52304e", "25485b", "583f35", "35453e"]
+const CAT := ["52304e", "25485b", "583f35", "35453e", "6b2f2f", "2f3f6b", "6b5a2a", "3d2f55"]
+const NEON_VAR := ["42fff0", "ff365c", "ff3d8b", "f2c230", "b45cff", "39ff8a"]
+const PINTU := ["273941", "4a2a2a", "2a4a3a", "3a3050", "5a4a2a", "202830"]
+const RANGKA := ["384657", "4a3a3a", "2f4a3f", "50483a", "3a3a55"]
+const PIPA := ["6c7176", "7a5a3c", "4a5a4a", "5a6a80"]
 const NAMA_USAHA := ["KOPI SELA", "OPTIK LOKA", "ROTI RONA", "APOTEK ARA", "RADIO JEDA", "BATIK ARUN", "BUKU TEMU", "WARUNG PENDAR", "SERVIS KALA", "GALERI RUPA"]
 const KAYU := "785444"
 const BESI := "384657"
@@ -251,26 +255,37 @@ func kotak(f: Transform3D, jenis: String, p: Vector3, ukuran: Vector3, warna) ->
 
 func toko(f: Transform3D, lebar: float, seed: int, nama: String, gaya := 0) -> void:
 	var variasi := 0 if nama == "KOPI SELA" else seed % TOKO.size()
-	var neon: String = PRESET.NEON[seed % 2]
+	var neon: String = NEON_VAR[(seed * 7 + int(seed / 6.0)) % NEON_VAR.size()]
 	var pintu := lebar * (0.30 if seed % 3 == 0 else -0.30)
 	var kaca := -pintu * 0.55
 	var tinggi_papan := 2.95
+	var rangka: String = RANGKA[(seed * 5 + 1) % RANGKA.size()]
 	var ruang: int = [11, 8, 3, 2, 9, 5, 1, 0, 9, 10][variasi]
 	detail.piece(f, "interior", Vector3(kaca, 1.54, 0.08),
 		Vector3(lebar * 0.57, 1.87, 0.05), "ffd19c", Vector3.ZERO,
 		Color(ruang, float(seed % 97) / 97.0, 1, 2.0 if variasi == 0 else 0.0))
-	kotak(f, "dinding", Vector3(pintu, 1.16, 0.085), Vector3(lebar * 0.23, 2.30, 0.15), "273941")
+	kotak(f, "dinding", Vector3(pintu, 1.16, 0.085), Vector3(lebar * 0.23, 2.30, 0.15), PINTU[(seed * 3) % PINTU.size()])
 	kotak(f, "jendela", Vector3(pintu, 1.52, 0.17), Vector3(lebar * 0.16, 1.1, 0.025), "86644d")
 	kotak(f, "dinding", Vector3(pintu + lebar * 0.08, 1.05, 0.18), Vector3(0.05, 0.11, 0.08), "d8be90")
-	kotak(f, "dinding", Vector3(kaca, 0.38, 0.12), Vector3(lebar * 0.61, 0.43, 0.22), BESI)
-	kotak(f, "dinding", Vector3(kaca, 1.56, 0.12), Vector3(0.055, 1.90, 0.10), BESI)
-	kotak(f, "dinding", Vector3(0, tinggi_papan, 0.12), Vector3(lebar, 0.46, 0.22), "222638")
+	kotak(f, "dinding", Vector3(kaca, 0.38, 0.12), Vector3(lebar * 0.61, 0.43, 0.22), rangka)
+	kotak(f, "dinding", Vector3(kaca, 1.56, 0.12), Vector3(0.055, 1.90, 0.10), rangka)
+	kotak(f, "dinding", Vector3(0, tinggi_papan, 0.12), Vector3(lebar, 0.66 if seed % 4 == 2 else 0.46, 0.22), "222638")
 	kotak(f, "led", Vector3(0, 2.67, 0.25), Vector3(lebar, 0.045, 0.04), neon)
 	var tonjolan := 0.83
 	for sisi in [-0.46, 0.0, 0.46]:
 		if not aman(f * Vector3(lebar * sisi, 3.29, tonjolan)):
 			tonjolan = 0.26
-	detail.piece(f, "dinding", Vector3(0, 3.29, tonjolan * 0.5), Vector3(lebar + 0.05, 0.1, tonjolan), CAT[seed % 4], Vector3(0.15, 0, 0))
+	if seed % 5 == 1:  # tenda kain belang
+		var belang := lebar / 7.0
+		for i in 7:
+			detail.piece(f, "dinding", Vector3((i - 3.0) * belang, 3.29, tonjolan * 0.5), Vector3(belang, 0.1, tonjolan),
+				["d8d2c4", CAT[seed % 8]][i % 2], Vector3(0.15, 0, 0))
+	else:
+		detail.piece(f, "dinding", Vector3(0, 3.29, tonjolan * 0.5), Vector3(lebar + 0.05, 0.1, tonjolan), CAT[seed % 8], Vector3(0.15, 0, 0))
+	if seed % 7 == 3:  # toko tutup: rolling door
+		kotak(f, "dinding", Vector3(kaca, 1.54, 0.15), Vector3(lebar * 0.57, 1.87, 0.04), "59636d")
+		for garis in 9:
+			kotak(f, "dinding", Vector3(kaca, 0.68 + garis * 0.2, 0.175), Vector3(lebar * 0.57, 0.03, 0.02), "3b434b")
 	var judul := nama.left(22) if not nama.is_empty() else "%s %02d" % [NAMA_USAHA[variasi], seed % 100]
 	if gaya in [0, 2] or variasi == 0:
 		var ukuran_patri := lebar * 0.55 / 5.0
@@ -283,6 +298,7 @@ func toko(f: Transform3D, lebar: float, seed: int, nama: String, gaya := 0) -> v
 			kotak(f, "bohlam", Vector3(lebar * float(x), 2.29, 0.145), Vector3(0.15, 0.15, 0.15), "ffdaac")
 	kotak(f, "dinding", Vector3(-lebar * 0.48, 1.55, 0.07), Vector3(0.13, 3.10, 0.15), "b9aa90")
 	kotak(f, "dinding", Vector3(lebar * 0.48, 1.55, 0.07), Vector3(0.13, 3.10, 0.15), "b9aa90")
+	benda_depan(f, -pintu * 0.9, seed)
 	var label := words(0, 0, 0, judul.to_upper(), minf(0.24, lebar / (0.65 * judul.length())), IVORY, FONT_DECO)
 	label.transform = f.translated_local(Vector3(0, tinggi_papan, 0.247))
 	label.visibility_range_end = 32.0
@@ -291,6 +307,156 @@ func toko(f: Transform3D, lebar: float, seed: int, nama: String, gaya := 0) -> v
 	calon_toko.append(sorot)
 	warna_toko[sorot] = Color(PRESET.LAMPU_TOKO[0]).lerp(Color(neon), 0.48)
 	jumlah_toko += 1
+
+# Standar gang di lantai atas dan kaki fasad (AC lama, pipa, stiker) plus variasi tiap fasad:
+# balkon dengan jemuran dan pot sejajar jendela shader, papan neon vertikal, bendera.
+# Seed tetap per fasad, semuanya MultiMesh `DetailGang` yang sama.
+func dinding_atas(f: Transform3D, lebar: float, tinggi: float, seed: int, gaya := 0) -> void:
+	if lebar < 2.2 or tinggi < 6.6:
+		return
+	var r: RandomNumberGenerator = detail.rng
+	r.seed = 2077 + seed * 131
+	var sisa := lebar * 0.5 - 0.75
+	var ada_balkon := lebar >= 3.4 and r.randf() < 0.4
+	if ada_balkon:
+		balkon(f, lebar, tinggi, gaya, r)
+	for y in [6.0, 9.0]:
+		if y + 0.6 < tinggi and (y == 6.0 or r.randf() < 0.5) and not (ada_balkon and r.randf() < 0.5):
+			detail.air_con(f, r.randf_range(-sisa, sisa), y)
+	if r.randf() < 0.55:
+		var x := (lebar * 0.5 - 0.1) * (1.0 if r.randf() < 0.5 else -1.0)
+		detail.link(f, "tabung", Vector3(x, 0.0, 0.05), Vector3(x, tinggi, 0.05), 0.08, PIPA[r.randi() % PIPA.size()])
+	for n in r.randi_range(1, 3):
+		var d: float = r.randf_range(0.08, 0.14)
+		detail.piece(f, "poster", Vector3(r.randf_range(-sisa, sisa), r.randf_range(3.8, minf(tinggi - 0.4, 5.2)), 0.012),
+			Vector3(d, d, 1), detail.AKSEN[r.randi() % detail.AKSEN.size()], Vector3.ZERO, Color(3, r.randf(), r.randf(), 0))
+	if tinggi >= 7.4 and lebar >= 3.0 and r.randf() < 0.16:
+		papan_vertikal(f, lebar, tinggi, r)
+	if r.randf() < 0.22:
+		bendera(f, lebar, tinggi, r)
+
+# Balkon tepat di bawah sel jendela shader: pusat jendela di (m + 0.5) * pitch pada koordinat sepanjang dinding.
+func balkon(f: Transform3D, lebar: float, tinggi: float, gaya: int, r: RandomNumberGenerator) -> void:
+	var px := 2.35 + 0.37 * gaya
+	var py := 2.75 + 0.26 * gaya
+	var h0 := -f.basis.x.dot(f.origin)
+	var batas := lebar * 0.5 - px * 0.45
+	var m0 := ceili((h0 - batas) / px - 0.5)
+	var m1 := floori((h0 + batas) / px - 0.5)
+	if m1 < m0:
+		return
+	for n in r.randi_range(1, 3):
+		var k := r.randi_range(1, maxi(1, int((tinggi - 3.2) / py)))
+		var y := 0.9 + k * py + 0.2 * py
+		if y + 1.3 > tinggi:
+			continue
+		var x := h0 - (r.randi_range(m0, m1) + 0.5) * px
+		var w := px * 0.64
+		var rel: String = RANGKA[r.randi() % RANGKA.size()]
+		detail.piece(f, "dinding", Vector3(x, y, 0.32), Vector3(w, 0.09, 0.64), ["8d8f90", "a09a88", "7a6a60", "6a7a80"][r.randi() % 4])
+		detail.piece(f, "dinding", Vector3(x, y + 0.95, 0.63), Vector3(w, 0.045, 0.03), rel)
+		detail.piece(f, "dinding", Vector3(x, y + 0.45, 0.63), Vector3(w, 0.03, 0.03), rel)
+		for sisi in [-1.0, 1.0]:
+			detail.piece(f, "dinding", Vector3(x + sisi * w * 0.5, y + 0.5, 0.33), Vector3(0.035, 1.0, 0.035), rel)
+		for pot in 2:
+			var s: float = r.randf_range(0.22, 0.32)
+			var px_pot := x + (pot - 0.5) * w * 0.7
+			detail.piece(f, "pot", Vector3(px_pot, y + 0.045 + s * 0.5, 0.5), Vector3(s, s, s), ["8a4a2c", "6b6f73", "3c5a7a"][r.randi() % 3])
+			detail.piece(f, "daun", Vector3(px_pot, y + 0.1 + s + 0.14, 0.5), Vector3(0.42, 0.34, 0.4) * s / 0.3, ["2f6b3a", "3d7d2f", "2a5a44"][r.randi() % 3])
+		if r.randf() < 0.55:
+			var yt := y + 1.55
+			detail.link(f, "tabung", Vector3(x - w * 0.5, yt, 0.55), Vector3(x + w * 0.5, yt, 0.55), 0.016, "9a9a9a")
+			for kain in r.randi_range(2, 4):
+				detail.piece(f, "dinding", Vector3(x + (kain - 1.5) * w * 0.27, yt - 0.26, 0.55),
+					Vector3(0.28, r.randf_range(0.34, 0.55), 0.015), detail.AKSEN[r.randi() % detail.AKSEN.size()], Vector3(0, 0, r.randf_range(-0.05, 0.05)))
+
+func papan_vertikal(f: Transform3D, lebar: float, tinggi: float, r: RandomNumberGenerator) -> void:
+	var x := (lebar * 0.5 - 0.45) * (1.0 if r.randf() < 0.5 else -1.0)
+	var y := minf(tinggi - 1.6, r.randf_range(4.6, 6.4))
+	var warna: String = detail.AKSEN[r.randi() % detail.AKSEN.size()]
+	for lengan in [-0.8, 0.8]:
+		detail.link(f, "tabung", Vector3(x, y + lengan, 0.02), Vector3(x, y + lengan, 0.42), 0.04, BESI)
+	detail.piece(f, "dinding", Vector3(x, y, 0.45), Vector3(0.52, 2.2, 0.1), "141922")
+	for sisi in [-1.0, 1.0]:
+		detail.piece(f, "led", Vector3(x + sisi * 0.23, y, 0.51), Vector3(0.05, 2.14, 0.035), warna)
+	for ujung in [-1.0, 1.0]:
+		detail.piece(f, "led", Vector3(x, y + ujung * 1.07, 0.51), Vector3(0.46, 0.05, 0.035), warna)
+	var kata: String = ["BAR", "KOPI", "HOTEL", "MIE", "SPA", "BIONIK", "KARAOKE", "VAPE"][r.randi() % 8]
+	var tegak := ""
+	for huruf in kata:
+		tegak += huruf + "\n"
+	var label := words(0, 0, 0, tegak.strip_edges(), 0.3 if kata.length() < 5 else 0.25, warna, FONT_NEON)
+	label.transform = f.translated_local(Vector3(x, y, 0.505))
+	label.visibility_range_end = 28.0
+	label.visibility_range_end_margin = 4.0
+
+func bendera(f: Transform3D, lebar: float, tinggi: float, r: RandomNumberGenerator) -> void:
+	for n in r.randi_range(1, 3):
+		var x := r.randf_range(-lebar * 0.5 + 0.6, lebar * 0.5 - 0.6)
+		var y := r.randf_range(4.4, minf(tinggi - 0.6, 8.0))
+		detail.link(f, "tabung", Vector3(x, y, 0.03), Vector3(x, y + 0.2, 0.95), 0.03, "6c7176")
+		detail.piece(f, "dinding", Vector3(x, y - 0.12, 0.55), Vector3(0.012, 0.5, 0.78),
+			detail.AKSEN[r.randi() % detail.AKSEN.size()], Vector3(-0.1, 0, 0))
+
+# Sisi gedung tanpa toko: mural di kaki dinding dan tanaman rambat.
+func sisi_polos(f: Transform3D, lebar: float, tinggi: float, seed: int) -> void:
+	if lebar < 2.0:
+		return
+	var r: RandomNumberGenerator = detail.rng
+	r.seed = 4177 + seed * 131
+	if lebar >= 3.2 and r.randf() < 0.5:
+		var w := minf(lebar * 0.7, 4.8)
+		var x := r.randf_range(-(lebar - w) * 0.5, (lebar - w) * 0.5)
+		detail.piece(f, "poster", Vector3(x, 1.85, 0.014), Vector3(w, 2.0, 1),
+			detail.AKSEN[r.randi() % detail.AKSEN.size()], Vector3.ZERO, Color(r.randi_range(0, 2), r.randf(), r.randf() * 0.6, 0))
+	if r.randf() < 0.45:
+		var x := r.randf_range(-lebar * 0.5 + 0.5, lebar * 0.5 - 0.5)
+		var h := r.randf_range(2.5, minf(tinggi * 0.75, 7.0))
+		var y := 0.15
+		while y < h:
+			var s := r.randf_range(0.32, 0.55)
+			detail.piece(f, "daun", Vector3(x + r.randf_range(-0.3, 0.3), y, 0.05 + r.randf() * 0.1), Vector3(s, s * 1.1, s * 0.6),
+				["2f6b3a", "3d7d2f", "2a5a44", "4a8a3a"][r.randi() % 4])
+			y += s * 0.55
+
+# Tangki air, antena, atau parabola di atap datar; atap genteng (gaya 0 dan 2) tidak diberi.
+func perabot_atap(titik: Vector2, tinggi: float, ukuran: float, seed: int, gaya: int) -> void:
+	if gaya in [0, 2]:
+		return
+	var r: RandomNumberGenerator = detail.rng
+	r.seed = 9001 + seed * 131
+	var f := Transform3D(Basis.IDENTITY, Vector3(titik.x, tinggi, titik.y))
+	var geser := ukuran * 0.28
+	match r.randi() % 4:
+		0:
+			var o := Vector3(r.randf_range(-geser, geser), 0.0, r.randf_range(-geser, geser))
+			var y := 0.98 if gaya in [1, 3] else 1.9
+			for kaki in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+				detail.link(f, "tabung", o + Vector3(kaki.x * 0.42, y - 0.6, kaki.y * 0.42), o + Vector3(kaki.x * 0.42, y + 0.1, kaki.y * 0.42), 0.06, "4a525a")
+			detail.piece(f, "tabung", o + Vector3(0, y + 0.7, 0), Vector3(1.3, 1.2, 1.3), "6f7f8a")
+			detail.piece(f, "tabung", o + Vector3(0, y + 1.34, 0), Vector3(0.7, 0.14, 0.7), "3d464e")
+		1:
+			var o := Vector3(r.randf_range(-geser, geser), 1.0 if gaya in [4, 5] else 0.2, r.randf_range(-geser, geser))
+			detail.link(f, "tabung", o, o + Vector3(0, 3.4, 0), 0.05, "7b8088")
+			for tinggi_batang in [2.2, 2.9]:
+				detail.link(f, "tabung", o + Vector3(-0.5, tinggi_batang, 0), o + Vector3(0.5, tinggi_batang, 0), 0.03, "7b8088")
+			detail.piece(f, "led", o + Vector3(0, 3.45, 0), Vector3(0.09, 0.09, 0.09), "ff3030")
+		2:
+			var o := Vector3(r.randf_range(-geser, geser), 1.0 if gaya in [4, 5] else 0.2, r.randf_range(-geser, geser))
+			detail.link(f, "tabung", o, o + Vector3(0, 0.9, 0), 0.07, "50565d")
+			detail.piece(f, "bola", o + Vector3(0, 1.1, 0), Vector3(0.95, 0.26, 0.95), "cdd1d4", Vector3(0.7, r.randf() * TAU, 0))
+		3:
+			for n in 2:
+				var o := Vector3(r.randf_range(-geser, geser), 1.0 if gaya in [4, 5] else 0.2, r.randf_range(-geser, geser))
+				detail.piece(f, "dinding", o + Vector3(0, 0.3, 0), Vector3(0.9, 0.6, 0.8), ["9a9ca6", "7f8c8f"][n])
+				detail.piece(f, "tabung", o + Vector3(0.15, 0.62, 0), Vector3(0.5, 0.06, 0.5), "2a2f36")
+
+func benda_depan(f: Transform3D, x: float, seed: int) -> void:
+	if seed % 3 != 0 or not aman_ruang(f * Vector3(x, 0.0, 0.5), 0.7):
+		return
+	detail.rng.seed = 2077 + seed * 131
+	[detail.bin, detail.crates, detail.pots][seed % 7 % 3].call(f, x)
+	daftar_benda(f * Vector3(x, 0.0, 0.5), 0.7)
 
 func selesai() -> void:
 	detail.build()

@@ -66,6 +66,31 @@ Selain upgrade pada `material/benda.gdshader` dan pengikatan `peta_detail` (`mat
 
 Variasi memakai RandomNumberGenerator dengan seed tetap per toko, jadi hasil di editor sama dengan di game. Untuk mengganti judul poster, ubah daftar `JUDUL` di `komponen/detail_gang.gd`. Motor (plat fiktif "D 2077 BRG") adalah scene `komponen/Motor.tscn` di depan toko 3.
 
+### Tekstur gedung kota (17 Desember 2026)
+
+Tekstur gang (Poly Haven CC0, sudah tercatat di atas) kini dipakai juga di luar gang:
+`material/fasad_osm.gdshader` (gedung OSM) mengalikan warna gaya dengan albedo bata
+(`brick_wall_001`, gaya genap) atau beton (`concrete_wall_001`, gaya ganjil) serta roughness-nya;
+dinding dipetakan (sepanjang dinding, y), atap (x, z). Tekstur diset dari `peta/peta_osm.gd`.
+`peta/chunk.gd` `blok()` memakai duplikat `Bata.tres` dengan tint `hue` (massa di belakang
+gedung art deco). Gang pertama tidak diubah. Tanpa normal map di fasad OSM (hemat sampel).
+
+Detail gang lain di gedung OSM (`peta/detail_osm.gd`: `dinding_atas()` dan `benda_depan()`,
+batch MultiMesh `DetailGang` yang sama): AC lama bertinggi 6 m dan 9 m (memakai `air_con()` gang),
+pipa buangan, stiker poster di dinding atas, dan tong/peti/pot di depan sebagian toko
+(seperti `bin/crates/pots` gang, tanpa collision). Seed tetap per fasad. Belum: rolling door
+bercahaya, meter listrik, poster bertulisan, motor parkir, kabel melintang.
+
+### Variasi gedung kota (17 Desember 2026)
+
+`peta_osm.gd` mengacak hue/saturasi/nilai warna dinding per gedung. `fasad_osm.gdshader` menambah
+dasar kotor, alur air dari ambang jendela, dan bercak lumut (dari posisi dunia, tanpa tekstur baru).
+`peta/detail_osm.gd` (semua MultiMesh `DetailGang`, seed tetap): `balkon()` sejajar sel jendela shader
+(pelat, pagar, pot, sebagian dengan jemuran), `papan_vertikal()` (neon + Label3D, jarak 28 m),
+`bendera()`, `sisi_polos()` (mural poster + tanaman rambat pada sisi tanpa toko), `perabot_atap()`
+(tangki air, antena, parabola, AC atap; atap genteng gaya 0 dan 2 dilewati). Toko: tenda belang
+(`seed % 5 == 1`), papan lebih tinggi (`% 4 == 2`), rolling door tutup (`% 7 == 3`, tanpa lampu).
+
 ## Jalan Braga (dekorasi chunk)
 
 Tidak ada tekstur atau aset baru. Jalan memakai `material/Aspal.tres` (genangan basah ikut tombol hujan), trotoar memakai `material/Beton.tres`. Gedung, etalase, dan lampu klasik memakai warna Kit (`bentuk.gd`) dan `benda.gdshader`. Panel etalase adalah material Kit beremisi 0.32 (cahaya ruang dalam tanpa lampu). Nama gedung dan toko fiktif.
@@ -223,3 +248,10 @@ Jalankan ulang: `blender -b --factory-startup --python assets/characters/bangun_
 ## Arsip Detail Prosedural Lama
 
 Detail aset prosedural historis & karakter lama (karakter/ yang sudah dihapus) diarsipkan utuh di [docs/arsip/MATERIAL_ARSIP_2026-12.md](docs/arsip/MATERIAL_ARSIP_2026-12.md).
+
+### Palet gedung kota diganti (17 Desember 2026)
+
+Palet pucat (krem/abu terang) diganti 12 warna pekat di `peta/fasad_osm.gd` (`WARNA`, `WARNA_B`: dua warna
+per gaya; terakota/mustard, teal/biru, marun/salmon, zaitun/slate, ungu/mawar, khaki/sage). Hiasan lis dan
+atap ikut warna gedung. Neon toko 6 warna, kanopi 8, pintu 6, rangka etalase 5, pipa 4; jendela menyala
+kadang magenta atau hijau. Kontras tekstur beton diturunkan (x1,4).

@@ -47,6 +47,10 @@ func _ready() -> void:
 
 	mat_gedung_osm = ShaderMaterial.new()
 	mat_gedung_osm.shader = preload("res://material/fasad_osm.gdshader")
+	mat_gedung_osm.set_shader_parameter("tekstur_bata", preload("res://textures/brick_wall_001_Diffuse.jpg"))
+	mat_gedung_osm.set_shader_parameter("tekstur_beton", preload("res://textures/concrete_wall_001_Diffuse.jpg"))
+	mat_gedung_osm.set_shader_parameter("kasar_bata", preload("res://textures/brick_wall_001_Rough.jpg"))
+	mat_gedung_osm.set_shader_parameter("kasar_beton", preload("res://textures/concrete_wall_001_Rough.jpg"))
 
 	buat_pool(lampu_jalan, PRESET.JUMLAH_LAMPU_JALAN, PRESET.LAMPU_JALAN)
 	buat_pool(lampu_toko, PRESET.JUMLAH_LAMPU_TOKO, PRESET.LAMPU_TOKO)
@@ -1023,7 +1027,14 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 	var gaya: int = gaya_gedung.get(Vector2(pusat[0], pusat[1]), seed_bangunan % 6)
 	poly2 = FASAD.bulatkan(poly2, [0.36, 1.25, 0.0, 1.65, 0.0, 0.62][gaya])
 	tinggi = maxf(3.65, tinggi + (float(seed_bangunan % 5) - 2.0) * 0.24)
-	var warna_dinding := Color(FASAD.WARNA[gaya])
+	var warna_hex := FASAD.warna_gedung(gaya, seed_bangunan)
+	var warna_dinding := Color(warna_hex)
+	# Variasi warna per gedung (hue, saturasi, nilai) di atas warna gaya.
+	var j1 := float(seed_bangunan % 97) / 97.0
+	var j2 := float(floori(seed_bangunan / 97.0) % 89) / 89.0
+	var j3 := float(floori(seed_bangunan / 8633.0) % 83) / 83.0
+	warna_dinding = Color.from_hsv(fposmod(warna_dinding.h + (j1 - 0.5) * 0.05, 1.0),
+		clampf(warna_dinding.s * (0.8 + j2 * 0.5), 0.0, 1.0), clampf(warna_dinding.v * (0.8 + j3 * 0.32), 0.0, 1.0))
 	warna_dinding.a = (gaya + 1.0) / 7.0
 	var warna_atap := warna_dinding.lightened(0.14)
 
@@ -1036,6 +1047,7 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 	var sign_n := 1.0 if area2 >= 0.0 else -1.0
 
 	var fasad := Transform3D.IDENTITY
+	var semua_muka: Array = []
 	var lebar_fasad := 0.0
 	var skor_terbaik := -INF
 	for i in poly2.size():
@@ -1060,7 +1072,12 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 			skor_terbaik = skor
 			fasad = f
 			lebar_fasad = lebar
-		FASAD.ornamen(detail, f, lebar, tinggi, gaya)
+		FASAD.ornamen(detail, f, lebar, tinggi, gaya, warna_hex)
+		detail.dinding_atas(f, lebar, tinggi, seed_bangunan + i * 7, gaya)
+		semua_muka.append([f, lebar, seed_bangunan + i * 11])
+	for muka in semua_muka:
+		if not muka[0].origin.is_equal_approx(fasad.origin):
+			detail.sisi_polos(muka[0], muka[1], tinggi, muka[2])
 	var lebar_unit := FASAD.lebar_toko(lebar_fasad, seed_bangunan)
 	if lebar_unit.is_empty():
 		# Tapak sempit mendapat akses servis dan kaca atas.
@@ -1085,7 +1102,8 @@ func tambah_gedung_blockout(st: SurfaceTool, col_faces: PackedVector3Array, b: D
 			jarak_tepi = minf(jarak_tepi, titik.distance_to(dekat))
 		var ukuran := minf(jarak_tepi * 1.25, 5.0)
 		if ukuran > 0.55:
-			FASAD.atap(detail, titik, tinggi, ukuran, gaya)
+			FASAD.atap(detail, titik, tinggi, ukuran, gaya, warna_hex)
+			detail.perabot_atap(titik, tinggi, ukuran, seed_bangunan, gaya)
 	for i in range(0, idx.size(), 3):
 		var p0 := poly2[idx[i]]
 		var p1 := poly2[idx[i + 1]]

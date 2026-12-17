@@ -1,7 +1,13 @@
 extends RefCounted
 ## Profil fasad OSM, dibuat dari tapak peta dan ornamen yang dibatch.
 
-const WARNA := ["d4c7a8", "aebfc7", "c6af8f", "758e8b", "af8790", "bbad9d"]
+# Dua warna pekat per gaya (terakota/mustard, teal/biru, marun/salmon, zaitun/slate, ungu/mawar, khaki/sage);
+# tidak ada putih: gedung tetangga selalu beda gaya, jadi selalu beda warna.
+const WARNA := ["a5523f", "3f7f7b", "8a3a45", "5c6f4a", "7d6a9a", "8c7a5a"]
+const WARNA_B := ["b8863b", "4f6f9a", "c4785a", "4a5866", "b05f78", "5a8a6a"]
+
+static func warna_gedung(gaya: int, seed: int) -> String:
+	return WARNA_B[gaya] if seed % 2 == 1 else WARNA[gaya]
 
 static func bulatkan(poly: PackedVector2Array, radius: float) -> PackedVector2Array:
 	if radius <= 0.0:
@@ -23,10 +29,9 @@ static func bulatkan(poly: PackedVector2Array, radius: float) -> PackedVector2Ar
 			hasil.append(awal.lerp(p, t).lerp(p.lerp(akhir, t), t))
 	return hasil
 
-static func ornamen(detail, f: Transform3D, lebar: float, tinggi: float, gaya: int) -> void:
+static func ornamen(detail, f: Transform3D, lebar: float, tinggi: float, gaya: int, warna: String) -> void:
 	if lebar < 1.05:
 		return
-	var warna: String = WARNA[gaya]
 	var lis := [0.19, 0.26, 0.12, 0.27, 0.16, 0.33]
 	detail.kotak(f, "dinding", Vector3(0, tinggi + 0.09, -0.055),
 		Vector3(lebar, lis[gaya], 0.15), warna)
@@ -43,7 +48,7 @@ static func ornamen(detail, f: Transform3D, lebar: float, tinggi: float, gaya: i
 				detail.kotak(f, "dinding", Vector3(0, y, 0.05), Vector3(lebar, 0.16, 0.20), warna)
 				y += 2.7 if gaya == 1 else 3.1
 
-static func atap(detail, titik: Vector2, tinggi: float, ukuran: float, gaya: int) -> void:
+static func atap(detail, titik: Vector2, tinggi: float, ukuran: float, gaya: int, warna: String) -> void:
 	var transform := Transform3D(Basis.IDENTITY, Vector3(titik.x, tinggi, titik.y))
 	match gaya:
 		0, 2:
@@ -53,9 +58,9 @@ static func atap(detail, titik: Vector2, tinggi: float, ukuran: float, gaya: int
 			for i in 2:
 				var w := ukuran * (1.0 - i * 0.27)
 				detail.kotak(transform, "dinding", Vector3(0, 0.19 + i * 0.38, 0),
-					Vector3(w, 0.38, w * 0.69), WARNA[gaya])
+					Vector3(w, 0.38, w * 0.69), warna)
 		4, 5:
-			detail.kotak(transform, "dinding", Vector3(0, 0.45, 0), Vector3(ukuran, 0.9, ukuran * 0.66), WARNA[gaya])
+			detail.kotak(transform, "dinding", Vector3(0, 0.45, 0), Vector3(ukuran, 0.9, ukuran * 0.66), warna)
 			detail.kotak(transform, "dinding", Vector3(0, 0.99, 0), Vector3(ukuran * 0.71, 0.20, ukuran * 0.5), "505565")
 
 static func lebar_toko(muka: float, seed: int) -> Array[float]:

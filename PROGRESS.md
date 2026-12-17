@@ -60,3 +60,25 @@
 
 - Menghapus folder `karakter/` lama (0 referensi).
 - `material/bodi_kendaraan.gdshader` (`lalu_lintas_braga.gd`, `kendaraan_kendarai.gd`): shader *local-space* untuk variasi cat metalik, strip livery krem angkot Bandung, garis panel pintu, *road grime*, dan *clearcoat* hujan tanpa tambahan draw call. FPS Sedang 1080p: `65,8–72,8 FPS`. Kolase: `preview/overhaul-kendaraan/banding_before_after.png`.
+
+## Tekstur gedung kota (17 Desember 2026, siap dicek)
+
+- `fasad_osm.gdshader` kini bertekstur bata/beton gang (albedo + roughness) untuk
+  1298 gedung OSM; `chunk.gd` `blok()` memakai `Bata.tres` bertint. Detail di `MATERIAL.md`.
+- Screenshot: `preview/tekstur-kota/` (6 titik). FPS Sedang 1920x1080: gang 71,6,
+  chunk 0,0 98,4, 1,0 102,6 (sebelum/sesudah gang sama: 71,5/71,6).
+- `audit_osm.gd --sampel` melaporkan gagal=4 (lampu/toko belum selesai dibangun saat cek);
+  identik tanpa perubahan ini. Belum commit/push.
+
+- Lanjutan (17 Des): detail gang lain ke gedung OSM (AC, pipa, stiker, benda depan toko),
+  lihat `MATERIAL.md`. Screenshot `preview/gedung-standar-gang/`. FPS Sedang 1080p sebelum -> sesudah:
+  chunk 0,0 98,4 -> 78,7; 1,0 102,6 -> 87,6; 1,2 87,2 -> 75,4; gang 71,6 -> 65,1 (min 65,1).
+
+- Variasi gedung kota (17 Des, AFK): warna per gedung, noda/alur/lumut, balkon+jemuran+pot,
+  neon vertikal, bendera, mural, tanaman rambat, tenda/rolling door toko, perabot atap.
+  Detail di `MATERIAL.md`, screenshot `preview/variasi-gedung/`. FPS Sedang 1080p: gang 68,6,
+  chunk 0,0 82,2, 1,0 88,1, 0,2 106,0, -1,-1 96,7, 1,2 77,9 (min 68,6). Belum commit/push.
+
+- Palet gedung kota diganti ke 12 warna pekat (tidak ada putih) + lebih banyak variasi warna neon, kanopi,
+  pintu, rangka, pipa, cahaya jendela. FPS Sedang 1080p min 68,7 (gang 68,7; 0,0 80,4; 1,0 88,8; 1,2 77,1).
+  Screenshot `preview/variasi-gedung/`. Belum commit/push.
