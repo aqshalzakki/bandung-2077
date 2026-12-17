@@ -33,7 +33,7 @@ Pada salinan proyek baru tanpa cache impor, jalankan Godot dengan `--headless --
 
 ## Detail gang (tahap 2)
 
-`komponen/detail_gang.gd` (scene `DetailGang.tscn`) menaruh benda kecil di gang lewat kode: meteran listrik, AC, poster, stiker, tempat sampah, peti, pot, kabel menjuntai, dan satu motor. Tidak ada tekstur atau aset luar.
+`komponen/detail_gang.gd` (scene `DetailGang.tscn`) menaruh benda kecil di gang lewat kode: meteran listrik, AC, poster, stiker, tempat sampah, peti, pot, kabel menjuntai, dan satu motor. Tidak ada tekstur atau aset luar. Batang `tabung` tipis (r ≤ 5 cm, lewat `link()`) otomatis memakai mesh `batang` 6 sisi tanpa tutup, dan `daun` memakai `bola_kasar` (6×3), untuk menghemat segitiga di kota.
 
 | Resource | Pemakaian | Sumber |
 |---|---|---|

@@ -22,10 +22,11 @@ const JENIS = {
 	"benda": ["kotak", "kusam", true], "pot": ["pot", "kusam", true], "bola": ["bola", "kusam", true],
 	"dinding": ["kotak", "kusam", false], "tabung": ["tabung", "kusam", false],
 	"led": ["kotak", "nyala", false], "poster": ["kertas", "poster", false],
-	"interior": ["kotak", "interior", false], "daun": ["bola", "kusam", false], "genteng": ["prisma", "kusam", false], "bohlam": ["bola", "nyala", false],
+	"interior": ["kotak", "interior", false], "daun": ["bola_kasar", "kusam", false], "genteng": ["prisma", "kusam", false], "bohlam": ["bola", "nyala", false],
 	"jendela": ["kotak", "redup", false],  # jendela menyala gedung Jalan Braga
 	"seng": ["kotak", "seng", false], "jeruji": ["kotak", "jeruji", false],  # PBR Poly Haven CC0, triplanar
 	"iklan": ["kertas", "iklan", false],  # papan iklan raksasa bercahaya
+	"batang": ["batang", "kusam", false],  # tabung tipis (r <= 5 cm) dari link(): 6 sisi tanpa tutup
 }
 var parts := {}
 var rng := RandomNumberGenerator.new()
@@ -44,6 +45,8 @@ func link(f: Transform3D, kind: String, a: Vector3, b: Vector3, width: float, hu
 		var top := a
 		a = b
 		b = top
+	if kind == "tabung" and width <= 0.05:
+		kind = "batang"  # rel/pipa tipis: 12 segitiga, bukan 40 (tutup & 10 sisi tak terlihat di ketebalan ini)
 	var turn := Basis(Quaternion(Vector3.UP, (b - a).normalized()))
 	put(kind, f * Transform3D(turn * Basis.from_scale(Vector3(width, a.distance_to(b), width)), (a + b) * 0.5), hue)
 
@@ -262,9 +265,17 @@ func build():
 	ball.height = 1
 	ball.radial_segments = 8
 	ball.rings = 4
+	var batang: CylinderMesh = can.duplicate()
+	batang.radial_segments = 6
+	batang.cap_top = false
+	batang.cap_bottom = false
+	var bola_kasar: SphereMesh = ball.duplicate()  # gumpalan daun: bentuknya sudah tak beraturan, poligon rendah tak terlihat
+	bola_kasar.radial_segments = 6
+	bola_kasar.rings = 3
 	var paper := ShaderMaterial.new()
 	paper.shader = POSTER
-	var meshes := {"kotak": BoxMesh.new(), "tabung": can, "pot": pot, "bola": ball, "kertas": QuadMesh.new(), "prisma": PrismMesh.new()}
+	var meshes := {"kotak": BoxMesh.new(), "tabung": can, "pot": pot, "bola": ball, "kertas": QuadMesh.new(), "prisma": PrismMesh.new(),
+		"batang": batang, "bola_kasar": bola_kasar}
 	var mats := {"kusam": material(0.0), "nyala": material(4.0), "redup": material(0.9), "poster": paper}
 	if parts.has("seng"):
 		mats["seng"] = pbr("rusty_corrugated_iron", 0.55)

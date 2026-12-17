@@ -141,4 +141,9 @@
 - `npc_warga.gdshader` uniform `bagian`: rambut/jilbab, rongga mata, kerah, ritsleting/pita hoodie, tangan warna kulit,
   sepatu + sol sneakers. Berlaku di gang & kota. Model tetap low-poly. Screenshot `preview/mobil-npc/closeup-*`.
   Regresi 6 uji gagal=0. FPS Sedang 1080p: gang 62,7; 0,0 65,8; 1,0 66,8; 0,2 82,0; -1,-1 79,4; 1,2 58,3 (masih < 60,
-  sama seperti sebelum tahap ini 58,8–60,5). Belum commit/push.
+  sama seperti sebelum tahap ini 58,8–60,5).
+- Fix FPS chunk 1,2: profil (`preview/.uji-malam/profil_chunk.gd`, `--segitiga` untuk hitung segitiga DetailGang)
+  menunjukkan GPU hanya ±7,8 ms; DetailGang 1,7 jt segitiga (~2,5 ms/frame). Rel/pipa tipis `link()` r ≤ 5 cm kini mesh
+  `batang` (6 sisi tanpa tutup, 12 vs 40 segitiga) dan gumpalan `daun` memakai `bola_kasar` (48 vs 80) → 1,03 jt.
+  FPS Sedang 1080p: gang 64,6/62,8; 0,0 73,3/68,9; 1,0 73,6/70,5; 0,2 87,5/84,8; -1,-1 83,1/80,2; 1,2 63,6/61,0.
+  Belum commit/push.
