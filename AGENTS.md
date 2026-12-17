@@ -41,7 +41,7 @@ komponen/                Scene & skrip modular: Toko, Tembok, Pintu, RollingDoor
                          Gerobak, LampuJalan, LampuKlasik, KabelLampu, Halte, Gerbang, GedungLatar, Simpang,
                          Motor, Barikade, PagarProyek, GedungArtDeco, Etalase, AcKipas, Uap, DetailGang,
                          kendaraan_kendarai.gd, lalu_lintas_braga.gd, musuh_cyber.gd, sistem_tembak.gd,
-                         sistem_gig.gd, vfx_tempur.gd, navigasi_braga.gd, zona_konflik_braga.gd
+                         sistem_gig.gd, bangkai_kendaraan.gd (proksi fisika kendaraan lalu lintas yang ditabrak), vfx_tempur.gd, navigasi_braga.gd, zona_konflik_braga.gd
 material/                MalamBraga.tres, Aspal.tres (basah.gdshader), TrotoarBraga.tres, Bata/Beton/Logam/Neon.tres,
                          benda.gdshader, bodi_kendaraan.gdshader, npc_warga.gdshader, interior.gdshader,
                          kaca.gdshader, neon_kedip.gdshader, fasad_jauh.gdshader, fasad_osm.gdshader,

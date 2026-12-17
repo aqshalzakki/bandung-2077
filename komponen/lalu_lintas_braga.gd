@@ -9,6 +9,7 @@ const KIT = preload("res://bentuk.gd")
 const EFEK_GORE = preload("res://komponen/efek_gore.gd")
 const KENDARAAN_SCENE = preload("res://komponen/KendaraanKendarai.tscn")
 const KENDARAAN_SCRIPT = preload("res://komponen/kendaraan_kendarai.gd")
+const BANGKAI = preload("res://komponen/bangkai_kendaraan.gd")
 const SHADER_BODI = preload("res://material/bodi_kendaraan.gdshader")
 const NOISE_DETAIL = preload("res://material/GenanganNoise.tres")
 
@@ -66,6 +67,7 @@ class Kendaraan extends AnimatableBody3D:
 	var vrot_pengendara := Vector3.ZERO
 	var rot_pengendara := Vector3.ZERO
 	var sudah_darah_jatuh := false
+	var bangkai: RigidBody3D  # proksi fisika saat terpental
 
 var kendaraan: Array[Kendaraan] = []
 var kurir: Node3D
@@ -356,6 +358,8 @@ func cek_tabrak_pemain(badan: Kendaraan, daftar_kendarai: Array) -> void:
 		return
 
 func dorong_bila_berimpitan(badan: Kendaraan, daftar_kendarai: Array) -> void:
+	if badan.bangkai != null:
+		return  # fisika proksi sudah menangani tumbukan
 	for v_item in daftar_kendarai:
 		var veh := v_item as RigidBody3D
 		if veh == null:
@@ -414,6 +418,7 @@ func lontarkan_kendaraan(badan: Kendaraan, veh: RigidBody3D, loc_x: float, penet
 		badan.vel_putar = Vector3(randf_range(-0.8, 0.8), (1.0 if loc_x >= 0.0 else -1.0) * clampf(laju_rel * 0.35, 1.4, 4.2), randf_range(-1.1, 1.1))
 		badan.position += arah_pisah * (penetrasi + 0.08)
 
+	var v_lalu_sebelum := badan.global_transform.basis.z * badan.laju
 	badan.tertabrak = true
 	badan.waktu_tertabrak = 0.0
 	badan.jeda_kebal = 0.16
@@ -423,14 +428,23 @@ func lontarkan_kendaraan(badan: Kendaraan, veh: RigidBody3D, loc_x: float, penet
 	if badan.collider != null:
 		badan.collider.disabled = true
 
-	# Pertahankan momentum pemain (tidak memantul balik, dan tidak tembus masuk ke dalam bodi angkot)
-	var pertahankan := 0.88 if (jenis_v == 0 and badan.adalah_motor) else (0.56 if jenis_v == 0 else (0.72 if badan.adalah_motor else 0.44))
-	var v_baru := v_pemain * pertahankan
-	if jenis_v == 1 and not badan.adalah_motor:
-		v_baru += arah_samping * -1.4
-	veh.linear_velocity = v_baru
+	# Proksi fisika sungguhan: momentum dipertukarkan menurut massa dan titik tumbuk, lalu terpental dan berguling.
+	var tf_b := badan.global_transform
+	tf_b.origin.y = maxf(tf_b.origin.y, 0.02)
+	var ukuran_b := Vector3(badan.ukuran.x, 1.1 if badan.adalah_motor else 1.9, badan.ukuran.z)
+	var rb := BANGKAI.buat(self, tf_b, ukuran_b, 210.0 if badan.adalah_motor else 920.0, v_lalu_sebelum)
+	var titik := (veh.global_position + badan.global_position) * 0.5 + Vector3.UP * 0.45
+	rb.add_collision_exception_with(veh)
+	var lepas := func() -> void:
+		if is_instance_valid(rb) and is_instance_valid(veh):
+			rb.remove_collision_exception_with(veh)
+	get_tree().create_timer(0.3).timeout.connect(lepas)
+	BANGKAI.tumbukan(rb, veh, titik)
+	if badan.adalah_motor:
+		rb.apply_torque_impulse(Vector3(0.0, 0.0, badan.sisi_jatuh * rb.mass * clampf(laju_rel * 0.12, 0.6, 1.6)))
+	badan.bangkai = rb
 	if veh.has_method("picu_tabrakan"):
-		veh.picu_tabrakan(maxf(laju_rel, 3.6))
+		veh.picu_tabrakan(maxf(laju_rel, 3.6), rb.mass)
 
 func simulasikan_orang_jatuh(badan: Kendaraan, orang: Node3D, delta: float) -> void:
 	badan.waktu_pengendara += delta
@@ -486,6 +500,16 @@ func simulasikan_orang_jatuh(badan: Kendaraan, orang: Node3D, delta: float) -> v
 
 func proses_tertabrak(badan: Kendaraan, delta: float) -> void:
 	badan.waktu_tertabrak += delta
+	if badan.bangkai != null and is_instance_valid(badan.bangkai):
+		badan.global_transform = badan.bangkai.global_transform
+		if badan.mat_rem != null:
+			badan.mat_rem.emission_energy_multiplier = 4.2 if fmod(badan.waktu_tertabrak, 0.4) < 0.2 else 0.8
+		if badan.pengendara_terlempar and badan.pengendara != null:
+			simulasikan_orang_jatuh(badan, badan.pengendara, delta)
+		var jauh := not is_instance_valid(kurir) or badan.global_position.distance_to(kurir.global_position) > 10.0
+		if (badan.waktu_tertabrak > 8.0 and jauh) or badan.waktu_tertabrak > 12.0:
+			pulihkan_kendaraan(badan)
+		return
 	badan.vel_lempar.y -= 15.0 * delta
 	badan.position += badan.vel_lempar * delta
 
@@ -534,6 +558,9 @@ func proses_tertabrak(badan: Kendaraan, delta: float) -> void:
 		pulihkan_kendaraan(badan)
 
 func pulihkan_kendaraan(badan: Kendaraan) -> void:
+	if badan.bangkai != null and is_instance_valid(badan.bangkai):
+		badan.bangkai.queue_free()
+	badan.bangkai = null
 	badan.tertabrak = false
 	badan.dibajak = false
 	badan.waktu_tertabrak = 0.0

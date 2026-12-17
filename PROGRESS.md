@@ -82,3 +82,20 @@
 - Palet gedung kota diganti ke 12 warna pekat (tidak ada putih) + lebih banyak variasi warna neon, kanopi,
   pintu, rangka, pipa, cahaya jendela. FPS Sedang 1080p min 68,7 (gang 68,7; 0,0 80,4; 1,0 88,8; 1,2 77,1).
   Screenshot `preview/variasi-gedung/`. Belum commit/push.
+
+- Jalan kota lebih ramai + warga hanya di trotoar (17 Des). Uji baru `preview/.uji-malam/uji_npc_trotoar.gd`:
+  perilaku lama 5.632 sampel di aspal (chunk 1,2), sesudah 0 di semua 5 chunk. `uji_koridor_osm` gagal=0,
+  `uji_kendarai_osm` gagal=0, `uji_fasad_osm` gagal=0. FPS Sedang 1080p min 67,2 (gang 67,2; 0,0 78,4; 1,0 83,2;
+  0,2 102,3; -1,-1 90,9; 1,2 75,6). Screenshot `preview/jalan-hidup/`. Belum commit/push.
+
+- Warga OSM berjalan terus + bisa ditabrak (17 Des). Tes baru `preview/.uji-malam/uji_npc_jalan.gd` (5 chunk, 25 s
+  tiap chunk): hilang_terlihat=0, lompat=0, putar=0, run aspal maks 10 m, tabrakan terjadi dan pulih. `uji_bandung_hidup`
+  gagal=0, `uji_kendarai_osm` gagal=0, `uji_gameplay_osm` gagal=0. FPS Sedang 1080p min 67,0 (gang 67,0; 0,0 77,4;
+  1,0 83,0; 0,2 98,9; -1,-1 89,1; 1,2 70,2). Belum commit/push.
+
+- Zebra cross, bajak dan tabrak kendaraan lalu lintas OSM, tabrakan fisika (17 Des). Tes baru
+  `preview/.uji-malam/uji_kendaraan_tabrak.gd` gagal=0 (zebra 312 titik; motor dan angkot OSM tertabrak, terpental,
+  pulih; bajak; mobil diam ikut rusak; motor lebih rusak dari mobil; pengendara motor terlempar; angkot Braga
+  terpental dengan proksi). `uji_gameplay_osm`, `uji_bandung_hidup`, `uji_kendarai_osm`, `uji_koridor_osm`,
+  `uji_npc_jalan` gagal=0. FPS Sedang 1080p berfluktuasi antar-jalan (gang 59,0-68,7; 1,2 60,5-86,5), min 59,0.
+  Belum commit/push.

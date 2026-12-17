@@ -58,6 +58,7 @@ var cam_yaw := 0.0
 var cam_pitch := -0.18
 var jeda_interaksi := 0.0
 var jeda_tabrak := 0.0
+var titik_kontak_terakhir := Vector3.INF
 var getar_kamera := 0.0
 var vel_lalu := Vector3.ZERO
 var gas_uji := 0.0
@@ -498,14 +499,23 @@ func pastikan_prompt_hud() -> void:
 	get_tree().root.call_deferred("add_child", prompt_layer)
 
 func _on_body_entered(body: Node) -> void:
-	if not dikendarai or jeda_tabrak > 0.0:
+	if jeda_tabrak > 0.0 or body == kurir:
 		return
-	if body == kurir:
+	var lain := body as RigidBody3D
+	var kendaraan_lain := lain != null and (lain.get("jenis") != null or lain.has_method("sudah_diam"))
+	# Kendaraan yang diam hanya bereaksi bila ditabrak kendaraan lain; kendaraan yang dikendarai juga bereaksi pada dinding.
+	if not dikendarai and not kendaraan_lain:
 		return
 	var dv := (vel_lalu - linear_velocity).length()
 	var laju_tabrak := maxf(dv, vel_lalu.length() * 0.45)
-	if laju_tabrak > 1.25:
-		picu_tabrakan(laju_tabrak)
+	if not dikendarai:
+		laju_tabrak = dv
+	if laju_tabrak <= 1.25:
+		return
+	var massa_lain := lain.mass if kendaraan_lain else 0.0
+	picu_tabrakan(laju_tabrak, massa_lain, titik_kontak_terakhir)
+	if dikendarai and jenis == 1 and laju_tabrak > 7.0 and (kendaraan_lain or laju_tabrak > 9.0):
+		lempar_pengemudi(laju_tabrak)
 
 func terima_hentakan_ringan(kuat: float) -> void:
 	var k := clampf(kuat, 0.1, 1.0)
@@ -514,7 +524,9 @@ func terima_hentakan_ringan(kuat: float) -> void:
 	if joy_id >= 0:
 		Input.start_joy_vibration(joy_id, k * 0.22, k * 0.35, 0.10)
 
-func picu_tabrakan(laju_bentur: float) -> void:
+# massa_lain > 0: tumbukan dengan kendaraan lain, kerusakan menurut perbandingan massa
+# (motor yang ditabrak mobil rusak lebih parah dari mobilnya). titik: titik kontak dunia untuk percikan.
+func picu_tabrakan(laju_bentur: float, massa_lain := 0.0, titik := Vector3.INF) -> void:
 	if laju_bentur > 2.6 and jeda_tabrak <= 0.0:
 		if kerusakan == null:
 			kerusakan = get_node_or_null("KerusakanKendaraan")
@@ -524,7 +536,8 @@ func picu_tabrakan(laju_bentur: float) -> void:
 				kerusakan.kelola_sendiri = false
 				add_child(kerusakan)
 		if not kerusakan.kelola_sendiri:
-			kerusakan.terima_rusak(clampf((laju_bentur - 2.0) * 6.5, 10.0, 42.0))
+			var faktor := clampf(2.0 * massa_lain / (massa_lain + mass), 0.5, 1.8) if massa_lain > 0.0 else 1.0
+			kerusakan.terima_rusak(clampf((laju_bentur - 2.0) * 6.5 * faktor, 10.0, 60.0 if massa_lain > 0.0 else 42.0))
 	jeda_tabrak = 0.26
 	var kuat := clampf((laju_bentur - 1.1) / 7.5, 0.14, 1.0)
 	audio_sfx.stream = SUARA_TABRAK
@@ -533,11 +546,54 @@ func picu_tabrakan(laju_bentur: float) -> void:
 	audio_sfx.play()
 	getar_kamera = maxf(getar_kamera, kuat * 0.13)
 	if laju_bentur > 3.2 and percikan != null:
+		if titik.is_finite():
+			percikan.global_position = titik
 		percikan.restart()
 		percikan.emitting = true
 	var joy_id: int = int(kurir.get("joy_id")) if kurir != null else -1
 	if joy_id >= 0:
 		Input.start_joy_vibration(joy_id, kuat * 0.32, kuat * 0.62, 0.16)
+
+# Tabrakan keras di motor: pengendara terlempar dari jok (kecepatan kendaraan terbawa), terluka, lalu bisa bangun.
+func lempar_pengemudi(laju: float) -> void:
+	if not dikendarai or transisi != Transisi.DIAM or kurir == null:
+		return
+	dikendarai = false
+	minta_turun = false
+	perbarui_klakson(false, 1.0)
+	atur_prompt(self, "", false)
+	engine_force = 0.0
+	brake = 24.0
+	visual.rotation.z = 0.0
+	visual.rotation.x = 0.0
+	sudut_stang = 0.0
+	if stang_motor != null:
+		stang_motor.rotation.y = 0.0
+	cam.rotation.z = 0.0
+	cipratan.emitting = false
+	if lampu_sorot != null:
+		lampu_sorot.visible = false
+	var samping := global_basis.x * (1.0 if randf() < 0.5 else -1.0)
+	var arah := -global_basis.z if linear_velocity.dot(-global_basis.z) >= 0.0 else global_basis.z
+	kurir.global_transform = Transform3D(Basis.IDENTITY, global_position + samping * 0.8 + Vector3.UP * 0.9)
+	kurir.model.rotation = Vector3(0, rotation.y + PI, 0)
+	kurir.visible = true
+	kurir.model.visible = true
+	kurir.process_mode = Node.PROCESS_MODE_INHERIT
+	if kurir.tree != null:
+		kurir.tree.active = true
+		kurir.tree.advance(0.0)
+	elif is_instance_valid(kurir_skel):
+		kurir_skel.reset_bone_poses()
+	if kurir_col != null:
+		kurir_col.disabled = false
+	kurir.set("sedang_mengemudi", false)
+	kurir.velocity = arah * minf(laju, 9.0) * 0.8 + samping * 2.5 + Vector3.UP * 3.2
+	var cam_kurir := kurir.arm.get_child(0) as Camera3D
+	if cam_kurir != null:
+		cam_kurir.current = true
+	kurir.call("terima_damage", clampf((laju - 6.0) * 5.0, 8.0, 55.0))
+	jeda_interaksi = 0.8
 
 func bunyikan_sfx(stream: AudioStream, db: float, pitch := 1.0) -> void:
 	audio_sfx.stream = stream
@@ -641,6 +697,8 @@ func batas_kecepatan() -> float:
 	return batas
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if state.get_contact_count() > 0:
+		titik_kontak_terakhir = state.get_contact_collider_position(0)
 	if not dikendarai:
 		return
 	var v := state.linear_velocity

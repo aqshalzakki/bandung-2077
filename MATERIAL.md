@@ -255,3 +255,39 @@ Palet pucat (krem/abu terang) diganti 12 warna pekat di `peta/fasad_osm.gd` (`WA
 per gaya; terakota/mustard, teal/biru, marun/salmon, zaitun/slate, ungu/mawar, khaki/sage). Hiasan lis dan
 atap ikut warna gedung. Neon toko 6 warna, kanopi 8, pintu 6, rangka etalase 5, pipa 4; jendela menyala
 kadang magenta atau hijau. Kontras tekstur beton diturunkan (x1,4).
+
+### Isi jalan kota dan jalur warga (17 Desember 2026)
+
+`peta/kehidupan_osm.gd`: warga OSM hanya berjalan pada bentang trotoar yang bebas aspal jalan lain
+(`bentang_trotoar()` memindai garis jalan tiap 1 m, minimal 6 m); sebelumnya jalur menyeberangi persimpangan
+dan zona inti. Jumlah warga 18 -> 32, payung 10 -> 14, angkot 3 -> 4, motor 3 -> 7.
+`peta/detail_osm.gd` `parkir()`: mobil dan motor parkir statis di tepi aspal (MultiMesh DetailGang, collision
+`BodiParkir`), ditaruh hanya bila lajur tengah dan lalu lintas OSM tetap lega, serta tidak di atas footway
+sejajar atau jalan melintang. Belum: lapak/pedagang kaki lima, kerumunan di halte, rambu dan marka tambahan.
+
+### Warga OSM berjalan terus dan bisa ditabrak (17 Desember 2026)
+
+`peta/kehidupan_osm.gd`: warga tidak lagi mondar-mandir di satu ruas. Tiap warga mengikuti jalur trotoar
+sepanjang hingga 170 m yang menyambung lewat persimpangan (belokan paling lurus dipilih), disampel tiap 1 m,
+tanpa jeda berhenti. Jalur dipotong di zona inti atau di aspal jalan lain yang lebih dari 12 m (jalan kecil
+boleh diseberangi). Warga baru muncul di luar jangkauan pandang (52-78 m atau di luar frustum) dan hanya
+dilepas bila > 80 m dari pemain atau di ujung jalur dan > 58 m. Isi awal boleh dekat pemain.
+Tabrakan kendaraan kendarai disamakan dengan Jalan Braga (ambang 1,35 / 5,5 / 9,5 m/s, jatuh, payung terlempar,
+darah, bangkit lalu kembali ke jalur). Jalur dibangun maksimal 4 per frame.
+
+### Zebra cross, tabrakan dan bajak kendaraan (17 Desember 2026)
+
+- **Zebra cross** (`peta/peta_osm.gd` `zebra_cross()`): di mulut tiap persimpangan (>= 3 ruas jalan kendaraan bertemu)
+  dan di tengah ruas >= 70 m, digambar di mesh `MarkaOSM` (garis putih 0,48 m tiap 0,95 m, dalam 3 m).
+- **Kendaraan lalu lintas OSM bisa ditabrak** (`peta/kehidupan_osm.gd`): tumpang tindih OBB dengan kendaraan kendarai
+  memicu `tabrak_osm()`. Kendaraan diberi proksi fisika `komponen/bangkai_kendaraan.gd` (RigidBody3D tanpa mesh,
+  massa 210 / 920 kg, kotak tumbuk, titik tumbuk dari impuls dua arah menurut massa dan restitusi 0,25), visual
+  menyalin transformnya. Pengendara motor terlempar (jatuh, bangkit, darah menurut laju) dan kembali di jok saat
+  kendaraan dipakai ulang. Sopir angkot kini terlihat.
+- **Bajak** (`bajak_osm()`, tombol E / Y): dekat kendaraan lalu lintas OSM, pengendara terlempar, kendaraan jadi
+  `KendaraanKendarai` milik pemain (`adalah_bajak`), kendaraan lalu lintas ditarik 8 detik sebelum dipakai ulang.
+- **Lalu lintas Jalan Braga** (`komponen/lalu_lintas_braga.gd`): lemparan skrip diganti proksi fisika yang sama.
+- **Kendaraan kendarai** (`komponen/kendaraan_kendarai.gd`): kendaraan yang diam kini ikut rusak bila ditabrak
+  kendaraan lain; kerusakan dihitung menurut perbandingan massa (motor ditabrak mobil lebih parah); percikan di titik
+  kontak sebenarnya; motor yang dikendarai melempar pengemudi pada benturan > 7 m/s (`lempar_pengemudi()`, pemain
+  terluka).

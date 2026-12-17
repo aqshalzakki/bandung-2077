@@ -35,6 +35,8 @@ var posisi_plaza: Dictionary[String, Vector3] = {}
 var profil_chunk := false
 var jejak_chunk: Array[Dictionary] = []
 var warna_marka := Color("cdb47b")
+const WARNA_ZEBRA := Color("e9edf0")
+var derajat_simpul := {}  # titik ujung ruas jalan kendaraan -> jumlah ruas yang bertemu
 var zona_larangan_global: Array[Vector3] = []
 
 func _ready() -> void:
@@ -954,6 +956,47 @@ func petak_jalan(st: SurfaceTool, a: Vector3, b: Vector3, kanan: Vector3,
 	tambah_quad(st, a + kanan * kiri + angkat, a + kanan * luar + angkat,
 		b + kanan * luar + angkat, b + kanan * kiri + angkat, Vector3.UP, warna)
 
+func kunci_simpul(v: Vector3) -> Vector2i:
+	return Vector2i(roundi(v.x * 10.0), roundi(v.z * 10.0))
+
+func hitung_derajat_simpul() -> void:
+	derajat_simpul.clear()
+	for k in chunks_data:
+		for seg in chunks_data[k].get("jalan", []):
+			if str(seg.kelas) in ["footway", "steps", "path", "pedestrian", "cycleway"]:
+				continue
+			for ujung in [seg.a, seg.b]:
+				var kunci := kunci_simpul(titik_jalan(ujung))
+				derajat_simpul[kunci] = int(derajat_simpul.get(kunci, 0)) + 1
+
+# Zebra cross: di mulut tiap persimpangan (>= 3 ruas bertemu) dan di tengah ruas panjang.
+func zebra_cross(marka: SurfaceTool, a: Vector3, b: Vector3, u: Vector3, kanan: Vector3, setengah: float, seg: Dictionary, a0: Vector3, b0: Vector3) -> void:
+	if str(seg.kelas) in ["footway", "steps", "path", "pedestrian", "cycleway"] or setengah < 2.4:
+		return
+	if derajat_simpul.is_empty():
+		hitung_derajat_simpul()
+	var panjang_seg := a0.distance_to(b0)
+	var u0 := a0.direction_to(b0)
+	var panjang := a.distance_to(b)
+	var awal: Array[float] = []
+	if panjang_seg >= 16.0:
+		if int(derajat_simpul.get(kunci_simpul(a0), 0)) >= 3:
+			awal.append(setengah + 3.0)
+		if int(derajat_simpul.get(kunci_simpul(b0), 0)) >= 3:
+			awal.append(panjang_seg - setengah - 6.0)
+	if panjang_seg >= 70.0 and setengah >= 3.0:
+		awal.append(panjang_seg * 0.5 - 1.5)
+	for jarak in awal:
+		var p0 := a0 + u0 * jarak
+		# Hanya bila seluruh zebra berada di dalam potongan ruas yang digambar (di luar zona inti).
+		var t0 := (p0 - a).dot(u)
+		if t0 < 0.0 or t0 + 3.0 > panjang:
+			continue
+		var x := -setengah + 0.55
+		while x <= setengah - 0.55:
+			petak_jalan(marka, p0, p0 + u0 * 3.0, kanan, x - 0.24, x + 0.24, 0.014, WARNA_ZEBRA)
+			x += 0.95
+
 func tambah_segmen_jalan(st: SurfaceTool, trotoar: SurfaceTool, marka: SurfaceTool,
 		seg: Dictionary, detail: Node3D) -> void:
 	var a0 := titik_jalan(seg.a)
@@ -982,7 +1025,9 @@ func tambah_segmen_jalan(st: SurfaceTool, trotoar: SurfaceTool, marka: SurfaceTo
 			for jarak in range(1, floori(panjang), 6):
 				petak_jalan(marka, a + u * jarak, a + u * minf(jarak + 2.25, panjang),
 					kanan, -0.07, 0.07, 0.013, warna_marka)
+		zebra_cross(marka, a, b, u, kanan, setengah, seg, a0, b0)
 		detail.tepi_jalan(a, b, setengah)
+		detail.parkir(a, b, setengah)
 
 func tambah_poligon_datar(st: SurfaceTool, pts_raw: Array, y: float, col: Color) -> void:
 	if pts_raw.size() < 3:

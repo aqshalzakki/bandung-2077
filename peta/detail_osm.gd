@@ -12,6 +12,8 @@ const PIPA := ["6c7176", "7a5a3c", "4a5a4a", "5a6a80"]
 const NAMA_USAHA := ["KOPI SELA", "OPTIK LOKA", "ROTI RONA", "APOTEK ARA", "RADIO JEDA", "BATIK ARUN", "BUKU TEMU", "WARUNG PENDAR", "SERVIS KALA", "GALERI RUPA"]
 const KAYU := "785444"
 const BESI := "384657"
+const WARNA_MOBIL := ["8a2f2f", "2f4a7a", "d8d8d0", "2b2f36", "c9a23a", "3a6a4a", "6a6f78", "7a3a6a"]
+const WARNA_MOTOR := ["b44c82", "c97e34", "4a78a8", "6a9a4a", "9a3a3a", "7a7f88"]
 
 var detail
 var calon_jalan := PackedVector3Array()
@@ -23,6 +25,8 @@ var tapak_gedung: Array[PackedVector2Array] = []
 var zona_larangan: Array[Vector3] = []
 var benda_terpasang: Array[Vector3] = []
 var sel_perabot := {}
+var sel_parkir := {}
+var bodi_parkir: StaticBody3D
 var jumlah_toko := 0
 
 func mulai() -> void:
@@ -450,6 +454,91 @@ func perabot_atap(titik: Vector2, tinggi: float, ukuran: float, seed: int, gaya:
 				var o := Vector3(r.randf_range(-geser, geser), 1.0 if gaya in [4, 5] else 0.2, r.randf_range(-geser, geser))
 				detail.piece(f, "dinding", o + Vector3(0, 0.3, 0), Vector3(0.9, 0.6, 0.8), ["9a9ca6", "7f8c8f"][n])
 				detail.piece(f, "tabung", o + Vector3(0.15, 0.62, 0), Vector3(0.5, 0.06, 0.5), "2a2f36")
+
+# Mobil dan motor parkir di tepi aspal (jalan lebar: hanya motor, supaya lajur lalu lintas OSM tetap lega).
+func parkir(a: Vector3, b: Vector3, setengah: float) -> void:
+	var panjang := a.distance_to(b)
+	if panjang < 14.0 or setengah < 1.8:
+		return
+	var u := a.direction_to(b)
+	var kanan := Vector3(-u.z, 0.0, u.x)
+	var yaw := atan2(u.x, u.z)
+	var mobil_ok := setengah >= 5.3 or (setengah >= 2.6 and setengah < 3.0)
+	var motor_ok := setengah >= 3.4 or setengah < 3.0
+	for jarak in range(6, floori(panjang) - 5, 8):
+		var tengah := a + u * float(jarak)
+		var sel := Vector2i(floori(tengah.x / 8.0), floori(tengah.z / 8.0))
+		if sel_parkir.has(sel):
+			continue
+		var h := absi(hash(sel))
+		if h % 100 >= 40:
+			continue
+		var sisi := 1.0 if (h >> 7) % 2 == 0 else -1.0
+		var mobil := mobil_ok and (h >> 9) % 3 != 0
+		if not mobil and not motor_ok:
+			continue
+		var pos := tengah + kanan * sisi * (setengah - (1.05 if mobil else 0.7))
+		if INTI.grow(1.0).has_point(Vector2(pos.x, pos.z)) or not bebas_jalan_lain(pos, 2.6 if mobil else 1.2, a, b, setengah):
+			continue
+		sel_parkir[sel] = true
+		var f := Transform3D(Basis(Vector3.UP, yaw + (PI if sisi < 0.0 else 0.0)), pos)
+		if mobil:
+			mobil_parkir(f, h)
+			solid_parkir(f, Vector3(1.8, 1.4, 4.0), 0.75)
+		else:
+			motor_parkir(f, h)
+			solid_parkir(f, Vector3(0.7, 1.1, 1.8), 0.55)
+
+# Tidak ada ruas lain yang melintang di bawah kendaraan; ruas sejajar (lanjutan jalan yang sama) diabaikan.
+func bebas_jalan_lain(p: Vector3, radius: float, a: Vector3, b: Vector3, setengah: float) -> bool:
+	var p2 := Vector2(p.x, p.z)
+	var arah := Vector2(b.x - a.x, b.z - a.z).normalized()
+	for i in ruas.size():
+		var r := ruas[i]
+		var sa := Vector2(r.x, r.y)
+		var sb := Vector2(r.z, r.w)
+		# Lanjutan jalan yang sama (sejajar dan selebar itu) diabaikan; footway sejajar di tepi aspal tidak.
+		if absf(arah.dot((sb - sa).normalized())) > 0.9 and lebar_ruas[i] >= setengah * 0.8:
+			continue
+		if p2.distance_to(Geometry2D.get_closest_point_to_segment(p2, sa, sb)) < lebar_ruas[i] + radius:
+			return false
+	return true
+
+func solid_parkir(f: Transform3D, ukuran: Vector3, y: float) -> void:
+	if bodi_parkir == null:
+		bodi_parkir = StaticBody3D.new()
+		bodi_parkir.name = "BodiParkir"
+		add_child(bodi_parkir)
+	var bentuk := CollisionShape3D.new()
+	var kotak_fisik := BoxShape3D.new()
+	kotak_fisik.size = ukuran
+	bentuk.shape = kotak_fisik
+	bentuk.transform = f * Transform3D(Basis.IDENTITY, Vector3(0.0, y, 0.0))
+	bodi_parkir.add_child(bentuk)
+
+func mobil_parkir(f: Transform3D, h: int) -> void:
+	var warna: String = WARNA_MOBIL[(h >> 3) % WARNA_MOBIL.size()]
+	var panjang := 3.7 + float((h >> 11) % 4) * 0.2
+	detail.piece(f, "benda", Vector3(0, 0.62, 0), Vector3(1.75, 0.62, panjang), warna)
+	detail.piece(f, "jendela", Vector3(0, 1.17, -0.15), Vector3(1.56, 0.5, panjang * 0.52), "1d2c3a")
+	detail.piece(f, "benda", Vector3(0, 1.45, -0.15), Vector3(1.5, 0.08, panjang * 0.48), Color(warna).darkened(0.15))
+	for x in [-0.86, 0.86]:
+		for z in [-panjang * 0.33, panjang * 0.33]:
+			detail.piece(f, "tabung", Vector3(x, 0.34, z), Vector3(0.68, 0.24, 0.68), "15181d", Vector3(0, 0, PI * 0.5))
+	for x in [-0.6, 0.6]:
+		detail.piece(f, "led", Vector3(x, 0.72, panjang * 0.5 + 0.005), Vector3(0.34, 0.12, 0.02), "fff0cc")
+		detail.piece(f, "led", Vector3(x, 0.72, -panjang * 0.5 - 0.005), Vector3(0.34, 0.1, 0.02), "ff2a2a")
+
+func motor_parkir(f: Transform3D, h: int) -> void:
+	var warna: String = WARNA_MOTOR[(h >> 3) % WARNA_MOTOR.size()]
+	detail.piece(f, "benda", Vector3(0, 0.55, 0.0), Vector3(0.3, 0.32, 0.95), warna)
+	detail.piece(f, "benda", Vector3(0, 0.78, -0.22), Vector3(0.28, 0.1, 0.55), "1b1e24")
+	detail.link(f, "tabung", Vector3(0, 0.3, 0.62), Vector3(0, 0.98, 0.5), 0.05, "50565d")
+	detail.piece(f, "dinding", Vector3(0, 1.0, 0.5), Vector3(0.58, 0.04, 0.05), "1b1e24")
+	for z in [-0.58, 0.6]:
+		detail.piece(f, "tabung", Vector3(0, 0.3, z), Vector3(0.6, 0.1, 0.6), "15181d", Vector3(0, 0, PI * 0.5))
+	detail.piece(f, "led", Vector3(0, 0.9, 0.58), Vector3(0.16, 0.12, 0.04), "fff0cc")
+	detail.piece(f, "led", Vector3(0, 0.62, -0.7), Vector3(0.18, 0.08, 0.03), "ff2a2a")
 
 func benda_depan(f: Transform3D, x: float, seed: int) -> void:
 	if seed % 3 != 0 or not aman_ruang(f * Vector3(x, 0.0, 0.5), 0.7):
