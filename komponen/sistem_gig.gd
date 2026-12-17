@@ -260,7 +260,7 @@ func bangun_terminal_fixer() -> void:
 	terminal_fixer.add_child(strip)
 
 	label_fixer = Label3D.new()
-	label_fixer.text = "TERMINAL FIXER // KANG RAKA\n[E] KONTRAK GIG & TOKO"
+	label_fixer.text = "TERMINAL FIXER \n[E] KONTRAK GIG & TOKO"
 	label_fixer.modulate = Color("00E5FF")
 	label_fixer.outline_size = 6
 	label_fixer.pixel_size = 0.0045
@@ -421,7 +421,7 @@ func _process(_dt: float) -> void:
 		pilar_ekstraksi.visible = perlu_ekstrak
 
 	if label_fixer != null:
-		label_fixer.text = "[E / Y] SERAHKAN DATA // +400 KREDIT" if fase == Fase.LAPOR_DATA else "TERMINAL FIXER // KANG RAKA\n[E / Y] KONTRAK GIG & TOKO"
+		label_fixer.text = "[E / Y] SERAHKAN DATA // +400 KREDIT" if fase == Fase.LAPOR_DATA else "TERMINAL FIXER \n[E / Y] KONTRAK GIG & TOKO"
 		var dekat := kurir.global_position.distance_to(POS_FIXER) < 4.5
 		label_fixer.modulate = Color("FFD166") if dekat else Color("00E5FF")
 

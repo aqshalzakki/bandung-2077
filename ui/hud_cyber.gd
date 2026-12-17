@@ -241,7 +241,7 @@ func bangun_misi() -> void:
 	lbl_misi_judul = Label.new()
 	lbl_misi_judul.theme_type_variation = &"DataKecil"
 	lbl_misi_judul.add_theme_color_override("font_color", TEMA.CYAN)
-	lbl_misi_judul.text = "TEMUI FIXER KANG RAKA"
+	lbl_misi_judul.text = "TEMUI FIXER"
 	vbox.add_child(lbl_misi_judul)
 
 	lbl_misi_detail = Label.new()

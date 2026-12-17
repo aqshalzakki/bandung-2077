@@ -57,7 +57,7 @@ func bangun_ui() -> void:
 	var judul := Label.new()
 	judul.theme_type_variation = &"JudulCyber"
 	judul.add_theme_color_override("font_color", Color("FFD166"))
-	judul.text = "TERMINAL FIXER // KANG RAKA — GANG BRAGA"
+	judul.text = "TERMINAL FIXER"
 	hdr.add_child(judul)
 
 	var sp := Control.new()
@@ -95,7 +95,7 @@ func bangun_ui() -> void:
 	var t1 := Label.new()
 	t1.theme_type_variation = &"DataKecil"
 	t1.add_theme_color_override("font_color", TEMA.CYAN)
-	t1.text = "KONTRAK GIG // KANG RAKA"
+	t1.text = "KONTRAK GIG"
 	k1.add_child(t1)
 
 	wadah_gig = VBoxContainer.new()
